@@ -1,0 +1,212 @@
+"use client";
+
+import { useState, useEffect } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { Menu, X, ChevronDown } from "lucide-react";
+import { contactInfo } from "@/lib/siteInfo";
+
+const navLinks = [
+  { label: "Home", href: "/" },
+  {
+    label: "O GOB-PI",
+    href: "/sobre",
+    children: [
+      { label: "História", href: "/sobre#historia" },
+      { label: "Missão e Valores", href: "/sobre#missao" },
+      { label: "Grandes Mestres", href: "/sobre#grandes-mestres" },
+      { label: "Organizações Paramacônicas", href: "/sobre#paramaconicas" },
+    ],
+  },
+  {
+    label: "Administração",
+    href: "/administracao",
+    children: [
+      { label: "Grande Mestre", href: "/administracao#grande-mestre" },
+      { label: "Diretoria", href: "/administracao#diretoria" },
+      { label: "Conselho", href: "/administracao#conselho" },
+    ],
+  },
+  { label: "Maçonaria", href: "/maconaria" },
+  { label: "Notícias", href: "/noticias" },
+  { label: "Contato", href: "/contato" },
+];
+
+export default function Header() {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [openDropdown, setOpenDropdown] = useState<string | null>(null);
+  const pathname = usePathname();
+
+  useEffect(() => {
+    const handleScroll = () => setScrolled(window.scrollY > 20);
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  useEffect(() => {
+    setMenuOpen(false);
+    setOpenDropdown(null);
+  }, [pathname]);
+
+  return (
+    <>
+      {/* Top bar */}
+      <div className="bg-primary text-white text-sm py-2 hidden md:block">
+        <div className="max-w-7xl mx-auto px-4 flex justify-between items-center">
+          <span className="text-gray-300">
+            {contactInfo.hours} &nbsp;|&nbsp; {contactInfo.phone}
+          </span>
+          <div className="flex items-center gap-4">
+            <a
+              href={`mailto:${contactInfo.email}`}
+              className="text-gray-300 hover:text-gold transition-colors"
+            >
+              {contactInfo.email}
+            </a>
+            <a
+              href={contactInfo.portalHref}
+              className="bg-gold hover:bg-gold-dark text-white px-4 py-1 rounded text-sm font-semibold transition-colors"
+            >
+              Portal do Membro
+            </a>
+          </div>
+        </div>
+      </div>
+
+      {/* Main header */}
+      <header
+        className={`sticky top-0 z-50 bg-white transition-shadow duration-300 ${
+          scrolled ? "shadow-lg" : "shadow-sm"
+        }`}
+      >
+        <div className="max-w-7xl mx-auto px-4">
+          <div className="flex items-center justify-between h-20">
+            {/* Logo */}
+            <Link href="/" className="flex items-center gap-3">
+              <div className="w-14 h-14 bg-primary rounded-full flex items-center justify-center flex-shrink-0">
+                <img
+                  src="/images/logo.png"
+                  alt="Logo do GOB-PI"
+                  className="w-full h-full object-cover rounded-full"
+                />
+              </div>
+              <div>
+                <p className="text-primary font-serif font-bold text-lg leading-tight">
+                  GOB-PI
+                </p>
+                <p className="text-gray-500 text-xs leading-tight">
+                  Grande Oriente do Brasil - Piauí
+                </p>
+              </div>
+            </Link>
+
+            {/* Desktop Navigation */}
+            <nav className="hidden lg:flex items-center gap-1">
+              {navLinks.map((link) => (
+                <div key={link.href} className="relative group">
+                  {link.children ? (
+                    <>
+                      <button
+                        className={`flex items-center gap-1 px-4 py-2 text-sm font-medium rounded transition-colors ${
+                          pathname.startsWith(link.href)
+                            ? "text-gold"
+                            : "text-gray-700 hover:text-primary"
+                        }`}
+                        onMouseEnter={() => setOpenDropdown(link.href)}
+                        onMouseLeave={() => setOpenDropdown(null)}
+                      >
+                        {link.label}
+                        <ChevronDown size={14} />
+                      </button>
+                      <div
+                        className={`absolute top-full left-0 w-56 bg-white shadow-xl rounded-lg py-2 border-t-2 border-gold transition-all duration-200 ${
+                          openDropdown === link.href
+                            ? "opacity-100 visible translate-y-0"
+                            : "opacity-0 invisible -translate-y-2"
+                        }`}
+                        onMouseEnter={() => setOpenDropdown(link.href)}
+                        onMouseLeave={() => setOpenDropdown(null)}
+                      >
+                        {link.children.map((child) => (
+                          <Link
+                            key={child.href}
+                            href={child.href}
+                            className="block px-4 py-2 text-sm text-gray-700 hover:text-gold hover:bg-gray-50 transition-colors"
+                          >
+                            {child.label}
+                          </Link>
+                        ))}
+                      </div>
+                    </>
+                  ) : (
+                    <Link
+                      href={link.href}
+                      className={`px-4 py-2 text-sm font-medium rounded transition-colors ${
+                        pathname === link.href
+                          ? "text-gold"
+                          : "text-gray-700 hover:text-primary"
+                      }`}
+                    >
+                      {link.label}
+                    </Link>
+                  )}
+                </div>
+              ))}
+            </nav>
+
+            {/* Mobile menu button */}
+            <button
+              className="lg:hidden p-2 text-primary"
+              onClick={() => setMenuOpen(!menuOpen)}
+              aria-label="Abrir menu"
+            >
+              {menuOpen ? <X size={24} /> : <Menu size={24} />}
+            </button>
+          </div>
+        </div>
+
+        {/* Mobile menu */}
+        {menuOpen && (
+          <div className="lg:hidden bg-white border-t border-gray-100 shadow-lg">
+            <nav className="max-w-7xl mx-auto px-4 py-4 flex flex-col gap-1">
+              {navLinks.map((link) => (
+                <div key={link.href}>
+                  <Link
+                    href={link.href}
+                    className={`block px-4 py-3 rounded font-medium transition-colors ${
+                      pathname === link.href
+                        ? "text-gold bg-amber-50"
+                        : "text-gray-700 hover:text-primary hover:bg-gray-50"
+                    }`}
+                  >
+                    {link.label}
+                  </Link>
+                  {link.children && (
+                    <div className="pl-4">
+                      {link.children.map((child) => (
+                        <Link
+                          key={child.href}
+                          href={child.href}
+                          className="block px-4 py-2 text-sm text-gray-600 hover:text-gold transition-colors"
+                        >
+                          {child.label}
+                        </Link>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              ))}
+              <a
+                href="#portal"
+                className="mt-4 bg-gold text-white text-center px-4 py-3 rounded font-semibold hover:bg-gold-dark transition-colors"
+              >
+                Portal do Membro
+              </a>
+            </nav>
+          </div>
+        )}
+      </header>
+    </>
+  );
+}
