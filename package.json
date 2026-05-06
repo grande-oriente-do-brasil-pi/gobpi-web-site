@@ -1,0 +1,23 @@
+{
+  "name": "gobpi-web-site",
+  "version": "1.0.0",
+  "description": "GOB-PI web site",
+  "homepage": "https://github.com/grande-oriente-do-brasil-pi/gobpi-web-site#readme",
+  "bugs": {
+    "url": "https://github.com/grande-oriente-do-brasil-pi/gobpi-web-site/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/grande-oriente-do-brasil-pi/gobpi-web-site.git"
+  },
+  "license": "MIT",
+  "author": "dannilo18",
+  "type": "commonjs",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "dependencies": {
+    "next": "^16.2.4"
+  }
+}
