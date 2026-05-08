@@ -12,6 +12,8 @@ exports.up = (pgm) => {
       references: "lodges(id)",
       onDelete: "SET NULL",
     },
+    position: { type: "varchar(255)" },
+    gob_position: { type: "varchar(255)" },
     status: { type: "varchar(20)", notNull: true, default: "'active'" },
     degree: { type: "varchar(255)", notNull: true },
     telephone_number: { type: "varchar(20)" },

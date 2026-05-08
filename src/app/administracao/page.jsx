@@ -98,9 +98,11 @@ export default function AdministracaoPage() {
           <div id="grande-mestre" className="max-w-sm mx-auto mb-10">
             <div className="card p-8 text-center border-2 border-gold">
               <div className="w-24 h-24 bg-primary rounded-full flex items-center justify-center mx-auto mb-4">
-                <span className="text-gold font-serif font-bold text-3xl">
-                  GM
-                </span>
+                <img
+                  src="images/gob/grao-mestre.png"
+                  alt="Grão-Mestre"
+                  className="w-full h-full object-cover rounded-full"
+                />
               </div>
               <span className="text-xs text-gold font-semibold uppercase tracking-widest mb-2 block">
                 Grão-Mestre Estadual

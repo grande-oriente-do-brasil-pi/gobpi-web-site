@@ -26,37 +26,36 @@ function hashWord(word) {
     .digest("hex");
 }
 
-const lodges = [
-  {
-    id: "1306",
-    name: "Cruzeiro do Sul V",
-    number: "1306",
-    rite: "REAA",
-    city: "Teresina",
-    cnpj: "05811674000190",
-    founding_date: "1949-07-21",
-  },
-  {
-    id: "3069",
-    name: "Hiram Abib",
-    number: "3069",
-    rite: "Brasileiro",
-    city: "Teresina",
-    cnpj: "02842118000192",
-    founding_date: "1997-08-11",
-  },
-  {
-    id: "1616",
-    name: "Raul Serrano",
-    number: "1616",
-    rite: "REAA",
-    city: "Teresina",
-    cnpj: "05230867000157",
-    founding_date: "1978-12-10",
-  },
-];
-
 async function seedLodges() {
+  const lodges = [
+    {
+      id: "1306",
+      name: "Cruzeiro do Sul V",
+      number: "1306",
+      rite: "REAA",
+      city: "Teresina",
+      cnpj: "05811674000190",
+      founding_date: "1949-07-21",
+    },
+    {
+      id: "3069",
+      name: "Hiram Abib",
+      number: "3069",
+      rite: "Brasileiro",
+      city: "Teresina",
+      cnpj: "02842118000192",
+      founding_date: "1997-08-11",
+    },
+    {
+      id: "1616",
+      name: "Raul Serrano",
+      number: "1616",
+      rite: "REAA",
+      city: "Teresina",
+      cnpj: "05230867000157",
+      founding_date: "1978-12-10",
+    },
+  ];
   console.log("🏛️  Populando lojas...");
   let inserted = 0;
 
@@ -191,11 +190,63 @@ async function seedAgenda() {
         VALUES ($1, $2, $3, $4, $5, $6, 'upcoming')
         ON CONFLICT DO NOTHING
       `,
-      values: Object.values(ev),
+      values: [
+        ev.id,
+        ev.title,
+        ev.event_date,
+        ev.event_time,
+        ev.location,
+        ev.type,
+      ],
     });
   }
 
   console.log(`   ✅ ${events.length} eventos inseridos`);
+}
+
+async function seedExGreatMasters() {
+  console.log("🔨  Populando ex-mestres...");
+
+  const exGreatMasters = [
+    {
+      id: "1",
+      name: "Antônio Dias",
+      start_year: 2015,
+      end_year: 2019,
+    },
+    {
+      id: "2",
+      name: "Noé",
+      start_year: 2019,
+      end_year: 2023,
+    },
+    {
+      id: "3",
+      name: "Francisco Valdeci de Sousa Cavalcante",
+      start_year: 2023,
+      end_year: 2027,
+    },
+  ];
+
+  for (const exGreatMaster of exGreatMasters) {
+    const photo_url = `/images/ex-grao-mestres/${exGreatMaster.name.toLowerCase().replace(/\s+/g, "_")}.png`;
+    await client.query({
+      text: `
+        INSERT INTO ex_great_masters (id, name, start_year, end_year, photo_url)
+        VALUES ($1, $2, $3, $4, $5)
+        ON CONFLICT (id) DO NOTHING
+      `,
+      values: [
+        exGreatMaster.id,
+        exGreatMaster.name,
+        exGreatMaster.start_year,
+        exGreatMaster.end_year,
+        photo_url,
+      ],
+    });
+  }
+
+  console.log(`   ✅ ${exGreatMasters.length} ex-mestres inseridos`);
 }
 
 async function main() {
@@ -207,6 +258,7 @@ async function main() {
     await seedSemiannualWords();
     await seedMembers();
     await seedAgenda();
+    await seedExGreatMasters();
     console.log("\n✅ Seed concluído com sucesso!\n");
   } catch (err) {
     console.error("\n❌ Erro durante o seed:", err.message);

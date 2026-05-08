@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import exGreatMastersRepository from "../../../infra/repository/exGreatMasters.js";
 
 export const metadata = {
   title: "O GOB-PI",
@@ -7,32 +8,16 @@ export const metadata = {
     "Conheça a história, missão, valores e liderança do Grande Oriente do Brasil - Piauí (GOB-PI).",
 };
 
-const graoMestres = [
-  { nome: "Grão-Mestre Atual", periodo: "2023 - presente", status: "atual" },
-  {
-    nome: "José Alves de Moraes Filho",
-    periodo: "1978 - 1980",
-    status: "histórico",
-  },
-  {
-    nome: "Raimundo Nonato de Oliveira Lima",
-    periodo: "1981 - 1984",
-    status: "histórico",
-  },
-  {
-    nome: "Francisco José Leite Chaves",
-    periodo: "1985 - 1990",
-    status: "histórico",
-  },
-  {
-    nome: "Antônio de Pádua Carvalho",
-    periodo: "1991 - 1998",
-    status: "histórico",
-  },
-  { nome: "Barbosa Nunes", periodo: "1999 - 2010", status: "histórico" },
-];
+export default async function SobrePage() {
+  let graoMestres = [];
+  try {
+    graoMestres = await exGreatMastersRepository.getAll();
+  } catch {
+    // DB indisponível
+  }
 
-export default function SobrePage() {
+  const currentYear = new Date().getFullYear();
+  const currentGM = graoMestres[0]; // já ordenado por end_year DESC
   return (
     <>
       <div className="bg-gradient-to-br from-primary to-primary-dark py-20 text-center relative overflow-hidden">
@@ -210,72 +195,53 @@ export default function SobrePage() {
             <h2 className="section-title">Ex Grão-Mestres</h2>
             <div className="section-divider mx-auto" />
           </div>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {graoMestres.map((gm) => (
-              <div
-                key={gm.nome}
-                className={`rounded-xl p-6 border-2 transition-all ${
-                  gm.status === "atual"
-                    ? "border-gold bg-amber-50"
-                    : "border-gray-100 hover:border-gold/40"
-                }`}
-              >
-                <div className="w-16 h-16 bg-primary rounded-full flex items-center justify-center mx-auto mb-4">
-                  <span className="text-gold font-serif font-bold text-xl">
-                    GM
-                  </span>
-                </div>
-                {gm.status === "atual" && (
-                  <span className="block text-center text-xs font-semibold text-gold uppercase tracking-wide mb-2">
-                    Grão-Mestre Atual
-                  </span>
-                )}
-                <h3 className="font-serif font-bold text-primary text-center mb-1">
-                  {gm.nome}
-                </h3>
-                <p className="text-gray-500 text-sm text-center">
-                  {gm.periodo}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section id="paramaconicas" className="py-20 bg-gray-50">
-        <div className="max-w-7xl mx-auto px-4">
-          <div className="text-center mb-12">
-            <p className="text-gold text-sm font-semibold uppercase tracking-[0.2em] mb-3">
-              Organizações Coligadas
+          {graoMestres.length === 0 ? (
+            <p className="text-center text-gray-400 italic text-sm">
+              Nenhum registro encontrado.
             </p>
-            <h2 className="section-title">Organizações Paramacônicas</h2>
-            <div className="section-divider mx-auto" />
-          </div>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {[
-              {
-                nome: "Ordens de Adoção",
-                desc: "Organizações que congregam familiares dos maçons nos princípios maçônicos.",
-              },
-              {
-                nome: "Grêmio Literário",
-                desc: "Grupo dedicado ao fomento da literatura, filosofia e artes entre os irmãos.",
-              },
-              {
-                nome: "Grupo Beneficente",
-                desc: "Ações de caridade e solidariedade em prol das comunidades carentes do Piauí.",
-              },
-            ].map((org) => (
-              <div key={org.nome} className="card p-6">
-                <h3 className="font-serif font-bold text-primary text-lg mb-2">
-                  {org.nome}
-                </h3>
-                <p className="text-gray-600 text-sm leading-relaxed">
-                  {org.desc}
-                </p>
-              </div>
-            ))}
-          </div>
+          ) : (
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              {graoMestres.map((gm) => {
+                const isAtual =
+                  gm.id === currentGM?.id && gm.end_year >= currentYear;
+                return (
+                  <div
+                    key={gm.id}
+                    className={`rounded-xl p-6 border-2 transition-all ${
+                      isAtual
+                        ? "border-gold bg-amber-50"
+                        : "border-gray-100 hover:border-gold/40"
+                    }`}
+                  >
+                    <div className="w-20 h-20 bg-primary rounded-full flex items-center justify-center mx-auto mb-4 overflow-hidden border-2 border-gold">
+                      {gm.photo_url ? (
+                        <img
+                          src={gm.photo_url}
+                          alt={gm.name}
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <span className="text-gold font-serif font-bold text-xl">
+                          GM
+                        </span>
+                      )}
+                    </div>
+                    {isAtual && (
+                      <span className="block text-center text-xs font-semibold text-gold uppercase tracking-wide mb-2">
+                        Grão-Mestre Atual
+                      </span>
+                    )}
+                    <h3 className="font-serif font-bold text-primary text-center mb-1">
+                      {gm.name}
+                    </h3>
+                    <p className="text-gray-500 text-sm text-center">
+                      {gm.start_year} – {gm.end_year}
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
       </section>
 
