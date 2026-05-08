@@ -35,7 +35,7 @@ const navLinks = [
 export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [openDropdown, setOpenDropdown] = useState<string | null>(null);
+  const [openDropdown, setOpenDropdown] = useState(null);
   const pathname = usePathname();
 
   useEffect(() => {
@@ -198,7 +198,7 @@ export default function Header() {
                 </div>
               ))}
               <a
-                href="#portal"
+                href={contactInfo.portalHref}
                 className="mt-4 bg-gold text-white text-center px-4 py-3 rounded font-semibold hover:bg-gold-dark transition-colors"
               >
                 Portal do Membro

@@ -1,29 +1,9 @@
 import Link from "next/link";
 import { Calendar, Tag } from "lucide-react";
 
-interface NewsCardProps {
-  title: string;
-  excerpt: string;
-  date: string;
-  category: string;
-  href: string;
-  featured?: boolean;
-}
-
-export default function NewsCard({
-  title,
-  excerpt,
-  date,
-  category,
-  href,
-  featured = false,
-}: NewsCardProps) {
+export default function NewsCard({ title, excerpt, date, category, href, featured = false }) {
   return (
-    <article
-      className={`card group ${
-        featured ? "md:col-span-2 md:flex" : ""
-      }`}
-    >
+    <article className={`card group ${featured ? "md:col-span-2 md:flex" : ""}`}>
       {/* Image placeholder */}
       <div
         className={`bg-gradient-to-br from-primary to-primary-light flex items-center justify-center flex-shrink-0 ${

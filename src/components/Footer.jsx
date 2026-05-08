@@ -1,13 +1,5 @@
 import Link from "next/link";
-import {
-  MapPin,
-  Phone,
-  Mail,
-  Clock,
-  Facebook,
-  Instagram,
-  Youtube,
-} from "lucide-react";
+import { MapPin, Phone, Mail, Clock, Facebook, Instagram, Youtube } from "lucide-react";
 import { contactInfo } from "@/lib/siteInfo";
 
 export default function Footer() {
@@ -22,24 +14,15 @@ export default function Footer() {
           <div className="lg:col-span-1">
             <div className="flex items-center gap-3 mb-4">
               <div className="w-14 h-14 bg-white rounded-full flex items-center justify-center flex-shrink-0">
-                <img
-                  src="/images/logo.png"
-                  alt="Logo do GOB-PI"
-                  className="-top-5 w-14 h-14 object-cover rounded-full"
-                />
+                <span className="text-primary font-serif font-bold text-xl">G</span>
               </div>
               <div>
-                <p className="font-serif font-bold text-lg leading-tight">
-                  GOB-PI
-                </p>
-                <p className="text-gray-400 text-xs leading-tight">
-                  Grande Oriente do Brasil - Piauí
-                </p>
+                <p className="font-serif font-bold text-lg leading-tight">GOB-PI</p>
+                <p className="text-gray-400 text-xs leading-tight">Grande Oriente do Brasil – Piauí</p>
               </div>
             </div>
             <p className="text-gray-400 text-sm leading-relaxed">
-              Tradição, fraternidade e trabalho pelo progresso moral e
-              intelectual do povo piauiense.
+              Tradição, fraternidade e trabalho pelo progresso moral e intelectual do povo piauiense.
             </p>
             {/* Social */}
             <div className="flex gap-3 mt-6">
@@ -75,9 +58,7 @@ export default function Footer() {
 
           {/* Links rápidos */}
           <div>
-            <h3 className="font-serif font-semibold text-gold mb-4">
-              Links Rápidos
-            </h3>
+            <h3 className="font-serif font-semibold text-gold mb-4">Links Rápidos</h3>
             <ul className="space-y-2 text-sm">
               {[
                 { label: "Home", href: "/" },
@@ -88,10 +69,7 @@ export default function Footer() {
                 { label: "Contato", href: "/contato" },
               ].map((link) => (
                 <li key={link.href}>
-                  <Link
-                    href={link.href}
-                    className="text-gray-400 hover:text-gold transition-colors"
-                  >
+                  <Link href={link.href} className="text-gray-400 hover:text-gold transition-colors">
                     {link.label}
                   </Link>
                 </li>
@@ -101,9 +79,7 @@ export default function Footer() {
 
           {/* Maçonaria */}
           <div>
-            <h3 className="font-serif font-semibold text-gold mb-4">
-              Maçonaria
-            </h3>
+            <h3 className="font-serif font-semibold text-gold mb-4">Maçonaria</h3>
             <ul className="space-y-2 text-sm">
               {[
                 { label: "O que é a Maçonaria?", href: "/maconaria#o-que-e" },
@@ -113,10 +89,7 @@ export default function Footer() {
                 { label: "Princípios e Valores", href: "/maconaria#valores" },
               ].map((link) => (
                 <li key={link.href}>
-                  <Link
-                    href={link.href}
-                    className="text-gray-400 hover:text-gold transition-colors"
-                  >
+                  <Link href={link.href} className="text-gray-400 hover:text-gold transition-colors">
                     {link.label}
                   </Link>
                 </li>
@@ -131,11 +104,9 @@ export default function Footer() {
               <li className="flex gap-3 text-gray-400">
                 <MapPin size={16} className="text-gold flex-shrink-0 mt-0.5" />
                 <span>
-                  Rua Magalhães Filho, 1270
-                  <br />
-                  Marquês de Paranaguá
-                  <br />
-                  Teresina - PI, CEP: 64002-450
+                  Rua Magalhães Filho, 1270<br />
+                  Marquês de Paranaguá<br />
+                  Teresina – PI, CEP: 64002-450
                 </span>
               </li>
               <li className="flex gap-3 text-gray-400">
@@ -144,11 +115,8 @@ export default function Footer() {
               </li>
               <li className="flex gap-3 text-gray-400">
                 <Mail size={16} className="text-gold flex-shrink-0 mt-0.5" />
-                <a
-                  href="mailto:geral@goepi.org.br"
-                  className="hover:text-gold transition-colors"
-                >
-                  geral@goepi.org.br
+                <a href={`mailto:${contactInfo.email}`} className="hover:text-gold transition-colors">
+                  {contactInfo.email}
                 </a>
               </li>
               <li className="flex gap-3 text-gray-400">
@@ -163,11 +131,8 @@ export default function Footer() {
       {/* Bottom bar */}
       <div className="border-t border-white/10">
         <div className="max-w-7xl mx-auto px-4 py-4 flex flex-col sm:flex-row justify-between items-center gap-2 text-xs text-gray-500">
-          <p>
-            © {new Date().getFullYear()} GOB-PI - Grande Oriente do Brasil -
-            Piauí. Todos os direitos reservados.
-          </p>
-          <p>GOEPI - Maçonaria Piauiense</p>
+          <p>© {new Date().getFullYear()} GOB-PI – Grande Oriente do Brasil – Piauí. Todos os direitos reservados.</p>
+          <p>GOEPI – Maçonaria Piauiense</p>
         </div>
       </div>
     </footer>
