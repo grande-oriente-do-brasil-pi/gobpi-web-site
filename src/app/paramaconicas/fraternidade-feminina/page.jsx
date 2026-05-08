@@ -119,13 +119,7 @@ export default function FraternidadeFemininaPage() {
                 key={`${membro.cargo}-${i}`}
                 className="bg-white rounded-xl p-5 shadow-sm border-l-4 border-gold"
               >
-                <div
-                  className="w-24 h-24 rounded-full flex items-center justify-center mx-auto mb-4 border-4 border-gold overflow-hidden"
-                  style={{
-                    background:
-                      "repeating-linear-gradient(45deg, #000 0px, #000 2px, #fff 2px, #fff 10px)",
-                  }}
-                >
+                <div className="w-24 h-24 rounded-full flex items-center justify-center mx-auto mb-4 border-4 border-gold overflow-hidden">
                   <img
                     src={membro.imagem}
                     alt={membro.nome}
