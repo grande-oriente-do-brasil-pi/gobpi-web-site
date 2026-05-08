@@ -1,7 +1,18 @@
 import Link from "next/link";
-import { Users, BookOpen, Building2, Award, ArrowRight } from "lucide-react";
+import {
+  Users,
+  BookOpen,
+  Building2,
+  Award,
+  ArrowRight,
+  CalendarDays,
+  MapPin,
+  Clock,
+} from "lucide-react";
 import HeroCarousel from "@/components/HeroCarousel";
 import NewsCard from "@/components/NewsCard";
+import eventsRepository from "../../infra/repository/events.js";
+import { getGobNews } from "@/lib/gobNews";
 
 const news = [
   {
@@ -47,10 +58,10 @@ const news = [
 ];
 
 const stats = [
-  { icon: Users, value: "500+", label: "Maçons Ativos" },
+  { icon: Users, value: "1500+", label: "Maçons Ativos" },
   { icon: Building2, value: "68", label: "Lojas Filiadas" },
   { icon: Award, value: "47", label: "Anos de História" },
-  { icon: BookOpen, value: "100+", label: "Municípios Alcançados" },
+  { icon: BookOpen, value: "35", label: "Municípios Alcançados" },
 ];
 
 const values = [
@@ -74,7 +85,15 @@ const values = [
   },
 ];
 
-export default function HomePage() {
+export default async function HomePage() {
+  let upcomingEvents = [];
+  try {
+    upcomingEvents = await eventsRepository.getUpcomingEvents({ limit: 5 });
+  } catch {
+    // DB indisponível em desenvolvimento sem docker
+  }
+
+  const gobNews = await getGobNews({ limit: 5 });
   return (
     <>
       {/* Hero */}
@@ -203,38 +222,152 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* News */}
+      {/* Notícias + Agenda */}
       <section className="py-20 bg-gray-50">
         <div className="max-w-7xl mx-auto px-4">
-          <div className="flex items-end justify-between mb-10">
-            <div>
-              <p className="text-gold text-sm font-semibold uppercase tracking-[0.2em] mb-3">
-                Fique Informado
-              </p>
-              <h2 className="section-title">Últimas Notícias</h2>
-              <div className="section-divider" />
+          <div className="grid lg:grid-cols-3 gap-10">
+            {/* Notícias — 2/3 */}
+            <div className="lg:col-span-2">
+              <div className="flex items-end justify-between mb-8">
+                <div>
+                  <p className="text-gold text-sm font-semibold uppercase tracking-[0.2em] mb-3">
+                    Fique Informado
+                  </p>
+                  <h2 className="section-title">Últimas Notícias</h2>
+                  <div className="section-divider" />
+                </div>
+                <Link
+                  href="/noticias"
+                  className="hidden md:flex items-center gap-2 text-gold hover:text-gold-dark font-semibold transition-colors text-sm"
+                >
+                  Ver todas <ArrowRight size={14} />
+                </Link>
+              </div>
+              <div className="grid sm:grid-cols-2 gap-6">
+                {news.slice(0, 4).map((item) => (
+                  <NewsCard key={item.id} {...item} />
+                ))}
+              </div>
             </div>
-            <Link
-              href="/noticias"
-              className="hidden md:flex items-center gap-2 text-gold hover:text-gold-dark font-semibold transition-colors"
-            >
-              Ver todas <ArrowRight size={16} />
-            </Link>
-          </div>
 
-          <div className="grid md:grid-cols-2 gap-6">
-            {news.map((item) => (
-              <NewsCard key={item.id} {...item} />
-            ))}
-          </div>
+            {/* Agenda do Grão-Mestre — 1/3 */}
+            <div>
+              <div className="mb-8">
+                <p className="text-gold text-sm font-semibold uppercase tracking-[0.2em] mb-3">
+                  Compromissos
+                </p>
+                <h2 className="section-title">Agenda do Grão-Mestre</h2>
+                <div className="section-divider" />
+              </div>
 
-          <div className="text-center mt-8 md:hidden">
-            <Link
-              href="/noticias"
-              className="btn-outline inline-flex items-center gap-2"
-            >
-              Ver todas as notícias <ArrowRight size={16} />
-            </Link>
+              {upcomingEvents.length === 0 ? (
+                <div className="bg-white rounded-xl p-6 text-center text-gray-400 text-sm border border-dashed border-gray-200">
+                  Nenhum evento agendado.
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  {upcomingEvents.map((event) => {
+                    const date = new Date(event.event_date);
+                    const day = date.toLocaleString("pt-BR", {
+                      day: "2-digit",
+                    });
+                    const month = date
+                      .toLocaleString("pt-BR", { month: "short" })
+                      .replace(".", "")
+                      .toUpperCase();
+                    return (
+                      <div
+                        key={event.id}
+                        className="bg-white rounded-xl shadow-sm hover:shadow-md transition-shadow flex gap-4 overflow-hidden"
+                      >
+                        {/* Data */}
+                        <div className="bg-primary text-white flex flex-col items-center justify-center px-4 py-3 flex-shrink-0 w-16">
+                          <span className="font-bold text-xl leading-none">
+                            {day}
+                          </span>
+                          <span className="text-gold text-xs font-semibold mt-1">
+                            {month}
+                          </span>
+                        </div>
+                        {/* Info */}
+                        <div className="py-3 pr-4 flex flex-col justify-center min-w-0">
+                          <p className="font-semibold text-primary text-sm leading-tight truncate">
+                            {event.title}
+                          </p>
+                          {event.event_time && (
+                            <p className="flex items-center gap-1 text-xs text-gray-400 mt-1">
+                              <Clock size={10} /> {event.event_time.slice(0, 5)}
+                            </p>
+                          )}
+                          {event.location && (
+                            <p className="flex items-center gap-1 text-xs text-gray-400 mt-0.5 truncate">
+                              <MapPin size={10} /> {event.location}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+
+              <Link
+                href="/administracao"
+                className="mt-6 flex items-center justify-center gap-2 text-sm font-semibold text-gold hover:text-gold-dark transition-colors"
+              >
+                <CalendarDays size={14} /> Ver agenda completa
+              </Link>
+
+              {/* Notícias do GOB */}
+              <div className="mt-12">
+                <div className="mb-6">
+                  <p className="text-gold text-sm font-semibold uppercase tracking-[0.2em] mb-3">
+                    Grande Oriente do Brasil
+                  </p>
+                  <h2 className="section-title">Notícias do GOB</h2>
+                  <div className="section-divider" />
+                </div>
+
+                {gobNews.length === 0 ? (
+                  <div className="bg-white rounded-xl p-6 text-center text-gray-400 text-sm border border-dashed border-gray-200">
+                    Não foi possível carregar as notícias.
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    {gobNews.map((item, i) => (
+                      <a
+                        key={i}
+                        href={item.link}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex gap-3 bg-white rounded-xl p-4 shadow-sm hover:shadow-md transition-shadow group"
+                      >
+                        <div className="w-1 rounded-full bg-gold flex-shrink-0" />
+                        <div className="min-w-0">
+                          <p className="text-primary text-sm font-medium leading-snug group-hover:text-gold transition-colors line-clamp-2">
+                            {item.title}
+                          </p>
+                          {item.date && (
+                            <p className="text-gray-400 text-xs mt-1">
+                              {item.date}
+                            </p>
+                          )}
+                        </div>
+                      </a>
+                    ))}
+                  </div>
+                )}
+
+                <a
+                  href="https://www.gob.org.br"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-6 flex items-center justify-center gap-2 text-sm font-semibold text-gold hover:text-gold-dark transition-colors"
+                >
+                  Ver site do GOB <ArrowRight size={14} />
+                </a>
+              </div>
+            </div>
           </div>
         </div>
       </section>

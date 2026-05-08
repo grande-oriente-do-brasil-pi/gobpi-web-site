@@ -16,8 +16,8 @@ exports.up = (pgm) => {
     email: { type: "varchar(255)" },
     phone: { type: "varchar(20)" },
     meeting_day: { type: "varchar(20)" },
-    meeting_frequency: { type: "varchar(20)" },
-    description: { type: "text" },
+    meeting_frequency: { type: "varchar(255)" },
+    about: { type: "text" },
     address: {
       type: "jsonb",
       notNull: true,
