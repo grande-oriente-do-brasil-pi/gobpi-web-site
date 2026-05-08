@@ -4,15 +4,23 @@ import Footer from "@/components/Footer";
 
 export const metadata = {
   title: {
-    default: "GOB-PI | Grande Oriente do Brasil – Piauí",
+    default: "GOB-PI | Grande Oriente do Brasil - Piauí",
     template: "%s | GOB-PI",
   },
   description:
-    "Grande Oriente do Brasil – Piauí (GOEPI). Maçonaria Piauiense. Tradição, fraternidade e trabalho pelo progresso do Piauí.",
-  keywords: ["maçonaria", "GOB-PI", "GOEPI", "Grande Oriente", "Piauí", "Teresina"],
+    "Grande Oriente do Brasil - Piauí (GOB-PI). Maçonaria Piauiense. Tradição, fraternidade e trabalho pelo progresso do Piauí.",
+  keywords: [
+    "maçonaria",
+    "GOB-PI",
+    "GOB-PI",
+    "Grande Oriente",
+    "Piauí",
+    "Teresina",
+  ],
   openGraph: {
-    title: "GOB-PI | Grande Oriente do Brasil – Piauí",
-    description: "Maçonaria Piauiense. Tradição, fraternidade e trabalho pelo progresso do Piauí.",
+    title: "GOB-PI | Grande Oriente do Brasil - Piauí",
+    description:
+      "Maçonaria Piauiense. Tradição, fraternidade e trabalho pelo progresso do Piauí.",
     locale: "pt_BR",
     type: "website",
   },

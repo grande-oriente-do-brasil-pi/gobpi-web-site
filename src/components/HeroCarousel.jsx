@@ -7,7 +7,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 const slides = [
   {
     id: 1,
-    title: "Grande Oriente do Brasil – Piauí",
+    title: "Grande Oriente do Brasil - Piauí",
     subtitle: "Maçonaria Piauiense",
     description:
       "Tradição, fraternidade e trabalho pelo progresso moral e intelectual do povo piauiense há mais de 47 anos.",
@@ -82,7 +82,9 @@ export default function HeroCarousel() {
 
             <div className="relative max-w-7xl mx-auto px-4 py-24 md:py-36 flex flex-col items-center text-center">
               <div className="mb-6 w-16 h-16 rounded-full border-2 border-gold flex items-center justify-center">
-                <span className="text-gold font-serif text-2xl font-bold">G</span>
+                <span className="text-gold font-serif text-2xl font-bold">
+                  G
+                </span>
               </div>
               <p className="text-gold text-sm font-semibold uppercase tracking-[0.2em] mb-3">
                 {slide.subtitle}

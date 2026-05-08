@@ -22,7 +22,7 @@ const navLinks = [
     label: "Administração",
     href: "/administracao",
     children: [
-      { label: "Grande Mestre", href: "/administracao#grande-mestre" },
+      { label: "Grão-Mestre", href: "/administracao#grao-mestre" },
       { label: "Diretoria", href: "/administracao#diretoria" },
       { label: "Conselho", href: "/administracao#conselho" },
     ],
@@ -167,7 +167,9 @@ export default function Header() {
                 className="w-full h-full object-cover rounded-full"
               />
             </div>
-            <span className="text-primary font-serif font-bold text-base">GOB-PI</span>
+            <span className="text-primary font-serif font-bold text-base">
+              GOB-PI
+            </span>
           </Link>
           <button
             className="p-2 text-primary"
