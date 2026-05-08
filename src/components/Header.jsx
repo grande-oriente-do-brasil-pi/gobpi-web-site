@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Menu, X, ChevronDown } from "lucide-react";
 import { contactInfo } from "@/lib/siteInfo";
 
@@ -14,6 +14,7 @@ const navLinks = [
     children: [
       { label: "História", href: "/sobre#historia" },
       { label: "Missão e Valores", href: "/sobre#missao" },
+      { label: "Lojas Jurisdicionadas", href: "/sobre/lojas-jurisdicionadas" },
       { label: "Ex Grão-Mestres", href: "/sobre#ex-grao-mestres" },
       { label: "Organizações Paramacônicas", href: "/sobre#paramaconicas" },
     ],
@@ -27,7 +28,15 @@ const navLinks = [
       { label: "Conselho", href: "/administracao#conselho" },
     ],
   },
-  { label: "Maçonaria", href: "/maconaria" },
+  {
+    label: "Maçonaria",
+    href: "/maconaria",
+    children: [
+      { label: "O que é a Maçonaria?", href: "/maconaria#o-que-e" },
+      { label: "Como me tornar um Maçom?", href: "/maconaria#como-ser" },
+      { label: "FAQ", href: "/maconaria#faq" },
+    ],
+  },
   { label: "Notícias", href: "/noticias" },
   { label: "Contato", href: "/contato" },
 ];
@@ -37,6 +46,7 @@ export default function Header() {
   const [scrolled, setScrolled] = useState(false);
   const [openDropdown, setOpenDropdown] = useState(null);
   const pathname = usePathname();
+  const router = useRouter();
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 20);
@@ -47,7 +57,31 @@ export default function Header() {
   useEffect(() => {
     setMenuOpen(false);
     setOpenDropdown(null);
+
+    const target = sessionStorage.getItem("__scrollTo");
+    if (target) {
+      sessionStorage.removeItem("__scrollTo");
+      setTimeout(() => {
+        document.getElementById(target)?.scrollIntoView({ behavior: "smooth" });
+      }, 100);
+    }
   }, [pathname]);
+
+  function handleSectionClick(e, href) {
+    e.preventDefault();
+    const [path, hash] = href.split("#");
+    if (!hash) {
+      router.push(path);
+      return;
+    }
+
+    if (pathname === path) {
+      document.getElementById(hash)?.scrollIntoView({ behavior: "smooth" });
+    } else {
+      sessionStorage.setItem("__scrollTo", hash);
+      router.push(path);
+    }
+  }
 
   return (
     <>
@@ -131,13 +165,13 @@ export default function Header() {
                     onMouseLeave={() => setOpenDropdown(null)}
                   >
                     {link.children.map((child) => (
-                      <Link
+                      <button
                         key={child.href}
-                        href={child.href}
-                        className="block px-4 py-2 text-sm text-gray-700 hover:text-gold hover:bg-gray-50 transition-colors"
+                        onClick={(e) => handleSectionClick(e, child.href)}
+                        className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:text-gold hover:bg-gray-50 transition-colors"
                       >
                         {child.label}
-                      </Link>
+                      </button>
                     ))}
                   </div>
                 </>
@@ -199,13 +233,13 @@ export default function Header() {
                   {link.children && (
                     <div className="pl-4">
                       {link.children.map((child) => (
-                        <Link
+                        <button
                           key={child.href}
-                          href={child.href}
-                          className="block px-4 py-2 text-sm text-gray-600 hover:text-gold transition-colors"
+                          onClick={(e) => handleSectionClick(e, child.href)}
+                          className="block w-full text-left px-4 py-2 text-sm text-gray-600 hover:text-gold transition-colors"
                         >
                           {child.label}
-                        </Link>
+                        </button>
                       ))}
                     </div>
                   )}
