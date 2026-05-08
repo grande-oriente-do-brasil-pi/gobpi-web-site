@@ -25,6 +25,7 @@ const navLinks = [
       { label: "Grão-Mestre", href: "/administracao#grao-mestre" },
       { label: "Diretoria", href: "/administracao#diretoria" },
       { label: "Conselho", href: "/administracao#conselho" },
+      { label: "Boletins", href: "/login" },
     ],
   },
   {
