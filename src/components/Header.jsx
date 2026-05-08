@@ -13,10 +13,9 @@ const navLinks = [
     href: "/sobre",
     children: [
       { label: "História", href: "/sobre#historia" },
-      { label: "Missão e Valores", href: "/sobre#missao" },
-      { label: "Lojas Jurisdicionadas", href: "/sobre/lojas-jurisdicionadas" },
-      { label: "Ex Grão-Mestres", href: "/sobre#ex-grao-mestres" },
-      { label: "Organizações Paramacônicas", href: "/sobre#paramaconicas" },
+      { label: "Lojas Jurisdicionadas", href: "/lojas-jurisdicionadas" },
+      { label: "Organizações Paramaçônicas", href: "/paramaconicas" },
+      { label: "Convênios", href: "/convenios" },
     ],
   },
   {

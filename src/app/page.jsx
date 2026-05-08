@@ -48,7 +48,7 @@ const news = [
 
 const stats = [
   { icon: Users, value: "500+", label: "Maçons Ativos" },
-  { icon: Building2, value: "40+", label: "Lojas Filiadas" },
+  { icon: Building2, value: "68", label: "Lojas Filiadas" },
   { icon: Award, value: "47", label: "Anos de História" },
   { icon: BookOpen, value: "100+", label: "Municípios Alcançados" },
 ];
