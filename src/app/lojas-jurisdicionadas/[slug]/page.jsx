@@ -1,0 +1,199 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import {
+  MapPin,
+  Phone,
+  Mail,
+  Calendar,
+  BookOpen,
+  Clock,
+  Users,
+} from "lucide-react";
+import lodgesRepository from "../../../../infra/repository/lodges.js";
+
+export async function generateMetadata({ params }) {
+  const { slug } = await params;
+  let lodge = null;
+  try {
+    lodge = await lodgesRepository.findBySlug(slug);
+  } catch {
+    // ignore
+  }
+  if (!lodge) return { title: "Loja não encontrada" };
+  return {
+    title: lodge.name,
+    description:
+      lodge.description ||
+      `Loja ${lodge.name} - ${lodge.address?.city}, PI. Filiada ao GOB-PI.`,
+  };
+}
+
+export default async function LodgePage({ params }) {
+  const { slug } = await params;
+  let lodge = null;
+  try {
+    lodge = await lodgesRepository.findBySlug(slug);
+  } catch {
+    // DB indisponível
+  }
+
+  if (!lodge) notFound();
+
+  const foundingYear = lodge.founding_date
+    ? new Date(lodge.founding_date).toLocaleDateString("pt-BR", {
+        day: "2-digit",
+        month: "long",
+        year: "numeric",
+      })
+    : null;
+
+  const infoItems = [
+    lodge.address?.city && {
+      icon: MapPin,
+      label: "Cidade",
+      value: `${lodge.address.city} - PI`,
+    },
+    lodge.rite && { icon: BookOpen, label: "Rito", value: lodge.rite },
+    foundingYear && { icon: Calendar, label: "Fundação", value: foundingYear },
+    lodge.meeting_day && {
+      icon: Clock,
+      label: "Reuniões",
+      value: `${lodge.meeting_day}${lodge.meeting_frequency ? ` · ${lodge.meeting_frequency}` : ""}`,
+    },
+    lodge.phone && { icon: Phone, label: "Telefone", value: lodge.phone },
+    lodge.email && {
+      icon: Mail,
+      label: "E-mail",
+      value: lodge.email,
+      href: `mailto:${lodge.email}`,
+    },
+  ].filter(Boolean);
+
+  return (
+    <>
+      {/* Header */}
+      <div className="bg-gradient-to-br from-primary to-primary-dark py-20 text-center relative overflow-hidden">
+        <div
+          className="absolute inset-0 opacity-5"
+          style={{
+            backgroundImage: `repeating-linear-gradient(
+              45deg, transparent, transparent 40px,
+              rgba(197,151,58,0.5) 40px, rgba(197,151,58,0.5) 41px
+            )`,
+          }}
+        />
+        <div className="relative max-w-3xl mx-auto px-4">
+          <p className="text-gold text-sm font-semibold uppercase tracking-[0.2em] mb-3">
+            Loja nº {lodge.number} · {lodge.rite}
+          </p>
+          <h1 className="text-white font-serif text-4xl md:text-5xl font-bold mb-3">
+            {lodge.name}
+          </h1>
+          {lodge.address?.city && (
+            <p className="text-gray-300 text-lg flex items-center justify-center gap-2">
+              <MapPin size={16} /> {lodge.address.city} - PI
+            </p>
+          )}
+        </div>
+      </div>
+
+      <div className="max-w-7xl mx-auto px-4 py-16">
+        <div className="grid lg:grid-cols-3 gap-10">
+          {/* Sidebar com infos */}
+          <div className="lg:col-span-1">
+            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden sticky top-24">
+              <div className="bg-primary px-6 py-5 flex items-center gap-3">
+                <div className="w-10 h-10 rounded-full bg-gold/20 border border-gold flex items-center justify-center flex-shrink-0">
+                  <span className="text-gold font-serif font-bold text-sm">
+                    {lodge.number}
+                  </span>
+                </div>
+                <div>
+                  <p className="text-white font-semibold text-sm leading-tight">
+                    {lodge.name}
+                  </p>
+                  <span
+                    className={`text-xs font-medium ${lodge.status === "active" ? "text-green-400" : "text-gray-400"}`}
+                  >
+                    {lodge.status === "active" ? "● Ativa" : "● Inativa"}
+                  </span>
+                </div>
+              </div>
+              <div className="divide-y divide-gray-100">
+                {infoItems.map(({ icon: Icon, label, value, href }) => (
+                  <div key={label} className="flex items-start gap-3 px-6 py-4">
+                    <Icon
+                      size={15}
+                      className="text-gold flex-shrink-0 mt-0.5"
+                    />
+                    <div className="min-w-0">
+                      <p className="text-xs text-gray-400 mb-0.5">{label}</p>
+                      {href ? (
+                        <a
+                          href={href}
+                          className="text-sm text-primary font-medium hover:text-gold transition-colors truncate block"
+                        >
+                          {value}
+                        </a>
+                      ) : (
+                        <p className="text-sm text-primary font-medium">
+                          {value}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Conteúdo principal */}
+          <div className="lg:col-span-2 space-y-10">
+            {/* Sobre */}
+            <section>
+              <div className="flex items-center gap-3 mb-4">
+                <h2 className="section-title mb-0">Sobre a Loja</h2>
+              </div>
+              <div className="w-12 h-1 bg-gold mb-6" />
+              {lodge.description ? (
+                <p className="text-gray-600 leading-relaxed">
+                  {lodge.description}
+                </p>
+              ) : (
+                <p className="text-gray-400 italic text-sm">
+                  As informações sobre esta loja serão preenchidas em breve.
+                </p>
+              )}
+            </section>
+
+            {/* Diretoria */}
+            <section>
+              <div className="flex items-center gap-2 mb-4">
+                <Users size={18} className="text-gold" />
+                <h2 className="section-title mb-0">Diretoria</h2>
+              </div>
+              <div className="w-12 h-1 bg-gold mb-6" />
+              <p className="text-gray-400 italic text-sm">
+                As informações da diretoria desta loja serão preenchidas em
+                breve.
+              </p>
+            </section>
+
+            {/* Notícias */}
+            <section>
+              <div className="flex items-center gap-2 mb-4">
+                <h2 className="section-title mb-0">Notícias</h2>
+              </div>
+              <div className="w-12 h-1 bg-gold mb-6" />
+              <div className="bg-gray-50 rounded-xl p-8 text-center text-gray-400 border border-dashed border-gray-200">
+                <p className="text-sm">
+                  Nenhuma notícia publicada para esta loja ainda.
+                </p>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}

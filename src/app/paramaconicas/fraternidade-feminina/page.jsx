@@ -3,7 +3,7 @@ import Link from "next/link";
 export const metadata = {
   title: "Fraternidade Feminina",
   description:
-    "Conheça a Fraternidade Feminina do Grande Oriente do Brasil – Piauí.",
+    "Conheça a Fraternidade Feminina do Grande Oriente do Brasil - Piauí.",
 };
 
 const diretoria = [

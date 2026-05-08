@@ -3,7 +3,7 @@ import Link from "next/link";
 export const metadata = {
   title: "Filhas de Jó",
   description:
-    "Conheça as Filhas de Jó filiadas ao Grande Oriente do Brasil – Piauí.",
+    "Conheça as Filhas de Jó filiadas ao Grande Oriente do Brasil - Piauí.",
 };
 
 export default function FilhasDeJoPage() {

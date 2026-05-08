@@ -61,7 +61,7 @@ async function seedLodges() {
   let inserted = 0;
 
   for (const lodge of lodges) {
-    const slug = toSlug(`${lodge.name}-${lodge.city}`);
+    const slug = toSlug(`${lodge.name}-${lodge.number}`);
     const address = JSON.stringify({
       zip_code: null,
       city: lodge.city,
@@ -160,7 +160,7 @@ async function seedAgenda() {
   const events = [
     {
       id: "sessao-1306-2025-07-10",
-      title: "Sessão Ordinária – Cruzeiro do Sul V",
+      title: "Sessão Ordinária - Cruzeiro do Sul V",
       event_date: "2026-07-10",
       event_time: "20:00",
       location: "Templo do GOB-PI, Teresina",
@@ -176,7 +176,7 @@ async function seedAgenda() {
     },
     {
       id: "visita-grao-mestre-2025-09-05",
-      title: "Visita do Grão-Mestre – Parnaíba",
+      title: "Visita do Grão-Mestre - Parnaíba",
       event_date: "2026-09-05",
       event_time: "20:00",
       location: "Templo Maçônico, Parnaíba",

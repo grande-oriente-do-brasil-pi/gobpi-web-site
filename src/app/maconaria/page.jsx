@@ -60,16 +60,6 @@ export default function MaconariaPage() {
         </div>
       </div>
 
-      <div className="bg-gray-50 py-3 border-b border-gray-200">
-        <div className="max-w-7xl mx-auto px-4 text-sm text-gray-500">
-          <Link href="/" className="hover:text-gold transition-colors">
-            Home
-          </Link>
-          <span className="mx-2">›</span>
-          <span className="text-primary font-medium">Maçonaria</span>
-        </div>
-      </div>
-
       <section id="o-que-e" className="py-20 bg-white">
         <div className="max-w-7xl mx-auto px-4">
           <div className="grid lg:grid-cols-2 gap-12 items-center">
@@ -342,7 +332,7 @@ export default function MaconariaPage() {
               {
                 pergunta: "Qual o seu lema?",
                 resposta:
-                  "Ciência – Justiça – Trabalho: Ciência, para esclarecer os espíritos e elevá-los; Justiça, para equilibrar e enaltecer as .relações humanas; e Trabalho por meio do qual os homens se dignificam e se tornam independentes economicamente. Em uma palavra, a Maçonaria trabalha para o melhoramento intelectual, moral e social da humanidade.",
+                  "Ciência - Justiça - Trabalho: Ciência, para esclarecer os espíritos e elevá-los; Justiça, para equilibrar e enaltecer as .relações humanas; e Trabalho por meio do qual os homens se dignificam e se tornam independentes economicamente. Em uma palavra, a Maçonaria trabalha para o melhoramento intelectual, moral e social da humanidade.",
               },
               {
                 pergunta: "Qual é seu objetivo?",

@@ -3,7 +3,7 @@ import Link from "next/link";
 export const metadata = {
   title: "Organizações Paramaçônicas",
   description:
-    "Conheça as organizações paramaçônicas filiadas ao Grande Oriente do Brasil – Piauí.",
+    "Conheça as organizações paramaçônicas filiadas ao Grande Oriente do Brasil - Piauí.",
 };
 
 const organizacoes = [
