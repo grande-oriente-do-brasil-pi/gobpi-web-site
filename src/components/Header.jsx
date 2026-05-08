@@ -101,7 +101,7 @@ export default function Header() {
               href={contactInfo.portalHref}
               className="bg-gold hover:bg-gold-dark text-white px-4 py-1 rounded text-sm font-semibold transition-colors"
             >
-              Portal do Membro
+              Caixa Postal
             </a>
           </div>
         </div>
@@ -248,7 +248,7 @@ export default function Header() {
                 href={contactInfo.portalHref}
                 className="mt-4 bg-gold text-white text-center px-4 py-3 rounded font-semibold hover:bg-gold-dark transition-colors"
               >
-                Portal do Membro
+                Caixa Postal
               </a>
             </nav>
           </div>

@@ -133,10 +133,12 @@ export default function HomePage() {
 
             <div className="relative">
               <div className="bg-primary rounded-2xl p-10 text-center shadow-2xl">
-                <div className="w-24 h-24 rounded-full border-4 border-gold mx-auto mb-6 flex items-center justify-center">
-                  <span className="text-gold font-serif text-5xl font-bold">
-                    G
-                  </span>
+                <div className="w-32 h-32 rounded-full border-4 border-gold mx-auto mb-6 flex items-center justify-center">
+                  <img
+                    src="/images/logo.png"
+                    alt="Logo do GOB-PI"
+                    className="w-full h-full object-cover rounded-full"
+                  />
                 </div>
                 <h3 className="text-white font-serif text-2xl font-bold mb-2">
                   GOB-PI

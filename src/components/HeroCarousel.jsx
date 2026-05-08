@@ -16,15 +16,24 @@ const slides = [
   },
   {
     id: 2,
-    title: "Abertura do Ano Maçônico 2025",
-    subtitle: "Evento Institucional",
+    title: "Lojas Jurisdicionadas",
+    subtitle: "Maçonaria em todo o estado",
     description:
-      "O GOB-PI abre o ano maçônico com a presença de irmãos de todo o estado, fortalecendo a fraternidade e os laços entre as lojas filiadas.",
-    cta: { label: "Ver Notícias", href: "/noticias" },
+      "Conheça as 68 lojas jurisdicionadas ao Grande Oriente do Brasil - Piauí, espalhadas por todo o estado, promovendo a fraternidade e o desenvolvimento social.",
+    cta: { label: "Saiba mais", href: "/lojas-jurisdicionadas" },
     bg: "from-[#1a2744] to-[#0d1a35]",
   },
   {
     id: 3,
+    title: "Convênios e Parcerias",
+    subtitle: "Serviços e descontos para toda a família maçônica",
+    description:
+      "O GOB-PI oferece uma rede de convênios e parcerias que proporcionam benefícios exclusivos para seus membros e suas famílias, fortalecendo o compromisso com o bem-estar e a qualidade de vida da comunidade maçônica.",
+    cta: { label: "Saiba mais", href: "/convenios-e-parcerias" },
+    bg: "from-[#1a2744] to-[#0d1a35]",
+  },
+  {
+    id: 4,
     title: "Seja um Maçom",
     subtitle: "Venha fazer parte",
     description:
