@@ -14,7 +14,7 @@ const navLinks = [
     children: [
       { label: "História", href: "/sobre#historia" },
       { label: "Missão e Valores", href: "/sobre#missao" },
-      { label: "Grandes Mestres", href: "/sobre#grandes-mestres" },
+      { label: "Ex Grão-Mestres", href: "/sobre#ex-grao-mestres" },
       { label: "Organizações Paramacônicas", href: "/sobre#paramaconicas" },
     ],
   },
@@ -51,7 +51,7 @@ export default function Header() {
 
   return (
     <>
-      {/* Top bar */}
+      {/* Top bar — rola com a página */}
       <div className="bg-primary text-white text-sm py-2 hidden md:block">
         <div className="max-w-7xl mx-auto px-4 flex justify-between items-center">
           <span className="text-gray-300">
@@ -74,99 +74,111 @@ export default function Header() {
         </div>
       </div>
 
-      {/* Main header */}
+      {/* Logo — rola com a página */}
+      <div className="bg-white py-4">
+        <div className="max-w-7xl mx-auto px-4 flex justify-center">
+          <Link href="/" className="flex flex-col items-center gap-2">
+            <div className="w-48 h-48 bg-primary rounded-full flex items-center justify-center flex-shrink-0">
+              <img
+                src="/images/logo.png"
+                alt="Logo do GOB-PI"
+                className="w-full h-full object-cover rounded-full"
+              />
+            </div>
+            <div className="text-center">
+              <p className="text-primary font-serif font-bold text-4xl leading-tight">
+                GOB-PI
+              </p>
+              <p className="text-gray-500 text-xl leading-tight">
+                Grande Oriente do Brasil - Piauí
+              </p>
+            </div>
+          </Link>
+        </div>
+      </div>
+
+      {/* Nav — fica fixo no topo ao rolar */}
       <header
         className={`sticky top-0 z-50 bg-white transition-shadow duration-300 ${
           scrolled ? "shadow-lg" : "shadow-sm"
         }`}
       >
-        <div className="max-w-7xl mx-auto px-4">
-          <div className="flex items-center justify-between h-20">
-            {/* Logo */}
-            <Link href="/" className="flex items-center gap-3">
-              <div className="w-14 h-14 bg-primary rounded-full flex items-center justify-center flex-shrink-0">
-                <img
-                  src="/images/logo.png"
-                  alt="Logo do GOB-PI"
-                  className="w-full h-full object-cover rounded-full"
-                />
-              </div>
-              <div>
-                <p className="text-primary font-serif font-bold text-lg leading-tight">
-                  GOB-PI
-                </p>
-                <p className="text-gray-500 text-xs leading-tight">
-                  Grande Oriente do Brasil - Piauí
-                </p>
-              </div>
-            </Link>
-
-            {/* Desktop Navigation */}
-            <nav className="hidden lg:flex items-center gap-1">
-              {navLinks.map((link) => (
-                <div key={link.href} className="relative group">
-                  {link.children ? (
-                    <>
-                      <button
-                        className={`flex items-center gap-1 px-4 py-2 text-sm font-medium rounded transition-colors ${
-                          pathname.startsWith(link.href)
-                            ? "text-gold"
-                            : "text-gray-700 hover:text-primary"
-                        }`}
-                        onMouseEnter={() => setOpenDropdown(link.href)}
-                        onMouseLeave={() => setOpenDropdown(null)}
+        {/* Desktop nav */}
+        <nav className="hidden lg:flex items-center justify-center gap-1 border-b border-gray-100 py-2">
+          {navLinks.map((link) => (
+            <div key={link.href} className="relative group">
+              {link.children ? (
+                <>
+                  <button
+                    className={`flex items-center gap-1 px-4 py-2 text-sm font-medium rounded transition-colors ${
+                      pathname.startsWith(link.href)
+                        ? "text-gold"
+                        : "text-gray-700 hover:text-primary"
+                    }`}
+                    onMouseEnter={() => setOpenDropdown(link.href)}
+                    onMouseLeave={() => setOpenDropdown(null)}
+                  >
+                    {link.label}
+                    <ChevronDown size={14} />
+                  </button>
+                  <div
+                    className={`absolute top-full left-0 w-56 bg-white shadow-xl rounded-lg py-2 border-t-2 border-gold transition-all duration-200 ${
+                      openDropdown === link.href
+                        ? "opacity-100 visible translate-y-0"
+                        : "opacity-0 invisible -translate-y-2"
+                    }`}
+                    onMouseEnter={() => setOpenDropdown(link.href)}
+                    onMouseLeave={() => setOpenDropdown(null)}
+                  >
+                    {link.children.map((child) => (
+                      <Link
+                        key={child.href}
+                        href={child.href}
+                        className="block px-4 py-2 text-sm text-gray-700 hover:text-gold hover:bg-gray-50 transition-colors"
                       >
-                        {link.label}
-                        <ChevronDown size={14} />
-                      </button>
-                      <div
-                        className={`absolute top-full left-0 w-56 bg-white shadow-xl rounded-lg py-2 border-t-2 border-gold transition-all duration-200 ${
-                          openDropdown === link.href
-                            ? "opacity-100 visible translate-y-0"
-                            : "opacity-0 invisible -translate-y-2"
-                        }`}
-                        onMouseEnter={() => setOpenDropdown(link.href)}
-                        onMouseLeave={() => setOpenDropdown(null)}
-                      >
-                        {link.children.map((child) => (
-                          <Link
-                            key={child.href}
-                            href={child.href}
-                            className="block px-4 py-2 text-sm text-gray-700 hover:text-gold hover:bg-gray-50 transition-colors"
-                          >
-                            {child.label}
-                          </Link>
-                        ))}
-                      </div>
-                    </>
-                  ) : (
-                    <Link
-                      href={link.href}
-                      className={`px-4 py-2 text-sm font-medium rounded transition-colors ${
-                        pathname === link.href
-                          ? "text-gold"
-                          : "text-gray-700 hover:text-primary"
-                      }`}
-                    >
-                      {link.label}
-                    </Link>
-                  )}
-                </div>
-              ))}
-            </nav>
+                        {child.label}
+                      </Link>
+                    ))}
+                  </div>
+                </>
+              ) : (
+                <Link
+                  href={link.href}
+                  className={`px-4 py-2 text-sm font-medium rounded transition-colors ${
+                    pathname === link.href
+                      ? "text-gold"
+                      : "text-gray-700 hover:text-primary"
+                  }`}
+                >
+                  {link.label}
+                </Link>
+              )}
+            </div>
+          ))}
+        </nav>
 
-            {/* Mobile menu button */}
-            <button
-              className="lg:hidden p-2 text-primary"
-              onClick={() => setMenuOpen(!menuOpen)}
-              aria-label="Abrir menu"
-            >
-              {menuOpen ? <X size={24} /> : <Menu size={24} />}
-            </button>
-          </div>
+        {/* Mobile nav bar */}
+        <div className="lg:hidden flex items-center justify-between px-4 py-3 border-b border-gray-100">
+          <Link href="/" className="flex items-center gap-2">
+            <div className="w-8 h-8 bg-primary rounded-full flex items-center justify-center">
+              <img
+                src="/images/logo.png"
+                alt="Logo do GOB-PI"
+                className="w-full h-full object-cover rounded-full"
+              />
+            </div>
+            <span className="text-primary font-serif font-bold text-base">GOB-PI</span>
+          </Link>
+          <button
+            className="p-2 text-primary"
+            onClick={() => setMenuOpen(!menuOpen)}
+            aria-label="Abrir menu"
+          >
+            {menuOpen ? <X size={24} /> : <Menu size={24} />}
+          </button>
         </div>
 
-        {/* Mobile menu */}
+        {/* Mobile menu dropdown */}
         {menuOpen && (
           <div className="lg:hidden bg-white border-t border-gray-100 shadow-lg">
             <nav className="max-w-7xl mx-auto px-4 py-4 flex flex-col gap-1">

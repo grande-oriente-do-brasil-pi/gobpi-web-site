@@ -12,14 +12,18 @@
   },
   "license": "MIT",
   "author": "dannilo18",
-  "type": "module",
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "lint": "next lint"
+    "dev": "npm run services:up && npm run wait-for-db && npm run migration:up && next dev -p $(grep -m1 '^PORT=' .env.development | cut -d= -f2)",
+    "services:up": "docker compose -f infra/compose.yaml up -d",
+    "services:down": "docker compose -f infra/compose.yaml down",
+    "connect-db": "docker exec -it postgres-dev psql -U local_user -d local_db",
+    "migration:create": "node-pg-migrate create --migrations-dir=infra/migrations",
+    "migration:up": "node-pg-migrate up --migrations-dir=infra/migrations --envPath=.env.development",
+    "migration:down": "node-pg-migrate down --migrations-dir=infra/migrations --envPath=.env.development",
+    "wait-for-db": "node infra/scripts/wait-for-db-to-be-ready.js"
   },
   "dependencies": {
+    "dotenv": "^17.4.2",
     "lucide-react": "^0.511.0",
     "next": "^16.2.4",
     "node-pg-migrate": "^8.0.4",
