@@ -20,7 +20,8 @@
     "migration:create": "node-pg-migrate create --migrations-dir=infra/migrations",
     "migration:up": "node-pg-migrate up --migrations-dir=infra/migrations --envPath=.env.development",
     "migration:down": "node-pg-migrate down --migrations-dir=infra/migrations --envPath=.env.development",
-    "wait-for-db": "node infra/scripts/wait-for-db-to-be-ready.js"
+    "wait-for-db": "node infra/scripts/wait-for-db-to-be-ready.js",
+    "seed": "node -r dotenv/config infra/scripts/seed.js dotenv_config_path=.env.development"
   },
   "dependencies": {
     "dotenv": "^17.4.2",
