@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import HeroCarousel from "@/components/HeroCarousel";
 import NewsCard from "@/components/NewsCard";
+import SectionLink from "@/components/SectionLink";
 import eventsRepository from "../../infra/repository/events.js";
 import { getGobNews } from "@/lib/gobNews";
 
@@ -398,9 +399,9 @@ export default async function HomePage() {
             venha conhecer a nossa fraternidade.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link href="/maconaria" className="btn-primary text-center">
+            <SectionLink href="/maconaria#como-ser" className="btn-primary text-center">
               Saiba Como Ser Maçom
-            </Link>
+            </SectionLink>
             <Link
               href="/contato"
               className="btn-outline text-center border-white text-white hover:bg-white hover:text-primary"

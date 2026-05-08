@@ -1,19 +1,32 @@
 import Link from "next/link";
 import { Calendar, Tag } from "lucide-react";
 
-export default function NewsCard({ title, excerpt, date, category, href, featured = false }) {
+export default function NewsCard({
+  title,
+  excerpt,
+  date,
+  category,
+  href,
+  featured = false,
+}) {
   return (
-    <article className={`card group ${featured ? "md:col-span-2 md:flex" : ""}`}>
+    <article
+      className={`card group ${featured ? "md:col-span-2 md:flex" : ""}`}
+    >
       {/* Image placeholder */}
       <div
-        className={`bg-gradient-to-br from-primary to-primary-light flex items-center justify-center flex-shrink-0 ${
+        className={`bg-gradient-to-br from-primary to-primary-light flex flex-col items-center justify-center flex-shrink-0 ${
           featured ? "md:w-72 h-48 md:h-auto" : "h-48"
         }`}
       >
-        <div className="text-center">
-          <span className="text-gold font-serif text-4xl font-bold block">G</span>
-          <span className="text-white/60 text-xs mt-1 block">GOB-PI</span>
+        <div className="w-28 h-28 rounded-full border-2 border-gold flex items-center justify-center">
+          <img
+            src="/images/compass.png"
+            alt="compasso e esquadro"
+            className="w-full h-full object-cover rounded-full"
+          />
         </div>
+        <span className="text-white/60 text-xs mt-2">GOB-PI</span>
       </div>
 
       {/* Content */}
@@ -36,7 +49,9 @@ export default function NewsCard({ title, excerpt, date, category, href, feature
           >
             <Link href={href}>{title}</Link>
           </h3>
-          <p className="text-gray-600 text-sm leading-relaxed line-clamp-3">{excerpt}</p>
+          <p className="text-gray-600 text-sm leading-relaxed line-clamp-3">
+            {excerpt}
+          </p>
         </div>
         <Link
           href={href}

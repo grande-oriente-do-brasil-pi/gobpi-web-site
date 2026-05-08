@@ -12,7 +12,6 @@ const slides = [
     description:
       "Tradição, fraternidade e trabalho pelo progresso moral e intelectual do povo piauiense há mais de 47 anos.",
     cta: { label: "Conheça o GOB-PI", href: "/sobre" },
-    bg: "from-primary to-primary-dark",
   },
   {
     id: 2,
@@ -21,7 +20,6 @@ const slides = [
     description:
       "Conheça as 68 lojas jurisdicionadas ao Grande Oriente do Brasil - Piauí, espalhadas por todo o estado, promovendo a fraternidade e o desenvolvimento social.",
     cta: { label: "Saiba mais", href: "/lojas-jurisdicionadas" },
-    bg: "from-[#1a2744] to-[#0d1a35]",
   },
   {
     id: 3,
@@ -30,7 +28,6 @@ const slides = [
     description:
       "O GOB-PI oferece uma rede de convênios e parcerias que proporcionam benefícios exclusivos para seus membros e suas famílias, fortalecendo o compromisso com o bem-estar e a qualidade de vida da comunidade maçônica.",
     cta: { label: "Saiba mais", href: "/convenios-e-parcerias" },
-    bg: "from-[#1a2744] to-[#0d1a35]",
   },
   {
     id: 4,
@@ -39,7 +36,6 @@ const slides = [
     description:
       "A Maçonaria é uma fraternidade que reúne homens de bem que buscam o aperfeiçoamento moral e o progresso da humanidade.",
     cta: { label: "Saiba Mais", href: "/maconaria" },
-    bg: "from-[#243460] to-primary-dark",
   },
 ];
 
@@ -75,7 +71,10 @@ export default function HeroCarousel() {
         {slides.map((slide) => (
           <div
             key={slide.id}
-            className={`min-w-full bg-gradient-to-br ${slide.bg} relative`}
+            className="min-w-full relative"
+            style={{
+              background: "linear-gradient(135deg, #1a2744 0%, #111b30 100%)",
+            }}
           >
             <div className="absolute inset-0 opacity-5">
               <div
@@ -90,10 +89,12 @@ export default function HeroCarousel() {
             </div>
 
             <div className="relative max-w-7xl mx-auto px-4 py-24 md:py-36 flex flex-col items-center text-center">
-              <div className="mb-6 w-16 h-16 rounded-full border-2 border-gold flex items-center justify-center">
-                <span className="text-gold font-serif text-2xl font-bold">
-                  G
-                </span>
+              <div className="mb-6 w-28 h-28 rounded-full border-2 border-gold flex items-center justify-center">
+                <img
+                  src="/images/compass.png"
+                  alt="compasso e esquadro"
+                  className="w-full h-full object-cover rounded-full"
+                />
               </div>
               <p className="text-gold text-sm font-semibold uppercase tracking-[0.2em] mb-3">
                 {slide.subtitle}
