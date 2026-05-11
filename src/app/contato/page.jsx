@@ -131,15 +131,7 @@ export default function ContatoPage() {
                 </h3>
                 <div className="flex gap-3">
                   <a
-                    href="https://facebook.com"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center gap-2 bg-primary text-white px-4 py-2 rounded-lg hover:bg-gold transition-colors text-sm"
-                  >
-                    <Facebook size={16} /> Facebook
-                  </a>
-                  <a
-                    href="https://instagram.com"
+                    href="https://www.instagram.com/grandeorientedobrasilpi"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex items-center gap-2 bg-primary text-white px-4 py-2 rounded-lg hover:bg-gold transition-colors text-sm"
@@ -147,7 +139,7 @@ export default function ContatoPage() {
                     <Instagram size={16} /> Instagram
                   </a>
                   <a
-                    href="https://youtube.com"
+                    href="https://www.youtube.com/@gobpi"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex items-center gap-2 bg-primary text-white px-4 py-2 rounded-lg hover:bg-gold transition-colors text-sm"
@@ -157,13 +149,17 @@ export default function ContatoPage() {
                 </div>
               </div>
 
-              <div className="mt-8 rounded-xl overflow-hidden border border-gray-200 h-48 bg-gray-100 flex items-center justify-center">
-                <div className="text-center text-gray-400">
-                  <MapPin size={32} className="mx-auto mb-2 text-gold" />
-                  <p className="text-sm">
-                    Rua Magalhães Filho, 1270 - Teresina, PI
-                  </p>
-                </div>
+              <div className="mt-8 rounded-xl overflow-hidden border border-gray-200 h-64">
+                <iframe
+                  src="https://maps.google.com/maps?q=Rua+Magalh%C3%A3es+Filho,+1270,+Teresina,+PI&output=embed&hl=pt-BR&z=16"
+                  width="100%"
+                  height="100%"
+                  style={{ border: 0 }}
+                  allowFullScreen
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                  title="Localização do GOB-PI"
+                />
               </div>
             </div>
 
@@ -289,47 +285,45 @@ export default function ContatoPage() {
       </section>
 
       <section className="py-20 bg-cream">
-        <div className="max-w-3xl mx-auto px-4">
+        <div className="max-w-4xl mx-auto px-4">
           <div className="text-center mb-12">
             <p className="text-gold text-sm font-semibold uppercase tracking-[0.2em] mb-3">
-              Dúvidas Frequentes
+              Contato Direto
             </p>
-            <h2 className="section-title">Perguntas Frequentes</h2>
+            <h2 className="section-title">
+              E-mails das Secretarias e Órgãos do GOB-PI
+            </h2>
             <div className="section-divider mx-auto" />
           </div>
-          <div className="space-y-4">
+          <div className="grid sm:grid-cols-2 gap-4">
             {[
-              {
-                q: "Qualquer pessoa pode se tornar maçom?",
-                a: "A Maçonaria aceita homens livres, de boa conduta moral, que acreditem em um Ser Supremo e tenham 21 anos ou mais. O processo de admissão é feito por meio de candidatura e votação da loja.",
-              },
-              {
-                q: "A Maçonaria é uma religião?",
-                a: "Não. A Maçonaria não é uma religião e não possui dogmas religiosos. É uma instituição filosófica que pede apenas que seus membros acreditem em um Ser Supremo, respeitando a liberdade de crença de cada um.",
-              },
-              {
-                q: "Qual é a sede do GOB-PI?",
-                a: "A sede do Grande Oriente do Brasil - Piauí fica na Rua Magalhães Filho, 1270, Marquês de Paranaguá, CEP: 64002-450, Teresina - PI.",
-              },
-              {
-                q: "Como posso entrar em contato com uma loja maçônica?",
-                a: "Você pode entrar em contato diretamente com o GOB-PI pelos telefones (86) 3221-3633 / 3226-1531 ou pelo e-mail geral@goepi.org.br, e seremos gratos em orientá-lo sobre as lojas mais próximas.",
-              },
-            ].map((faq) => (
-              <details
-                key={faq.q}
-                className="bg-white rounded-xl shadow-sm group"
+              { secretaria: "Geral", email: "geral@goepi.org.br" },
+              { secretaria: "Gabinete", email: "gabinete@goepi.org.br" },
+              { secretaria: "Administração", email: "administracao@goepi.org.br" },
+              { secretaria: "Guarda dos Selos", email: "selos@goepi.org.br" },
+              { secretaria: "Finanças", email: "financas@goepi.org.br" },
+              { secretaria: "Ritualística", email: "ritualistica@goepi.org.br" },
+              { secretaria: "Previdência e Assistência", email: "previdencia@goepi.org.br" },
+              { secretaria: "Interior e Rel. Públicas", email: "interior@goepi.org.br" },
+              { secretaria: "Educação", email: "educacao@goepi.org.br" },
+              { secretaria: "Planejamento", email: "planejamento@goepi.org.br" },
+              { secretaria: "Entidades Paramaçônicas", email: "paramaconicas@goepi.org.br" },
+              { secretaria: "Convênios", email: "convenios@goepi.org.br" },
+              { secretaria: "Corpos Filosóficos e Ordens de Aperfeiçoamento", email: "corpos@goepi.org.br" },
+              { secretaria: "Comunicação e Informática", email: "comunicacao@goepi.org.br" },
+            ].map(({ secretaria, email }) => (
+              <a
+                key={email}
+                href={`mailto:${email}`}
+                className="flex items-center justify-between gap-4 bg-white rounded-xl px-5 py-4 shadow-sm hover:shadow-md hover:border-gold border border-transparent transition-all group"
               >
-                <summary className="flex justify-between items-center p-6 cursor-pointer font-semibold text-primary list-none hover:text-gold transition-colors">
-                  {faq.q}
-                  <span className="text-gold group-open:rotate-45 transition-transform duration-200 text-xl ml-4 flex-shrink-0">
-                    +
-                  </span>
-                </summary>
-                <div className="px-6 pb-6 text-gray-600 text-sm leading-relaxed">
-                  {faq.a}
-                </div>
-              </details>
+                <span className="text-sm font-medium text-primary group-hover:text-gold transition-colors leading-snug">
+                  {secretaria}
+                </span>
+                <span className="text-xs text-gray-400 group-hover:text-gold transition-colors flex-shrink-0">
+                  {email}
+                </span>
+              </a>
             ))}
           </div>
         </div>
