@@ -1,149 +1,133 @@
 import Link from "next/link";
-import NewsCard from "@/components/NewsCard";
+import { Building2, User, Search } from "lucide-react";
+import NewsSearch from "@/components/NewsSearch";
+import newsRepository from "../../../infra/repository/news.js";
 
 export const metadata = {
   title: "Notícias",
-  description:
-    "Acompanhe as últimas notícias e eventos do Grande Oriente do Brasil - Piauí.",
+  description: "Acompanhe as últimas notícias do Grande Oriente do Brasil - Piauí.",
 };
 
-const allNews = [
-  {
-    id: 1,
-    title: "Abertura do Ano Maçônico 2025 reúne mais de 800 irmãos em Teresina",
-    excerpt:
-      "A solenidade de abertura do ano maçônico reuniu representantes de lojas de todo o Piauí, celebrando a fraternidade e os objetivos da Ordem para o novo ciclo.",
-    date: "15 de março de 2025",
-    category: "Institucional",
-    href: "/noticias/abertura-ano-maconico-2025",
-    featured: true,
-  },
-  {
-    id: 2,
-    title: "GOB-PI realiza campanha de doação de sangue em Teresina",
-    excerpt:
-      "Em parceria com o Hemopi, o Grande Oriente do Brasil - Piauí promoveu uma campanha de doação de sangue com grande participação da comunidade maçônica.",
-    date: "08 de março de 2025",
-    category: "Ação Social",
-    href: "/noticias/campanha-doacao-sangue",
-    featured: false,
-  },
-  {
-    id: 3,
-    title: "Fundação da Loja Eurípedes Barbosa Nunes no Oriente do Piauí",
-    excerpt:
-      "Mais uma loja é fundada sob a jurisdição do GOB-PI, fortalecendo a presença maçônica no estado e ampliando o alcance da fraternidade piauiense.",
-    date: "22 de fevereiro de 2025",
-    category: "Lojas",
-    href: "/noticias/fundacao-loja-euripedes",
-    featured: false,
-  },
-  {
-    id: 4,
-    title: "Semana de Educação Maçônica reforça valores da Ordem",
-    excerpt:
-      "O GOB-PI promoveu uma série de palestras e atividades para os membros de suas lojas filiadas, com foco no desenvolvimento moral e intelectual dos irmãos.",
-    date: "10 de fevereiro de 2025",
-    category: "Educação",
-    href: "/noticias/semana-educacao-maconica",
-    featured: false,
-  },
-  {
-    id: 5,
-    title: "GOB-PI participa de encontro nacional de Grandes Orientes",
-    excerpt:
-      "Representantes do Grande Oriente do Brasil - Piauí participaram do encontro anual de potências estaduais, discutindo pautas estratégicas para a Maçonaria brasileira.",
-    date: "28 de janeiro de 2025",
-    category: "Institucional",
-    href: "/noticias/encontro-nacional",
-    featured: false,
-  },
-  {
-    id: 6,
-    title: "Maçonaria Piauiense comemora marco histórico com mais de 47 anos",
-    excerpt:
-      "O Grande Oriente do Brasil - Piauí celebra sua trajetória de mais de quatro décadas de trabalho em prol da sociedade piauiense, reafirmando seus compromissos para o futuro.",
-    date: "15 de janeiro de 2025",
-    category: "Institucional",
-    href: "/noticias/aniversario-gob-pi",
-    featured: false,
-  },
-];
+const CATEGORIAS = ["Todas", "Institucional", "Ação Social", "Lojas", "Educação", "Eventos"];
+const PER_PAGE = 9;
 
-const categories = [
-  "Todas",
-  "Institucional",
-  "Ação Social",
-  "Lojas",
-  "Educação",
-  "Eventos",
-];
+export default async function NoticiasPage({ searchParams }) {
+  const params = await searchParams;
+  const query = params?.q?.toString() ?? "";
+  const categoria = params?.categoria?.toString() ?? "";
+  const pagina = Math.max(1, parseInt(params?.pagina ?? "1", 10));
+  const offset = (pagina - 1) * PER_PAGE;
 
-export default function NoticiasPage() {
+  let noticias = [];
+  let total = 0;
+
+  try {
+    if (query) {
+      noticias = await newsRepository.search(query, { limit: PER_PAGE, offset });
+    } else {
+      [noticias, total] = await Promise.all([
+        newsRepository.getPublished({ limit: PER_PAGE, offset, categoria: categoria || null }),
+        newsRepository.countPublished(categoria || null),
+      ]);
+    }
+  } catch { /* DB indisponível */ }
+
+  const totalPaginas = Math.ceil(total / PER_PAGE);
+
+  function buildUrl(overrides = {}) {
+    const p = new URLSearchParams();
+    if (query) p.set("q", query);
+    if (categoria) p.set("categoria", categoria);
+    if (pagina > 1) p.set("pagina", String(pagina));
+    Object.entries(overrides).forEach(([k, v]) => { if (v) p.set(k, v); else p.delete(k); });
+    const s = p.toString();
+    return `/noticias${s ? `?${s}` : ""}`;
+  }
+
   return (
     <>
       <div className="bg-gradient-to-br from-primary to-primary-dark py-20 text-center relative overflow-hidden">
         <div className="absolute inset-0 opacity-5">
-          <div
-            className="w-full h-full"
-            style={{
-              backgroundImage: `repeating-linear-gradient(
-                45deg, transparent, transparent 40px,
-                rgba(197,151,58,0.5) 40px, rgba(197,151,58,0.5) 41px
-              )`,
-            }}
-          />
+          <div className="w-full h-full" style={{ backgroundImage: `repeating-linear-gradient(45deg, transparent, transparent 40px, rgba(197,151,58,0.5) 40px, rgba(197,151,58,0.5) 41px)` }} />
         </div>
         <div className="relative max-w-3xl mx-auto px-4">
-          <p className="text-gold text-sm font-semibold uppercase tracking-[0.2em] mb-3">
-            Fique por dentro
-          </p>
-          <h1 className="text-white font-serif text-5xl font-bold mb-4">
-            Notícias
-          </h1>
-          <p className="text-gray-300 text-lg">
-            Acompanhe as últimas notícias e eventos da Maçonaria Piauiense.
-          </p>
+          <p className="text-gold text-sm font-semibold uppercase tracking-[0.2em] mb-3">Fique Informado</p>
+          <h1 className="text-white font-serif text-5xl font-bold mb-4">Notícias</h1>
+          <p className="text-gray-300 text-lg">Acompanhe as últimas notícias da Maçonaria Piauiense.</p>
         </div>
       </div>
 
       <section className="py-16 bg-white">
         <div className="max-w-7xl mx-auto px-4">
-          <div className="flex flex-wrap gap-2 mb-10">
-            {categories.map((cat) => (
-              <button
-                key={cat}
-                className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
-                  cat === "Todas"
-                    ? "bg-gold text-white"
-                    : "bg-gray-100 text-gray-600 hover:bg-gold hover:text-white"
-                }`}
-              >
-                {cat}
-              </button>
-            ))}
-          </div>
+          <NewsSearch initialQuery={query} />
 
-          <div className="grid md:grid-cols-2 gap-6">
-            {allNews.map((item) => (
-              <NewsCard key={item.id} {...item} />
-            ))}
-          </div>
+          {!query && (
+            <div className="flex flex-wrap gap-2 justify-center mb-10">
+              {CATEGORIAS.map((cat) => {
+                const ativo = cat === "Todas" ? !categoria : categoria === cat;
+                return (
+                  <Link key={cat} href={buildUrl({ categoria: cat === "Todas" ? "" : cat, pagina: "" })}
+                    className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${ativo ? "bg-primary text-white" : "bg-gray-100 text-gray-600 hover:bg-gold/10 hover:text-gold"}`}>
+                    {cat}
+                  </Link>
+                );
+              })}
+            </div>
+          )}
 
-          <div className="flex justify-center gap-2 mt-12">
-            {[1, 2, 3].map((page) => (
-              <button
-                key={page}
-                className={`w-10 h-10 rounded font-medium text-sm transition-colors ${
-                  page === 1
-                    ? "bg-gold text-white"
-                    : "bg-gray-100 text-gray-600 hover:bg-gold hover:text-white"
-                }`}
-              >
-                {page}
-              </button>
-            ))}
-          </div>
+          {query && (
+            <p className="text-sm text-gray-500 text-center mb-8">
+              Resultados para <strong>&quot;{query}&quot;</strong> —{" "}
+              <Link href="/noticias" className="text-gold hover:underline">limpar busca</Link>
+            </p>
+          )}
+
+          {noticias.length === 0 ? (
+            <div className="text-center py-20 text-gray-400">
+              <Search size={40} className="mx-auto mb-3 opacity-30" />
+              <p>Nenhuma notícia encontrada.</p>
+            </div>
+          ) : (
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              {noticias.map((n) => (
+                <Link key={n.id} href={`/noticias/${n.slug}`}
+                  className="group bg-white rounded-xl border border-gray-100 shadow-sm hover:shadow-md hover:border-gold transition-all overflow-hidden flex flex-col">
+                  <div className="h-44 bg-primary/5 overflow-hidden flex-shrink-0">
+                    {n.cover_url ? (
+                      <img src={n.cover_url} alt={n.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center">
+                        <span className="text-gold/30 font-serif font-bold text-5xl">G</span>
+                      </div>
+                    )}
+                  </div>
+                  <div className="p-5 flex flex-col flex-1">
+                    {n.category && <span className="text-xs font-semibold text-gold uppercase tracking-wider mb-2">{n.category}</span>}
+                    <h2 className="font-serif font-bold text-primary text-base leading-snug mb-2 group-hover:text-gold transition-colors line-clamp-2">{n.title}</h2>
+                    {n.summary && <p className="text-gray-500 text-sm leading-relaxed mb-4 line-clamp-3">{n.summary}</p>}
+                    <div className="mt-auto space-y-1 pt-3 border-t border-gray-100">
+                      <p className="flex items-center gap-1.5 text-xs text-gray-400"><Building2 size={11} className="text-gold flex-shrink-0" />{n.lodge_name ?? "GOB-PI"}</p>
+                      {n.author_name && <p className="flex items-center gap-1.5 text-xs text-gray-400"><User size={11} className="text-gold flex-shrink-0" />{n.author_name}</p>}
+                      {n.published_at && <p className="text-xs text-gray-300">{new Date(n.published_at).toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric" })}</p>}
+                    </div>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          )}
+
+          {!query && totalPaginas > 1 && (
+            <div className="flex justify-center gap-2 mt-12">
+              {pagina > 1 && <Link href={buildUrl({ pagina: String(pagina - 1) })} className="px-4 py-2 rounded-lg border border-gray-200 text-sm text-gray-600 hover:border-gold transition-colors">Anterior</Link>}
+              {Array.from({ length: totalPaginas }, (_, i) => i + 1).map((p) => (
+                <Link key={p} href={buildUrl({ pagina: p === 1 ? "" : String(p) })}
+                  className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${p === pagina ? "bg-primary text-white" : "border border-gray-200 text-gray-600 hover:border-gold"}`}>
+                  {p}
+                </Link>
+              ))}
+              {pagina < totalPaginas && <Link href={buildUrl({ pagina: String(pagina + 1) })} className="px-4 py-2 rounded-lg border border-gray-200 text-sm text-gray-600 hover:border-gold transition-colors">Próxima</Link>}
+            </div>
+          )}
         </div>
       </section>
     </>

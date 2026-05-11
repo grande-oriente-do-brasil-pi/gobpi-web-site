@@ -318,6 +318,130 @@ async function seedParamasonicEntities() {
   console.log(`   ✅ ${entities.length} entidades inseridas`);
 }
 
+async function seedNews() {
+  console.log("📰  Populando notícias de teste...");
+
+  const news = [
+    {
+      id: "noticia-abertura-ano-maconico-2025",
+      title:
+        "Abertura do Ano Maçônico 2025 reúne mais de 800 irmãos em Teresina",
+      slug: "abertura-ano-maconico-2025",
+      summary:
+        "A solenidade de abertura do ano maçônico reuniu representantes de lojas de todo o Piauí, celebrando a fraternidade e os objetivos da Ordem para o novo ciclo.",
+      content:
+        "<p>O Grande Oriente do Brasil – Piauí realizou a abertura oficial do Ano Maçônico 2025 em grande estilo. Mais de 800 irmãos representando dezenas de lojas jurisdicionadas compareceram à solenidade realizada no Eldorado Country Clube, em Teresina.</p><p>O Grão-Mestre Estadual Francisco Valdeci de Sousa Cavalcante presidiu a cerimônia e destacou os objetivos da gestão para o novo ciclo, com ênfase na expansão das lojas no interior do estado e no fortalecimento das ações sociais da Maçonaria Piauiense.</p><p>A solenidade contou com a presença de representantes do Grande Oriente do Brasil nacional, autoridades civis e militares, além de membros das organizações paramaçônicas filiadas ao GOB-PI.</p>",
+      category: "Institucional",
+      keywords: ["abertura", "ano maçônico", "2025", "solenidade"],
+      lodge_id: "1306",
+      author_id: "99999",
+      published_at: "2025-03-15T10:00:00Z",
+    },
+    {
+      id: "noticia-campanha-doacao-sangue",
+      title: "GOB-PI realiza campanha de doação de sangue em Teresina",
+      slug: "campanha-doacao-sangue",
+      summary:
+        "Em parceria com o Hemopi, o Grande Oriente do Brasil – Piauí promoveu uma campanha de doação de sangue com grande participação da comunidade maçônica.",
+      content:
+        "<p>Em mais uma demonstração do compromisso da Maçonaria Piauiense com o bem-estar da sociedade, o GOB-PI realizou uma campanha de doação de sangue em parceria com o Hemocentro do Piauí (Hemopi).</p><p>A ação, coordenada pela Secretaria de Entidades Paramaçônicas, contou com a adesão de irmãos de diversas lojas de Teresina e municípios do interior. Ao todo, foram coletadas mais de 120 bolsas de sangue, contribuindo significativamente para o estoque do Hemopi.</p><p>O secretário responsável pela ação ressaltou que iniciativas como essa reforçam os valores de solidariedade e caridade que norteiam a Maçonaria.</p>",
+      category: "Ação Social",
+      keywords: ["doação de sangue", "hemopi", "ação social", "solidariedade"],
+      lodge_id: "3069",
+      author_id: "99999",
+      published_at: "2025-03-08T09:00:00Z",
+    },
+    {
+      id: "noticia-fundacao-loja-euripedes",
+      title: "Fundação da Loja Eurípedes Barbosa Nunes no Oriente de Picos",
+      slug: "fundacao-loja-euripedes-barbosa-nunes",
+      summary:
+        "Mais uma loja é fundada sob a jurisdição do GOB-PI, fortalecendo a presença maçônica no interior do Piauí.",
+      content:
+        "<p>O GOB-PI celebrou a fundação da Loja Eurípedes Barbosa Nunes, no Oriente da cidade de Picos, interior do Piauí. A cerimônia contou com a presença do Grão-Mestre Estadual e representantes de lojas da região.</p><p>A nova loja, que recebeu o número 4634, homenageia o irmão Eurípedes Barbosa Nunes, figura histórica da Maçonaria piauiense que dedicou décadas ao aperfeiçoamento moral e intelectual de seus companheiros.</p><p>Com esta nova instalação, o GOB-PI amplia sua presença para mais um município do estado, reforçando seu compromisso com a expansão e o fortalecimento da fraternidade maçônica em todo o Piauí.</p>",
+      category: "Lojas",
+      keywords: ["fundação", "loja", "Picos", "Eurípedes Barbosa", "interior"],
+      lodge_id: "1616",
+      author_id: "99998",
+      published_at: "2025-02-22T14:00:00Z",
+    },
+    {
+      id: "noticia-semana-educacao-maconica",
+      title: "Semana de Educação Maçônica reforça valores da Ordem",
+      slug: "semana-educacao-maconica-2025",
+      summary:
+        "O GOB-PI promoveu uma série de palestras e atividades para os membros de suas lojas filiadas, com foco no desenvolvimento moral e intelectual dos irmãos.",
+      content:
+        "<p>A Semana de Educação Maçônica 2025, promovida pelo GOB-PI, reuniu irmãos de diversas lojas em torno de um programa intensivo de palestras, oficinas e debates sobre temas filosóficos, morais e históricos da Maçonaria.</p><p>Entre os temas abordados estiveram a simbologia maçônica, a história do Grande Oriente do Brasil, ética e cidadania, e a importância da educação continuada no percurso do aprendiz ao mestre.</p><p>As atividades ocorreram ao longo de uma semana, com encontros presenciais no Templo do GOB-PI em Teresina e transmissões online para os irmãos do interior do estado.</p>",
+      category: "Educação",
+      keywords: ["educação", "palestra", "filosofia", "maçonaria", "formação"],
+      lodge_id: "1306",
+      author_id: "99999",
+      published_at: "2025-02-10T08:00:00Z",
+    },
+    {
+      id: "noticia-55-anos-gob-pi",
+      title: "GOB-PI celebra 55 anos de tradição e fraternidade no Piauí",
+      slug: "gob-pi-55-anos",
+      summary:
+        "Fundado em 25 de julho de 1970, o Grande Oriente do Brasil – Piauí comemora mais um aniversário reafirmando seu compromisso com a sociedade piauiense.",
+      content:
+        "<p>O Grande Oriente do Brasil – Piauí (GOB-PI) completou 55 anos de existência no dia 25 de julho de 2025. Fundada em 1970, a potência maçônica piauiense é a principal referência da Maçonaria no estado, congregando dezenas de lojas simbólicas espalhadas por todo o Piauí.</p><p>Ao longo de mais de cinco décadas, o GOB-PI tem atuado de forma ativa no desenvolvimento social, moral e intelectual da sociedade piauiense. Em seus 55 anos, a instituição já iniciou milhares de maçons, fundou dezenas de lojas no interior do estado e realizou inúmeras ações de beneficência e educação.</p><p>As comemorações do aniversário contaram com sessões solenes em diversas lojas jurisdicionadas, culminando em uma grande celebração em Teresina com a presença de irmãos de todo o estado.</p>",
+      category: "Institucional",
+      keywords: ["aniversário", "55 anos", "história", "GOB-PI", "fundação"],
+      lodge_id: null,
+      author_id: "99999",
+      published_at: "2025-07-25T10:00:00Z",
+    },
+    {
+      id: "noticia-entrega-da-Comenda-d-pedro-i-na-loja-cruzeiro-do-sul-v",
+      title: "Entrega da Comenda D. Pedro I na Loja Cruzeiro do SUL V",
+      slug: "entrega-comenda-pedro-i-loja-cruzeiro-sul-v",
+      summary:
+        "O irmão Waldir Macedo recebeu a Comenda D. Pedro I, a maior honraria concedida a um Maçom Ativo pelo Grande Oriente do Brasil, durante uma sessão solene na Loja Cruzeiro do Sul V.",
+      content:
+        "<p>No dia onze de Junho de 2024, o Grande Oriente do Brasil Piauí ficou em júbilo pelo conquista alcançada pelo irmão Waldir Macedo, que recebeu a maior honraria dada a um Maçom Ativo pelo Grande Oriente do Brasil, a Comenda D. Pedro I. Esta honraria é destinada pelo Grande Oriente do Brasil aos Irmãos de grande relevância e dedicação a ordem maçônica Brasileira com no mínimo 45 anos de vida maçônica ativa ininterrupta.</p> <p>A entrega foi realizada durante uma sessão presidida pelo Venerável Mestre da Loja o irmão Walterwilson, ladeado pelo Eminentes Irmãos Valdeci Cavalcante, Grão Mestre Estadual do Grande Oriente do Brasil e Dalton Sampaio, Presidente da Poderosa Assembleia Estadual Maçônica Legislativa do Piauí.</p>",
+      category: "Institucional",
+      keywords: ["comenda", "D. Pedro I", "história", "Cruzeiro do Sul V"],
+      cover_url:
+        "https://pub-f91d17e2717e4537b9549ac4e74f8305.r2.dev/noticia-entrega-da-Comenda-d-pedro-i-na-loja-cruzeiro-do-sul-v/cover.jpeg",
+      lodge_id: "1306",
+      author_id: "99999",
+      published_at: "2025-07-25T10:00:00Z",
+    },
+  ];
+
+  let inserted = 0;
+  for (const noticia of news) {
+    const slug = noticia.slug || toSlug(noticia.title);
+    await client.query({
+      text: `
+        INSERT INTO news
+          (id, title, slug, summary, content, category, keywords,
+           lodge_id, author_id, status, published_at, cover_url)
+        VALUES ($1, $2, $3, $4, $5, $6, $7::text[], $8, $9, 'published', $10, $11)
+        ON CONFLICT (id) DO NOTHING
+      `,
+      values: [
+        noticia.id,
+        noticia.title,
+        slug,
+        noticia.summary,
+        noticia.content,
+        noticia.category,
+        noticia.keywords,
+        noticia.lodge_id,
+        noticia.author_id,
+        noticia.published_at,
+        noticia.cover_url || null,
+      ],
+    });
+    inserted++;
+  }
+
+  console.log(`   ✅ ${inserted} notícias inseridas (conflitos ignorados)`);
+}
+
 async function main() {
   await client.connect();
   console.log("\n🌱 Iniciando seed do banco de dados (ambiente local)...\n");
@@ -329,6 +453,7 @@ async function main() {
     await seedAgenda();
     await seedExGreatMasters();
     await seedParamasonicEntities();
+    await seedNews();
     console.log("\n✅ Seed concluído com sucesso!\n");
   } catch (err) {
     console.error("\n❌ Erro durante o seed:", err.message);
