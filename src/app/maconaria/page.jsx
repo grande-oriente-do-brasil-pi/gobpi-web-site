@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { img } from "@/lib/images";
 import { ArrowRight } from "lucide-react";
 
 export const metadata = {
@@ -11,21 +12,21 @@ const graus = [
   {
     numero: "1º",
     nome: "Aprendiz",
-    image: "/images/aprendiz.png",
+    image: img("aprendiz.png"),
     descricao:
       "O candidato iniciado aprende os primeiros ensinamentos simbólicos e começa sua jornada de autoconhecimento.",
   },
   {
     numero: "2º",
     nome: "Companheiro",
-    image: "/images/companheiro.png",
+    image: img("companheiro.png"),
     descricao:
       "Amplia seu conhecimento dos símbolos e ferramentas maçônicas, desenvolvendo suas virtudes.",
   },
   {
     numero: "3º",
     nome: "Mestre",
-    image: "/images/mestre.png",
+    image: img("mestre.png"),
     descricao:
       "Alcança a plenitude do grau simbólico, compreendendo os grandes mistérios e responsabilidades da Ordem.",
   },

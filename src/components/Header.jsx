@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Menu, X, ChevronDown } from "lucide-react";
 import { contactInfo } from "@/lib/siteInfo";
+import { img } from "@/lib/images";
 
 const navLinks = [
   { label: "Home", href: "/" },
@@ -152,7 +153,7 @@ export default function Header() {
           <Link href="/" className="flex flex-col items-center gap-2">
             <div className="w-48 h-48 bg-primary rounded-full flex items-center justify-center flex-shrink-0">
               <img
-                src="/images/logo.png"
+                src={img("logo.png")}
                 alt="Logo do GOB-PI"
                 className="w-full h-full object-cover rounded-full"
               />
@@ -246,7 +247,7 @@ export default function Header() {
           <Link href="/" className="flex items-center gap-2">
             <div className="w-8 h-8 bg-primary rounded-full flex items-center justify-center">
               <img
-                src="/images/logo.png"
+                src={img("logo.png")}
                 alt="Logo do GOB-PI"
                 className="w-full h-full object-cover rounded-full"
               />

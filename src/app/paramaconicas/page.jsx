@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { img } from "@/lib/images";
 
 export const metadata = {
   title: "Organizações Paramaçônicas",
@@ -9,21 +10,21 @@ export const metadata = {
 const organizacoes = [
   {
     nome: "Fraternidade Feminina",
-    logo: "/images/fraternidade.png",
+    logo: img("fraternidade.png"),
     slug: "fraternidade-feminina",
     descricao:
       "A Fraternidade Feminina Cruzeiro do Sul é uma Associação Civil Paramaçônica Feminina não iniciática, sem fins lucrativos, formada por mulheres de Maçons, assim consideradas aquelas com eles civilmente casadas, ou que com eles mantenham união estável.",
   },
   {
     nome: "Ordem DeMolay",
-    logo: "/images/ordem-demolay.png",
+    logo: img("ordem-demolay.png"),
     slug: "ordem-demolay",
     descricao:
       "A Ordem DeMolay é a maior organização juvenil do mundo, de fins filosóficos, filantrópicos, e sem fins lucrativos, já tendo iniciado desde de sua origem, mais de 2,5 milhões de jovens.",
   },
   {
     nome: "Filhas de Jó",
-    logo: "/images/filhas-de-jo.gif",
+    logo: img("filhas-de-jo.gif"),
     slug: "filhas-de-jo",
     descricao:
       "A Ordem Internacional das Filhas de Jó é uma Instituição Paramaçônica destinada à jovens do sexo feminino entre 10 e 20 anos (incompletos), visando aperfeiçoamento do Caráter.",

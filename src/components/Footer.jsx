@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { img } from "@/lib/images";
 import {
   MapPin,
   Phone,
@@ -23,7 +24,7 @@ export default function Footer() {
             <div className="flex items-center gap-3 mb-4">
               <div className="w-14 h-14 bg-white rounded-full flex items-center justify-center flex-shrink-0">
                 <img
-                  src="/images/logo.png"
+                  src={img("logo.png")}
                   alt="Logo do GOB-PI"
                   className="w-full h-full object-cover rounded-full"
                 />

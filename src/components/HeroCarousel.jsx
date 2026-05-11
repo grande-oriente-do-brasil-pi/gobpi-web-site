@@ -91,7 +91,7 @@ export default function HeroCarousel() {
             <div className="relative max-w-7xl mx-auto px-4 py-24 md:py-36 flex flex-col items-center text-center">
               <div className="mb-6 w-28 h-28 rounded-full border-2 border-gold flex items-center justify-center">
                 <img
-                  src="/images/compass.png"
+                  src={img("compass.png")}
                   alt="compasso e esquadro"
                   className="w-full h-full object-cover rounded-full"
                 />

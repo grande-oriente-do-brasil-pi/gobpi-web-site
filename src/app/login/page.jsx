@@ -28,7 +28,7 @@ export default function LoginPage() {
           <Link href="/">
             <div className="w-24 h-24 rounded-full border-4 border-gold bg-primary mx-auto mb-4 flex items-center justify-center overflow-hidden">
               <img
-                src="/images/logo.png"
+                src={img("logo.png")}
                 alt="GOB-PI"
                 className="w-full h-full object-cover"
               />

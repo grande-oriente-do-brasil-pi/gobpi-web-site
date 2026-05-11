@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { img } from "@/lib/images";
 
 export const metadata = {
   title: "Fraternidade Feminina",
@@ -10,32 +11,32 @@ const diretoria = [
   {
     cargo: "Presidente",
     nome: "Rosângela Brandão Cavalcante",
-    imagem: "/images/fraternidade/presidente.png",
+    imagem: img("fraternidade/presidente.png"),
   },
   {
     cargo: "Vice-Presidente (PRESIDENTE EM EXERCÍCIO)",
     nome: "Márcia Sampaio",
-    imagem: "/images/fraternidade/vice-presidente.png",
+    imagem: img("fraternidade/vice-presidente.png"),
   },
   {
     cargo: "Secretária",
     nome: "Janaina Mauriz Lopes Feitoza",
-    imagem: "/images/fraternidade/secretaria.png",
+    imagem: img("fraternidade/secretaria.png"),
   },
   {
     cargo: "Diretora Financeira",
     nome: "Loana Amorim Sá Coelho",
-    imagem: "/images/fraternidade/diretora-financeira.png",
+    imagem: img("fraternidade/diretora-financeira.png"),
   },
   {
     cargo: "Primeira Oradora",
     nome: "Carolina de Carvalho Bezerra",
-    imagem: "/images/fraternidade/primeira-oradora.png",
+    imagem: img("fraternidade/primeira-oradora.png"),
   },
   {
     cargo: "Diretora Socio-Cultural",
     nome: "Iara Fernanda Victor Alencar Eulálio",
-    imagem: "/images/fraternidade/diretora-socio-cultural.png",
+    imagem: img("fraternidade/diretora-socio-cultural.png"),
   },
 ];
 

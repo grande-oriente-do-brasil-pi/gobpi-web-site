@@ -1,8 +1,9 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
+import { img } from "@/lib/images";
 
-const FALLBACK = "/images/gob/sem-foto.png";
+const FALLBACK = img("gob/sem-foto.png");
 
 export default function MemberAvatar({ src, alt, className }) {
   const [imgSrc, setImgSrc] = useState(src ?? FALLBACK);

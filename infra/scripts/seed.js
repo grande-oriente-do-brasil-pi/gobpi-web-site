@@ -229,7 +229,7 @@ async function seedExGreatMasters() {
   ];
 
   for (const exGreatMaster of exGreatMasters) {
-    const photo_url = `/images/ex-grao-mestres/${exGreatMaster.name.toLowerCase().replace(/\s+/g, "_")}.png`;
+    const photo_url = `https://pub-1d92ab34722344d1b9e00c0b5076b953.r2.dev/ex-grao-mestres/${exGreatMaster.name.toLowerCase().replace(/\s+/g, "_")}.png`;
     await client.query({
       text: `
         INSERT INTO ex_great_masters (id, name, start_year, end_year, photo_url)

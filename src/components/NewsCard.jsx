@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { img } from "@/lib/images";
 import { Calendar, Tag } from "lucide-react";
 
 export default function NewsCard({
@@ -21,7 +22,7 @@ export default function NewsCard({
       >
         <div className="w-28 h-28 rounded-full border-2 border-gold flex items-center justify-center">
           <img
-            src="/images/compass.png"
+            src={img("compass.png")}
             alt="compasso e esquadro"
             className="w-full h-full object-cover rounded-full"
           />

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { img } from "@/lib/images";
 import {
   Users,
   BookOpen,
@@ -155,7 +156,7 @@ export default async function HomePage() {
               <div className="bg-primary rounded-2xl p-10 text-center shadow-2xl">
                 <div className="w-32 h-32 rounded-full border-4 border-gold mx-auto mb-6 flex items-center justify-center">
                   <img
-                    src="/images/logo.png"
+                    src={img("logo.png")}
                     alt="Logo do GOB-PI"
                     className="w-full h-full object-cover rounded-full"
                   />
