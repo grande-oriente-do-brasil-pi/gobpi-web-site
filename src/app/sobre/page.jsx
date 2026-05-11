@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import exGreatMastersRepository from "../../../infra/repository/exGreatMasters.js";
+import MemberAvatar from "@/components/MemberAvatar";
 
 export const metadata = {
   title: "O GOB-PI",
@@ -213,18 +214,12 @@ export default async function SobrePage() {
                         : "border-gray-100 hover:border-gold/40"
                     }`}
                   >
-                    <div className="w-20 h-20 bg-primary rounded-full flex items-center justify-center mx-auto mb-4 overflow-hidden border-2 border-gold">
-                      {gm.photo_url ? (
-                        <img
-                          src={gm.photo_url}
-                          alt={gm.name}
-                          className="w-full h-full object-cover"
-                        />
-                      ) : (
-                        <span className="text-gold font-serif font-bold text-xl">
-                          GM
-                        </span>
-                      )}
+                    <div className="w-20 h-20 rounded-full overflow-hidden mx-auto mb-4 border-2 border-gold bg-primary">
+                      <MemberAvatar
+                        src={gm.photo_url}
+                        alt={gm.name}
+                        className="w-full h-full object-cover"
+                      />
                     </div>
                     {isAtual && (
                       <span className="block text-center text-xs font-semibold text-gold uppercase tracking-wide mb-2">

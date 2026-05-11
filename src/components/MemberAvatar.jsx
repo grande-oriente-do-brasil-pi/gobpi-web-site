@@ -16,12 +16,14 @@ export default function MemberAvatar({ src, alt, className }) {
   }, []);
 
   return (
-    <img
-      ref={imgRef}
-      src={imgSrc}
-      alt={alt}
-      className={className}
-      onError={() => setImgSrc(FALLBACK)}
-    />
+    <div className="w-full h-full bg-white">
+      <img
+        ref={imgRef}
+        src={imgSrc}
+        alt={alt}
+        className={className}
+        onError={() => setImgSrc(FALLBACK)}
+      />
+    </div>
   );
 }

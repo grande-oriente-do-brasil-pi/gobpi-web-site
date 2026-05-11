@@ -5,7 +5,7 @@ async function getByType(type) {
     text: `SELECT id, number, name, type, city
            FROM paramasonic_entities
            WHERE type = $1
-           ORDER BY name ASC`,
+           ORDER BY id ASC`,
     values: [type],
   });
   return result.rows;

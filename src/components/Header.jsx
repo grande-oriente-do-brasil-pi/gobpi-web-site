@@ -39,6 +39,44 @@ const navLinks = [
   },
   { label: "Notícias", href: "/noticias" },
   { label: "Contato", href: "/contato" },
+  {
+    label: "Links úteis",
+    href: "/links-uteis",
+    children: [
+      {
+        label: "Caixa postal GOB-PI",
+        href: "https://webmail-seguro.com.br/goepi.org.br/",
+      },
+      {
+        label: "Caixa postal GOB",
+        href: "https://caixapostal.gob.org.br/",
+      },
+      {
+        label: "Meta GOB",
+        href: "https://meta.gob.org.br/sign-in",
+      },
+      {
+        label: "Biblioteca virtual GOB",
+        href: "https://bibliotecavirtual.gob.org.br/",
+      },
+      {
+        label: "GOB Lex",
+        href: "https://goblex.gob.org.br/",
+      },
+      {
+        label: "New GOB Net",
+        href: "https://newgobnet.gob.org.br/newcore/login",
+      },
+      {
+        label: "SOR",
+        href: "https://ritualistica.gob.org.br/",
+      },
+      {
+        label: "SOL",
+        href: "https://sol.gob.org.br/",
+      },
+    ],
+  },
 ];
 
 export default function Header() {
@@ -164,15 +202,27 @@ export default function Header() {
                     onMouseEnter={() => setOpenDropdown(link.href)}
                     onMouseLeave={() => setOpenDropdown(null)}
                   >
-                    {link.children.map((child) => (
-                      <button
-                        key={child.href}
-                        onClick={(e) => handleSectionClick(e, child.href)}
-                        className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:text-gold hover:bg-gray-50 transition-colors"
-                      >
-                        {child.label}
-                      </button>
-                    ))}
+                    {link.children.map((child) =>
+                      child.href.startsWith("http") ? (
+                        <a
+                          key={child.href}
+                          href={child.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="block px-4 py-2 text-sm text-gray-700 hover:text-gold hover:bg-gray-50 transition-colors"
+                        >
+                          {child.label}
+                        </a>
+                      ) : (
+                        <button
+                          key={child.href}
+                          onClick={(e) => handleSectionClick(e, child.href)}
+                          className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:text-gold hover:bg-gray-50 transition-colors"
+                        >
+                          {child.label}
+                        </button>
+                      ),
+                    )}
                   </div>
                 </>
               ) : (
@@ -232,15 +282,27 @@ export default function Header() {
                   </Link>
                   {link.children && (
                     <div className="pl-4">
-                      {link.children.map((child) => (
-                        <button
-                          key={child.href}
-                          onClick={(e) => handleSectionClick(e, child.href)}
-                          className="block w-full text-left px-4 py-2 text-sm text-gray-600 hover:text-gold transition-colors"
-                        >
-                          {child.label}
-                        </button>
-                      ))}
+                      {link.children.map((child) =>
+                        child.href.startsWith("http") ? (
+                          <a
+                            key={child.href}
+                            href={child.href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="block px-4 py-2 text-sm text-gray-600 hover:text-gold transition-colors"
+                          >
+                            {child.label}
+                          </a>
+                        ) : (
+                          <button
+                            key={child.href}
+                            onClick={(e) => handleSectionClick(e, child.href)}
+                            className="block w-full text-left px-4 py-2 text-sm text-gray-600 hover:text-gold transition-colors"
+                          >
+                            {child.label}
+                          </button>
+                        ),
+                      )}
                     </div>
                   )}
                 </div>
