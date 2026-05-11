@@ -11,13 +11,17 @@ const BASE_SELECT = `
   LEFT JOIN members m ON m.id = n.author_id
 `;
 
-async function getPublished({ limit = 12, offset = 0, categoria = null } = {}) {
+async function getPublished({ limit = 12, offset = 0, categoria = null, lodgeId = null } = {}) {
   const conditions = ["n.status = 'published'"];
   const values = [];
 
   if (categoria) {
     values.push(categoria);
     conditions.push(`n.category = $${values.length}`);
+  }
+  if (lodgeId) {
+    values.push(lodgeId);
+    conditions.push(`n.lodge_id = $${values.length}`);
   }
 
   values.push(limit, offset);
@@ -79,15 +83,35 @@ async function getByLodge(lodgeId, { limit = 10 } = {}) {
   return result.rows;
 }
 
-async function countPublished(categoria = null) {
+async function countPublished({ categoria = null, lodgeId = null } = {}) {
+  const conditions = ["status = 'published'"];
   const values = [];
-  let where = "WHERE status = 'published'";
+
   if (categoria) {
     values.push(categoria);
-    where += ` AND category = $1`;
+    conditions.push(`category = $${values.length}`);
   }
-  const result = await database.query({ text: `SELECT COUNT(*) FROM news ${where}`, values });
+  if (lodgeId) {
+    values.push(lodgeId);
+    conditions.push(`lodge_id = $${values.length}`);
+  }
+
+  const result = await database.query({
+    text: `SELECT COUNT(*) FROM news WHERE ${conditions.join(" AND ")}`,
+    values,
+  });
   return parseInt(result.rows[0].count, 10);
 }
 
-export default { getPublished, findBySlug, search, getByLodge, countPublished };
+async function getLodgesWithNews() {
+  const result = await database.query(`
+    SELECT DISTINCT l.id, l.name
+    FROM news n
+    JOIN lodges l ON l.id = n.lodge_id
+    WHERE n.status = 'published'
+    ORDER BY l.name ASC
+  `);
+  return result.rows;
+}
+
+export default { getPublished, findBySlug, search, getByLodge, countPublished, getLodgesWithNews };

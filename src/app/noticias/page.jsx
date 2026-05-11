@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Building2, User, Search } from "lucide-react";
 import NewsSearch from "@/components/NewsSearch";
+import NewsLodgeFilter from "@/components/NewsLodgeFilter";
 import newsRepository from "../../../infra/repository/news.js";
 
 export const metadata = {
@@ -15,19 +16,22 @@ export default async function NoticiasPage({ searchParams }) {
   const params = await searchParams;
   const query = params?.q?.toString() ?? "";
   const categoria = params?.categoria?.toString() ?? "";
+  const lodgeId = params?.lodge?.toString() ?? "";
   const pagina = Math.max(1, parseInt(params?.pagina ?? "1", 10));
   const offset = (pagina - 1) * PER_PAGE;
 
   let noticias = [];
   let total = 0;
+  let lodgesComNoticias = [];
 
   try {
     if (query) {
       noticias = await newsRepository.search(query, { limit: PER_PAGE, offset });
     } else {
-      [noticias, total] = await Promise.all([
-        newsRepository.getPublished({ limit: PER_PAGE, offset, categoria: categoria || null }),
-        newsRepository.countPublished(categoria || null),
+      [noticias, total, lodgesComNoticias] = await Promise.all([
+        newsRepository.getPublished({ limit: PER_PAGE, offset, categoria: categoria || null, lodgeId: lodgeId || null }),
+        newsRepository.countPublished({ categoria: categoria || null, lodgeId: lodgeId || null }),
+        newsRepository.getLodgesWithNews(),
       ]);
     }
   } catch { /* DB indisponível */ }
@@ -38,6 +42,7 @@ export default async function NoticiasPage({ searchParams }) {
     const p = new URLSearchParams();
     if (query) p.set("q", query);
     if (categoria) p.set("categoria", categoria);
+    if (lodgeId) p.set("lodge", lodgeId);
     if (pagina > 1) p.set("pagina", String(pagina));
     Object.entries(overrides).forEach(([k, v]) => { if (v) p.set(k, v); else p.delete(k); });
     const s = p.toString();
@@ -62,7 +67,7 @@ export default async function NoticiasPage({ searchParams }) {
           <NewsSearch initialQuery={query} />
 
           {!query && (
-            <div className="flex flex-wrap gap-2 justify-center mb-10">
+            <div className="flex flex-wrap items-center gap-2 justify-center mb-10">
               {CATEGORIAS.map((cat) => {
                 const ativo = cat === "Todas" ? !categoria : categoria === cat;
                 return (
@@ -72,6 +77,12 @@ export default async function NoticiasPage({ searchParams }) {
                   </Link>
                 );
               })}
+              {lodgesComNoticias.length > 0 && (
+                <NewsLodgeFilter
+                  lodges={lodgesComNoticias}
+                  selectedLodgeId={lodgeId || null}
+                />
+              )}
             </div>
           )}
 

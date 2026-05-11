@@ -2,6 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Building2, User, Calendar, Tag } from "lucide-react";
 import newsRepository from "../../../../infra/repository/news.js";
+import { listNewsPhotos } from "@/lib/newsPhotos";
+import PhotoGallery from "@/components/PhotoGallery";
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
@@ -24,6 +26,13 @@ export default async function NoticiaPage({ params }) {
   }
 
   if (!noticia) notFound();
+
+  let photos = [];
+  try {
+    photos = await listNewsPhotos(noticia.id);
+  } catch (e) {
+    console.error("Erro ao listar fotos da notícia:", e.message);
+  }
 
   return (
     <>
@@ -110,6 +119,9 @@ export default async function NoticiaPage({ params }) {
               Conteúdo não disponível.
             </p>
           )}
+
+          {/* Galeria de fotos */}
+          <PhotoGallery photos={photos} />
 
           {/* Keywords */}
           {noticia.keywords?.length > 0 && (

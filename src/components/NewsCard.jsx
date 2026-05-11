@@ -8,26 +8,38 @@ export default function NewsCard({
   date,
   category,
   href,
+  coverUrl = null,
   featured = false,
 }) {
   return (
-    <article
-      className={`card group ${featured ? "md:col-span-2 md:flex" : ""}`}
+    <Link
+      href={href}
+      className={`card group cursor-pointer hover:shadow-md hover:border-gold border border-transparent transition-all ${featured ? "md:col-span-2 md:flex" : ""}`}
     >
-      {/* Image placeholder */}
+      {/* Imagem */}
       <div
-        className={`bg-gradient-to-br from-primary to-primary-light flex flex-col items-center justify-center flex-shrink-0 ${
+        className={`bg-gradient-to-br from-primary to-primary-light overflow-hidden flex-shrink-0 ${
           featured ? "md:w-72 h-48 md:h-auto" : "h-48"
         }`}
       >
-        <div className="w-28 h-28 rounded-full border-2 border-gold flex items-center justify-center">
+        {coverUrl ? (
           <img
-            src={img("compass.png")}
-            alt="compasso e esquadro"
-            className="w-full h-full object-cover rounded-full"
+            src={coverUrl}
+            alt={title}
+            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
           />
-        </div>
-        <span className="text-white/60 text-xs mt-2">GOB-PI</span>
+        ) : (
+          <div className="w-full h-full flex flex-col items-center justify-center">
+            <div className="w-28 h-28 rounded-full border-2 border-gold flex items-center justify-center">
+              <img
+                src={img("compass.png")}
+                alt="compasso e esquadro"
+                className="w-full h-full object-cover rounded-full"
+              />
+            </div>
+            <span className="text-white/60 text-xs mt-2">GOB-PI</span>
+          </div>
+        )}
       </div>
 
       {/* Content */}
@@ -48,19 +60,16 @@ export default function NewsCard({
               featured ? "text-xl" : "text-lg"
             }`}
           >
-            <Link href={href}>{title}</Link>
+            {title}
           </h3>
           <p className="text-gray-600 text-sm leading-relaxed line-clamp-3">
             {excerpt}
           </p>
         </div>
-        <Link
-          href={href}
-          className="inline-flex items-center gap-1 mt-4 text-sm font-semibold text-gold hover:text-gold-dark transition-colors"
-        >
+        <span className="inline-flex items-center gap-1 mt-4 text-sm font-semibold text-gold group-hover:text-gold-dark transition-colors">
           Leia mais →
-        </Link>
+        </span>
       </div>
-    </article>
+    </Link>
   );
 }

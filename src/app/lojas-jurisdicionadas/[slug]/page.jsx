@@ -10,6 +10,8 @@ import {
   Users,
 } from "lucide-react";
 import lodgesRepository from "../../../../infra/repository/lodges.js";
+import newsRepository from "../../../../infra/repository/news.js";
+import NewsCard from "@/components/NewsCard";
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
@@ -38,6 +40,13 @@ export default async function LodgePage({ params }) {
   }
 
   if (!lodge) notFound();
+
+  let lodgeNews = [];
+  try {
+    lodgeNews = await newsRepository.getByLodge(lodge.id, { limit: 5 });
+  } catch {
+    // DB indisponível
+  }
 
   const foundingYear = lodge.founding_date
     ? new Date(lodge.founding_date).toLocaleDateString("pt-BR", {
@@ -181,15 +190,40 @@ export default async function LodgePage({ params }) {
 
             {/* Notícias */}
             <section>
-              <div className="flex items-center gap-2 mb-4">
+              <div className="flex items-center justify-between mb-4">
                 <h2 className="section-title mb-0">Notícias</h2>
+                {lodgeNews.length > 0 && (
+                  <Link
+                    href={`/noticias?lodge=${encodeURIComponent(lodge.id)}`}
+                    className="text-sm text-gold hover:text-gold-dark font-semibold transition-colors"
+                  >
+                    Ver todas →
+                  </Link>
+                )}
               </div>
               <div className="w-12 h-1 bg-gold mb-6" />
-              <div className="bg-gray-50 rounded-xl p-8 text-center text-gray-400 border border-dashed border-gray-200">
-                <p className="text-sm">
-                  Nenhuma notícia publicada para esta loja ainda.
-                </p>
-              </div>
+              {lodgeNews.length === 0 ? (
+                <div className="bg-gray-50 rounded-xl p-8 text-center text-gray-400 border border-dashed border-gray-200">
+                  <p className="text-sm">
+                    Nenhuma notícia publicada para esta loja ainda.
+                  </p>
+                </div>
+              ) : (
+                <div className="grid sm:grid-cols-2 gap-5">
+                  {lodgeNews.map((n, i) => (
+                    <NewsCard
+                      key={n.id}
+                      title={n.title}
+                      excerpt={n.summary}
+                      date={n.published_at ? new Date(n.published_at).toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric" }) : ""}
+                      category={n.category}
+                      href={`/noticias/${n.slug}`}
+                      coverUrl={n.cover_url}
+                      featured={i === 0 && lodgeNews.length > 2}
+                    />
+                  ))}
+                </div>
+              )}
             </section>
           </div>
         </div>

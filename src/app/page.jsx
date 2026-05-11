@@ -14,50 +14,8 @@ import HeroCarousel from "@/components/HeroCarousel";
 import NewsCard from "@/components/NewsCard";
 import SectionLink from "@/components/SectionLink";
 import eventsRepository from "../../infra/repository/events.js";
+import newsRepository from "../../infra/repository/news.js";
 import { getGobNews } from "@/lib/gobNews";
-
-const news = [
-  {
-    id: 1,
-    title: "Abertura do Ano Maçônico 2025 reúne mais de 800 irmãos em Teresina",
-    excerpt:
-      "A solenidade de abertura do ano maçônico reuniu representantes de lojas de todo o Piauí, celebrando a fraternidade e os objetivos da Ordem para o novo ciclo.",
-    date: "15 de março de 2025",
-    category: "Institucional",
-    href: "/noticias/abertura-ano-maconico-2025",
-    featured: true,
-  },
-  {
-    id: 2,
-    title: "GOB-PI realiza campanha de doação de sangue em Teresina",
-    excerpt:
-      "Em parceria com o Hemopi, o Grande Oriente do Brasil - Piauí promoveu uma campanha de doação de sangue com grande participação da comunidade maçônica.",
-    date: "08 de março de 2025",
-    category: "Ação Social",
-    href: "/noticias/campanha-doacao-sangue",
-    featured: false,
-  },
-  {
-    id: 3,
-    title: "Fundação da Loja Eurípedes Barbosa Nunes no Oriente do Piauí",
-    excerpt:
-      "Mais uma loja é fundada sob a jurisdição do GOB-PI, fortalecendo a presença maçônica no estado e ampliando o alcance da fraternidade piauiense.",
-    date: "22 de fevereiro de 2025",
-    category: "Lojas",
-    href: "/noticias/fundacao-loja-euripedes",
-    featured: false,
-  },
-  {
-    id: 4,
-    title: "Semana de Educação Maçônica reforça valores da Ordem",
-    excerpt:
-      "O GOB-PI promoveu uma série de palestras e atividades para os membros de suas lojas filiadas, com foco no desenvolvimento moral e intelectual dos irmãos.",
-    date: "10 de fevereiro de 2025",
-    category: "Educação",
-    href: "/noticias/semana-educacao-maconica",
-    featured: false,
-  },
-];
 
 const stats = [
   { icon: Users, value: "1500+", label: "Maçons Ativos" },
@@ -89,8 +47,12 @@ const values = [
 
 export default async function HomePage() {
   let upcomingEvents = [];
+  let latestNews = [];
   try {
-    upcomingEvents = await eventsRepository.getUpcomingEvents({ limit: 5 });
+    [upcomingEvents, latestNews] = await Promise.all([
+      eventsRepository.getUpcomingEvents({ limit: 5 }),
+      newsRepository.getPublished({ limit: 5 }),
+    ]);
   } catch {
     // DB indisponível em desenvolvimento sem docker
   }
@@ -246,8 +208,17 @@ export default async function HomePage() {
                 </Link>
               </div>
               <div className="grid sm:grid-cols-2 gap-6">
-                {news.slice(0, 4).map((item) => (
-                  <NewsCard key={item.id} {...item} />
+                {latestNews.map((n, i) => (
+                  <NewsCard
+                    key={n.id}
+                    title={n.title}
+                    excerpt={n.summary}
+                    date={n.published_at ? new Date(n.published_at).toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric" }) : ""}
+                    category={n.category}
+                    href={`/noticias/${n.slug}`}
+                    coverUrl={n.cover_url}
+                    featured={i === 0}
+                  />
                 ))}
               </div>
             </div>
