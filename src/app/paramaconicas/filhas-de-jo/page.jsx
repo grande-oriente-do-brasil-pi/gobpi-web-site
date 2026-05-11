@@ -1,4 +1,6 @@
 import Link from "next/link";
+import paramasonic from "../../../../infra/repository/paramasonic.js";
+import ParamasonicList from "@/components/ParamasonicList";
 
 export const metadata = {
   title: "Filhas de Jó",
@@ -6,7 +8,13 @@ export const metadata = {
     "Conheça as Filhas de Jó filiadas ao Grande Oriente do Brasil - Piauí.",
 };
 
-export default function FilhasDeJoPage() {
+export default async function FilhasDeJoPage() {
+  let unidades = [];
+  try {
+    unidades = await paramasonic.getByType("filhas-de-jo");
+  } catch {
+    // DB indisponível
+  }
   return (
     <>
       <div className="bg-gradient-to-br from-primary to-primary-dark py-20 text-center relative overflow-hidden">
@@ -130,21 +138,7 @@ export default function FilhasDeJoPage() {
           </p>
           <h2 className="section-title">Unidades patrocinadas</h2>
           <div className="section-divider" />
-          <div className="grid sm:grid-cols-2 gap-6">
-            {["Presidente", "Vice-Presidente", "Secretária", "Tesoureira"].map(
-              (cargo) => (
-                <div
-                  key={cargo}
-                  className="bg-white rounded-xl p-5 shadow-sm border-l-4 border-gold"
-                >
-                  <p className="text-xs text-gold font-semibold uppercase tracking-wide mb-1">
-                    {cargo}
-                  </p>
-                  <p className="text-primary font-medium">A informar</p>
-                </div>
-              ),
-            )}
-          </div>
+          <ParamasonicList unidades={unidades} />
         </div>
       </section>
 

@@ -6,6 +6,7 @@ exports.up = (pgm) => {
       notNull: true,
     },
     name: { type: "varchar(255)", notNull: true },
+    number: { type: "varchar(255)", notNull: true, unique: true },
     type: { type: "varchar(255)", notNull: true },
     city: { type: "varchar(255)", notNull: true },
     created_at: {

@@ -2,7 +2,7 @@
 
 import { useState, useMemo } from "react";
 import Link from "next/link";
-import { Search, MapPin, Hash, BookOpen, Calendar } from "lucide-react";
+import { Search, MapPin, BookOpen, Calendar } from "lucide-react";
 
 export default function LodgeSearch({ lodges }) {
   const [query, setQuery] = useState("");

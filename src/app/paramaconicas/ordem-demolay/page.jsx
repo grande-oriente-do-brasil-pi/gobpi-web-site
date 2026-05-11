@@ -1,5 +1,6 @@
 import Link from "next/link";
 import paramasonic from "../../../../infra/repository/paramasonic.js";
+import ParamasonicList from "@/components/ParamasonicList";
 
 export const metadata = {
   title: "Ordem DeMolay",
@@ -118,25 +119,7 @@ export default async function OrdemDeMolayPage() {
           </p>
           <h2 className="section-title">Unidades patrocinadas</h2>
           <div className="section-divider" />
-          {unidades.length === 0 ? (
-            <p className="text-gray-400 italic text-sm text-center">
-              Nenhuma unidade cadastrada.
-            </p>
-          ) : (
-            <div className="grid sm:grid-cols-2 gap-6">
-              {unidades.map((u) => (
-                <div
-                  key={u.id}
-                  className="bg-white rounded-xl p-5 shadow-sm border-l-4 border-gold"
-                >
-                  <p className="text-xs text-gold font-semibold uppercase tracking-wide mb-1">
-                    {u.city}
-                  </p>
-                  <p className="text-primary font-medium">{u.name}</p>
-                </div>
-              ))}
-            </div>
-          )}
+          <ParamasonicList unidades={unidades} />
         </div>
       </section>
 

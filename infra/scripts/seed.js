@@ -256,25 +256,62 @@ async function seedParamasonicEntities() {
     {
       id: "1",
       name: "Capítulo Guardiões do Piauí",
+      number: "370",
       type: "demolay",
       city: "Teresina",
     },
     {
       id: "2",
       name: "Capítulo Luis Ribeiro Gonçalves Neto",
+      number: "371",
       type: "demolay",
       city: "Teresina",
+    },
+    {
+      id: "3",
+      name: "Pioneiras do Amor",
+      number: "#01",
+      type: "filhas-de-jo",
+      city: "Simões",
+    },
+    {
+      id: "4",
+      name: "Estrelas do Oriente",
+      number: "#02",
+      type: "filhas-de-jo",
+      city: "Picos",
+    },
+    {
+      id: "5",
+      name: "Filhas de Antares",
+      number: "#03",
+      type: "filhas-de-jo",
+      city: "Teresina",
+    },
+    {
+      id: "6",
+      name: "Lírios do Delta",
+      number: "#04",
+      type: "filhas-de-jo",
+      city: "Parnaíba",
+    },
+    {
+      id: "7",
+      name: "Flávia Nara",
+      number: "#07",
+      type: "filhas-de-jo",
+      city: "Bom Jesus",
     },
   ];
 
   for (const entity of entities) {
     await client.query({
       text: `
-        INSERT INTO paramasonic_entities (id, name, type, city)
-        VALUES ($1, $2, $3, $4)
+        INSERT INTO paramasonic_entities (id, number, name, type, city)
+        VALUES ($1, $2, $3, $4, $5)
         ON CONFLICT (id) DO NOTHING
       `,
-      values: [entity.id, entity.name, entity.type, entity.city],
+      values: [entity.id, entity.number, entity.name, entity.type, entity.city],
     });
   }
 
