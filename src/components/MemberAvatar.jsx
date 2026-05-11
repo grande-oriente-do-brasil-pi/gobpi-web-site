@@ -1,0 +1,27 @@
+"use client";
+
+import { useState, useEffect, useRef } from "react";
+
+const FALLBACK = "/images/gob/sem-foto.png";
+
+export default function MemberAvatar({ src, alt, className }) {
+  const [imgSrc, setImgSrc] = useState(src ?? FALLBACK);
+  const imgRef = useRef(null);
+
+  useEffect(() => {
+    const el = imgRef.current;
+    if (el && el.complete && el.naturalWidth === 0) {
+      setImgSrc(FALLBACK);
+    }
+  }, []);
+
+  return (
+    <img
+      ref={imgRef}
+      src={imgSrc}
+      alt={alt}
+      className={className}
+      onError={() => setImgSrc(FALLBACK)}
+    />
+  );
+}

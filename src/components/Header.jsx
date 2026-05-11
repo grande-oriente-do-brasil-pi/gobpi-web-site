@@ -19,12 +19,12 @@ const navLinks = [
     ],
   },
   {
-    label: "Administração",
-    href: "/administracao",
+    label: "Poderes",
+    href: "/poderes",
     children: [
-      { label: "Grão-Mestre", href: "/administracao#grao-mestre" },
-      { label: "Diretoria", href: "/administracao#diretoria" },
-      { label: "Conselho", href: "/administracao#conselho" },
+      { label: "Poder Executivo", href: "/poderes/poder-executivo" },
+      { label: "Poder Legislativo", href: "/poderes/poder-legislativo" },
+      { label: "Poder Judiciário", href: "/poderes/poder-judiciario" },
       { label: "Boletins", href: "/login" },
     ],
   },
