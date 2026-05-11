@@ -249,6 +249,38 @@ async function seedExGreatMasters() {
   console.log(`   ✅ ${exGreatMasters.length} ex-mestres inseridos`);
 }
 
+async function seedParamasonicEntities() {
+  console.log("🔨  Populando entidades paramônicas...");
+
+  const entities = [
+    {
+      id: "1",
+      name: "Capítulo Guardiões do Piauí",
+      type: "demolay",
+      city: "Teresina",
+    },
+    {
+      id: "2",
+      name: "Capítulo Luis Ribeiro Gonçalves Neto",
+      type: "demolay",
+      city: "Teresina",
+    },
+  ];
+
+  for (const entity of entities) {
+    await client.query({
+      text: `
+        INSERT INTO paramasonic_entities (id, name, type, city)
+        VALUES ($1, $2, $3, $4)
+        ON CONFLICT (id) DO NOTHING
+      `,
+      values: [entity.id, entity.name, entity.type, entity.city],
+    });
+  }
+
+  console.log(`   ✅ ${entities.length} entidades inseridas`);
+}
+
 async function main() {
   await client.connect();
   console.log("\n🌱 Iniciando seed do banco de dados (ambiente local)...\n");
@@ -259,6 +291,7 @@ async function main() {
     await seedMembers();
     await seedAgenda();
     await seedExGreatMasters();
+    await seedParamasonicEntities();
     console.log("\n✅ Seed concluído com sucesso!\n");
   } catch (err) {
     console.error("\n❌ Erro durante o seed:", err.message);

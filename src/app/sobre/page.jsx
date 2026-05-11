@@ -57,11 +57,11 @@ export default async function SobrePage() {
               <div className="section-divider" />
               <div className="space-y-4 text-gray-600 leading-relaxed">
                 <p>
-                  O Grande Oriente do Brasil - Piauí (GOB-PI) foi fundado em
-                  1977, tornando-se a principal potência maçônica do estado do
-                  Piauí. Ao longo de mais de 47 anos de existência, construiu
-                  uma história marcada pelo compromisso com os princípios da
-                  Liberdade, Igualdade e Fraternidade.
+                  O Grande Oriente do Brasil - Piauí (GOB-PI) foi fundado em 25
+                  de julho de 1970, tornando-se a principal potência maçônica do
+                  estado do Piauí. Ao longo de mais de 55 anos de existência,
+                  construiu uma história marcada pelo compromisso com os
+                  princípios da Liberdade, Igualdade e Fraternidade.
                 </p>
                 <p>
                   Desde sua fundação, o GOB-PI tem atuado ativamente no
@@ -83,7 +83,7 @@ export default async function SobrePage() {
               <div className="space-y-6">
                 {[
                   {
-                    year: "1977",
+                    year: "1970",
                     event: "Fundação do GOB-PI em Teresina, Piauí",
                   },
                   {
@@ -101,7 +101,7 @@ export default async function SobrePage() {
                   },
                   {
                     year: "2025",
-                    event: "GOB-PI celebra 47+ anos de tradição e fraternidade",
+                    event: "GOB-PI celebra 55 anos de tradição e fraternidade",
                   },
                 ].map((item) => (
                   <div key={item.year} className="flex gap-4">

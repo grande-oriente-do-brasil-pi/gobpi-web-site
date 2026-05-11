@@ -38,7 +38,7 @@ export default function FilhasDeJoPage() {
           <p className="text-gold text-sm font-semibold uppercase tracking-[0.2em] mb-3">
             História
           </p>
-          <h2 className="section-title">Sobre a Organização</h2>
+          <h2 className="section-title">Sobre as Filhas de Jó</h2>
           <div className="section-divider" />
           <p className="text-gray-500 italic text-sm text-justify mb-4">
             A Ordem Internacional das Filhas de Jó é uma Instituição

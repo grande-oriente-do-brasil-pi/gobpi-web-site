@@ -71,7 +71,7 @@ export default function FraternidadeFemininaPage() {
           <p className="text-gold text-sm font-semibold uppercase tracking-[0.2em] mb-3">
             História
           </p>
-          <h2 className="section-title">Sobre a Fraternidade</h2>
+          <h2 className="section-title">Sobre a Fraternidade Feminina</h2>
           <div className="section-divider" />
           <p className="text-gray-500 italic text-sm text-justify mb-4">
             A Fraternidade Feminina Cruzeiro do Sul é uma Associação Civil

@@ -16,7 +16,7 @@ const organizacoes = [
   },
   {
     nome: "Ordem DeMolay",
-    logo: "/images/demolay.png",
+    logo: "/images/ordem-demolay.png",
     slug: "ordem-demolay",
     descricao:
       "A Ordem DeMolay é a maior organização juvenil do mundo, de fins filosóficos, filantrópicos, e sem fins lucrativos, já tendo iniciado desde de sua origem, mais de 2,5 milhões de jovens.",

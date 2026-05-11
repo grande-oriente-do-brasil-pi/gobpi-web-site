@@ -168,7 +168,7 @@ export default async function HomePage() {
                 </p>
                 <div className="border-t border-white/10 pt-6 grid grid-cols-3 gap-4">
                   <div>
-                    <p className="text-gold font-bold text-xl">1977</p>
+                    <p className="text-gold font-bold text-xl">1970</p>
                     <p className="text-gray-500 text-xs">Fundação</p>
                   </div>
                   <div>
@@ -399,7 +399,10 @@ export default async function HomePage() {
             venha conhecer a nossa fraternidade.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <SectionLink href="/maconaria#como-ser" className="btn-primary text-center">
+            <SectionLink
+              href="/maconaria#como-ser"
+              className="btn-primary text-center"
+            >
               Saiba Como Ser Maçom
             </SectionLink>
             <Link
