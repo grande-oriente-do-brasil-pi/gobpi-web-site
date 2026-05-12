@@ -3,6 +3,7 @@
 import { useActionState, useState, useRef, useEffect, useTransition } from "react";
 import { createNewsAction } from "@/app/actions/news";
 import { PenLine, X, CheckCircle, AlertCircle, Loader2, ImagePlus } from "lucide-react";
+import RichTextEditor from "./RichTextEditor";
 
 const CATEGORIAS = ["Institucional", "Ação Social", "Lojas", "Educação", "Eventos"];
 const MAX_PX = 1920;
@@ -71,6 +72,7 @@ function NewsFormInner({ onReset, memberLodges, hasGobPosition }) {
   const [previews, setPreviews] = useState([]);
   const [coverName, setCoverName] = useState("");
   const [compressing, setCompressing] = useState(false);
+  const [editorContent, setEditorContent] = useState("");
   const objectUrlsRef = useRef([]);
   const compressedFilesRef = useRef([]);
   const SUMMARY_MAX = 160;
@@ -111,6 +113,7 @@ function NewsFormInner({ onReset, memberLodges, hasGobPosition }) {
   function handleSubmit(e) {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
+    formData.set("content", editorContent);
     formData.delete("photos");
     compressedFilesRef.current.forEach((f) => formData.append("photos", f));
     startTransition(() => formAction(formData));
@@ -231,13 +234,10 @@ function NewsFormInner({ onReset, memberLodges, hasGobPosition }) {
       <div>
         <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">
           Conteúdo
-          <span className="ml-1 normal-case font-normal text-gray-400">(cada linha vira um parágrafo)</span>
         </label>
-        <textarea
-          name="content"
-          rows={10}
-          placeholder="Escreva o conteúdo da notícia aqui...&#10;&#10;Cada linha separada vira um parágrafo."
-          className="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm text-primary focus:outline-none focus:ring-2 focus:ring-gold/30 focus:border-gold transition-colors bg-white resize-y"
+        <RichTextEditor
+          onChange={setEditorContent}
+          placeholder="Escreva o conteúdo da notícia aqui…"
         />
       </div>
 

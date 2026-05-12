@@ -3,8 +3,18 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { randomUUID } from "node:crypto";
+import sanitizeHtml from "sanitize-html";
 import { newsRepository } from "infra/repository";
 import { uploadNewsImages } from "@/lib/r2Upload";
+
+const SANITIZE_OPTIONS = {
+  allowedTags: [
+    "p", "strong", "em", "u", "s",
+    "h2", "h3", "ul", "ol", "li",
+    "blockquote", "hr", "br",
+  ],
+  allowedAttributes: {},
+};
 
 function slugify(str) {
   return str
@@ -17,22 +27,6 @@ function slugify(str) {
     .slice(0, 80);
 }
 
-function escapeHtml(str) {
-  return str
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-}
-
-function textToHtml(text) {
-  return text
-    .split("\n")
-    .filter((line) => line.trim())
-    .map((line) => `<p>${escapeHtml(line.trim())}</p>`)
-    .join("\n");
-}
 
 function hasPublishPermission(session) {
   if (session.gob_position) return true;
@@ -70,7 +64,7 @@ export async function createNewsAction(_prevState, formData) {
   if (!title) return { error: "O título é obrigatório." };
   if (!isValidLodgeForSession(lodge_id, session)) return { error: "Entidade inválida." };
 
-  const content = rawContent ? textToHtml(rawContent) : null;
+  const content = rawContent ? sanitizeHtml(rawContent, SANITIZE_OPTIONS) : null;
   const keywords = keywordsRaw
     ? keywordsRaw.split(",").map((k) => k.trim()).filter(Boolean)
     : [];
