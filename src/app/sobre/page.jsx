@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { exGreatMastersRepository } from "../../../infra/repository";
+import { exGreatMastersRepository } from "infra/repository";
 import MemberAvatar from "@/components/MemberAvatar";
 
 export const metadata = {

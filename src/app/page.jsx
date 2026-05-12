@@ -13,7 +13,7 @@ import {
 import HeroCarousel from "@/components/HeroCarousel";
 import NewsCard from "@/components/NewsCard";
 import SectionLink from "@/components/SectionLink";
-import { eventsRepository, newsRepository } from "../../infra/repository";
+import { eventsRepository, newsRepository } from "infra/repository";
 import { getGobNews } from "@/lib/gobNews";
 
 const stats = [

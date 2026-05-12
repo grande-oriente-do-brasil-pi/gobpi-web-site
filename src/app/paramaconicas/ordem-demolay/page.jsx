@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { paramasonicRepository } from "../../../../infra/repository";
+import { paramasonicRepository } from "infra/repository";
 import ParamasonicList from "@/components/ParamasonicList";
 
 export const metadata = {

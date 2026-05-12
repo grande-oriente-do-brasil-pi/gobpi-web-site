@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Building2, User, Search } from "lucide-react";
 import NewsSearch from "@/components/NewsSearch";
 import NewsLodgeFilter from "@/components/NewsLodgeFilter";
-import { newsRepository } from "../../../infra/repository";
+import { newsRepository } from "infra/repository";
 
 export const metadata = {
   title: "Notícias",

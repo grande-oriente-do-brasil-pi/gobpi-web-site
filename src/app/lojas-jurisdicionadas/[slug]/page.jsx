@@ -9,7 +9,7 @@ import {
   Clock,
   Users,
 } from "lucide-react";
-import { lodgesRepository, newsRepository } from "../../../../infra/repository";
+import { lodgesRepository, newsRepository } from "infra/repository";
 import NewsCard from "@/components/NewsCard";
 
 export async function generateMetadata({ params }) {

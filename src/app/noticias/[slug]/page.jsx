@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Building2, User, Calendar, Tag } from "lucide-react";
-import { newsRepository } from "../../../infra/repository";
+import { newsRepository } from "infra/repository";
 import { listNewsPhotos } from "@/lib/newsPhotos";
 import PhotoGallery from "@/components/PhotoGallery";
 

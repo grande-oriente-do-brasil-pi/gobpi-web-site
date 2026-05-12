@@ -3,7 +3,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { randomUUID } from "node:crypto";
-import { newsRepository } from "../../../infra/repository";
+import { newsRepository } from "infra/repository";
 
 function slugify(str) {
   return str
