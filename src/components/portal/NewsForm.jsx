@@ -1,10 +1,55 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useState, useRef, useEffect, useTransition } from "react";
 import { createNewsAction } from "@/app/actions/news";
-import { PenLine, X, CheckCircle, AlertCircle, Loader2 } from "lucide-react";
+import { PenLine, X, CheckCircle, AlertCircle, Loader2, ImagePlus } from "lucide-react";
 
 const CATEGORIAS = ["Institucional", "Ação Social", "Lojas", "Educação", "Eventos"];
+const MAX_PX = 1920;
+const QUALITY = 0.82;
+
+async function compressImage(file) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+
+      let { width, height } = img;
+      if (width > MAX_PX) {
+        height = Math.round((height * MAX_PX) / width);
+        width = MAX_PX;
+      }
+
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      canvas.getContext("2d").drawImage(img, 0, 0, width, height);
+
+      canvas.toBlob(
+        (blob) => {
+          const name = file.name.replace(/\.[^.]+$/, ".webp");
+          resolve(new File([blob], name, { type: "image/webp" }));
+        },
+        "image/webp",
+        QUALITY
+      );
+    };
+
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      resolve(file); // fallback: envia original sem comprimir
+    };
+
+    img.src = url;
+  });
+}
+
+function formatBytes(bytes) {
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
 
 export default function NewsForm({ memberLodges = [], hasGobPosition = false }) {
   const [formKey, setFormKey] = useState(0);
@@ -20,22 +65,62 @@ export default function NewsForm({ memberLodges = [], hasGobPosition = false }) 
 
 function NewsFormInner({ onReset, memberLodges, hasGobPosition }) {
   const [open, setOpen] = useState(false);
-  const [state, action, pending] = useActionState(createNewsAction, null);
+  const [state, formAction] = useActionState(createNewsAction, null);
+  const [submitting, startTransition] = useTransition();
   const [summaryLen, setSummaryLen] = useState(0);
+  const [previews, setPreviews] = useState([]);
+  const [coverName, setCoverName] = useState("");
+  const [compressing, setCompressing] = useState(false);
+  const objectUrlsRef = useRef([]);
+  const compressedFilesRef = useRef([]);
   const SUMMARY_MAX = 160;
+
+  const pending = submitting || compressing;
+
+  useEffect(() => {
+    return () => objectUrlsRef.current.forEach((u) => URL.revokeObjectURL(u));
+  }, []);
+
+  async function handlePhotosChange(e) {
+    objectUrlsRef.current.forEach((u) => URL.revokeObjectURL(u));
+    const files = Array.from(e.target.files ?? []);
+
+    if (files.length === 0) {
+      setPreviews([]);
+      setCoverName("");
+      compressedFilesRef.current = [];
+      return;
+    }
+
+    setCompressing(true);
+    const compressed = await Promise.all(files.map(compressImage));
+
+    const next = compressed.map((f) => ({
+      name: f.name,
+      url: URL.createObjectURL(f),
+      size: f.size,
+    }));
+
+    objectUrlsRef.current = next.map((p) => p.url);
+    compressedFilesRef.current = compressed;
+    setPreviews(next);
+    setCoverName(next[0]?.name ?? "");
+    setCompressing(false);
+  }
+
+  function handleSubmit(e) {
+    e.preventDefault();
+    const formData = new FormData(e.currentTarget);
+    formData.delete("photos");
+    compressedFilesRef.current.forEach((f) => formData.append("photos", f));
+    startTransition(() => formAction(formData));
+  }
 
   if (state?.success) {
     return (
       <div className="bg-green-50 border border-green-200 rounded-xl p-8 text-center">
         <CheckCircle size={32} className="text-green-500 mx-auto mb-3" />
-        <p className="font-semibold text-green-800 mb-1">
-          {state.status === "draft" ? "Rascunho salvo!" : "Notícia publicada!"}
-        </p>
-        <p className="text-green-600 text-sm mb-5">
-          {state.status === "draft"
-            ? "A notícia foi salva como rascunho e ficará invisível até ser publicada."
-            : "A notícia foi publicada com sucesso."}
-        </p>
+        <p className="font-semibold text-green-800 mb-1">Notícia publicada!</p>
         <button
           onClick={onReset}
           className="text-sm font-medium text-primary hover:text-gold transition-colors"
@@ -59,7 +144,10 @@ function NewsFormInner({ onReset, memberLodges, hasGobPosition }) {
   }
 
   return (
-    <form action={action} className="bg-gray-50 rounded-2xl border border-gray-200 p-6 space-y-5">
+    <form
+      onSubmit={handleSubmit}
+      className="bg-gray-50 rounded-2xl border border-gray-200 p-6 space-y-5"
+    >
       <div className="flex items-center justify-between">
         <h3 className="font-serif font-bold text-primary text-lg">Nova Notícia</h3>
         <button
@@ -143,26 +231,84 @@ function NewsFormInner({ onReset, memberLodges, hasGobPosition }) {
       <div>
         <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">
           Conteúdo
-          <span className="ml-1 normal-case font-normal text-gray-400">(HTML aceito)</span>
+          <span className="ml-1 normal-case font-normal text-gray-400">(cada linha vira um parágrafo)</span>
         </label>
         <textarea
           name="content"
           rows={10}
-          placeholder="<p>Corpo da notícia...</p>"
-          className="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm text-primary focus:outline-none focus:ring-2 focus:ring-gold/30 focus:border-gold transition-colors bg-white resize-y font-mono"
+          placeholder="Escreva o conteúdo da notícia aqui...&#10;&#10;Cada linha separada vira um parágrafo."
+          className="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm text-primary focus:outline-none focus:ring-2 focus:ring-gold/30 focus:border-gold transition-colors bg-white resize-y"
         />
       </div>
 
+      {/* Upload de fotos */}
       <div>
         <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">
-          URL da imagem de capa
+          Fotos
+          {previews.length > 0 && (
+            <span className="ml-1 normal-case font-normal text-gray-400">
+              — clique na foto para definir a capa
+            </span>
+          )}
         </label>
-        <input
-          name="cover_url"
-          type="url"
-          placeholder="https://..."
-          className="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm text-primary focus:outline-none focus:ring-2 focus:ring-gold/30 focus:border-gold transition-colors bg-white"
-        />
+
+        <label className={`flex flex-col items-center justify-center gap-2 border-2 border-dashed rounded-xl p-5 cursor-pointer transition-colors bg-white ${
+          compressing ? "border-gold/50 bg-gold/5" : "border-gray-200 hover:border-gold hover:bg-gold/5"
+        }`}>
+          {compressing ? (
+            <>
+              <Loader2 size={22} className="text-gold animate-spin" />
+              <span className="text-sm text-gold font-medium">Comprimindo imagens…</span>
+            </>
+          ) : (
+            <>
+              <ImagePlus size={22} className="text-gray-300" />
+              <span className="text-sm text-gray-400">Clique para selecionar fotos</span>
+              <span className="text-xs text-gray-300">JPG, PNG ou WebP · comprimidas automaticamente</span>
+            </>
+          )}
+          <input
+            type="file"
+            name="photos"
+            multiple
+            accept="image/jpeg,image/png,image/webp"
+            onChange={handlePhotosChange}
+            className="sr-only"
+          />
+        </label>
+
+        {previews.length > 0 && (
+          <>
+            <input type="hidden" name="cover_name" value={coverName} />
+            <div className="grid grid-cols-3 sm:grid-cols-4 gap-3 mt-3">
+              {previews.map((p) => {
+                const isCover = p.name === coverName;
+                return (
+                  <button
+                    key={p.name}
+                    type="button"
+                    onClick={() => setCoverName(p.name)}
+                    className={`relative rounded-lg overflow-hidden border-2 transition-all focus:outline-none ${
+                      isCover
+                        ? "border-gold shadow-md ring-1 ring-gold/30"
+                        : "border-gray-200 hover:border-gray-300"
+                    }`}
+                  >
+                    <img src={p.url} alt={p.name} className="w-full h-24 object-cover" />
+                    <div className={`absolute inset-x-0 bottom-0 py-1 text-center text-xs font-semibold ${
+                      isCover ? "bg-gold text-white" : "bg-black/40 text-white/80"
+                    }`}>
+                      {isCover ? "★ Capa" : "Capa"}
+                    </div>
+                    <div className="absolute top-1 right-1 bg-black/50 text-white text-[10px] px-1.5 py-0.5 rounded">
+                      {formatBytes(p.size)}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </>
+        )}
       </div>
 
       <div>
@@ -191,8 +337,10 @@ function NewsFormInner({ onReset, memberLodges, hasGobPosition }) {
           disabled={pending}
           className="flex items-center gap-2 px-6 py-2.5 bg-primary text-white rounded-xl text-sm font-semibold hover:bg-primary-dark disabled:opacity-60 transition-colors"
         >
-          {pending ? <Loader2 size={14} className="animate-spin" /> : <PenLine size={14} />}
-          {pending ? "Salvando..." : "Salvar"}
+          {pending
+            ? <Loader2 size={14} className="animate-spin" />
+            : <PenLine size={14} />}
+          {compressing ? "Comprimindo…" : submitting ? "Enviando…" : "Publicar"}
         </button>
       </div>
     </form>

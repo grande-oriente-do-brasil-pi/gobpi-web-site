@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { randomUUID } from "node:crypto";
 import { newsRepository } from "infra/repository";
+import { uploadNewsImages } from "@/lib/r2Upload";
 
 function slugify(str) {
   return str
@@ -16,12 +17,21 @@ function slugify(str) {
     .slice(0, 80);
 }
 
-function stripDangerousHtml(html) {
-  return html
-    .replace(/<script[\s\S]*?<\/script>/gi, "")
-    .replace(/\s+on\w+="[^"]*"/gi, "")
-    .replace(/\s+on\w+='[^']*'/gi, "")
-    .replace(/javascript:/gi, "");
+function escapeHtml(str) {
+  return str
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function textToHtml(text) {
+  return text
+    .split("\n")
+    .filter((line) => line.trim())
+    .map((line) => `<p>${escapeHtml(line.trim())}</p>`)
+    .join("\n");
 }
 
 function hasPublishPermission(session) {
@@ -52,22 +62,39 @@ export async function createNewsAction(_prevState, formData) {
   const title = formData.get("title")?.toString().trim();
   const summary = formData.get("summary")?.toString().trim() || null;
   const rawContent = formData.get("content")?.toString().trim() || null;
-  const cover_url = formData.get("cover_url")?.toString().trim() || null;
   const category = formData.get("category")?.toString() || null;
   const keywordsRaw = formData.get("keywords")?.toString().trim();
   const lodge_id = formData.get("lodge_id")?.toString() || null;
+  const coverName = formData.get("cover_name")?.toString() || null;
 
   if (!title) return { error: "O título é obrigatório." };
   if (!isValidLodgeForSession(lodge_id, session)) return { error: "Entidade inválida." };
 
-  const content = rawContent ? stripDangerousHtml(rawContent) : null;
+  const content = rawContent ? textToHtml(rawContent) : null;
   const keywords = keywordsRaw
     ? keywordsRaw.split(",").map((k) => k.trim()).filter(Boolean)
     : [];
 
-  const slug = `${slugify(title)}-${Date.now().toString(36)}`;
   const id = randomUUID();
+  const slug = `${slugify(title)}-${Date.now().toString(36)}`;
   const published_at = new Date().toISOString();
+
+  // Upload das fotos para o R2
+  let cover_url = null;
+  const photoFiles = formData
+    .getAll("photos")
+    .filter((f) => f instanceof File && f.size > 0);
+
+  if (photoFiles.length > 0) {
+    try {
+      const effectiveCover = coverName ?? photoFiles[0].name;
+      const { coverUrl } = await uploadNewsImages(id, photoFiles, effectiveCover);
+      cover_url = coverUrl;
+    } catch (err) {
+      console.error("Erro no upload das fotos:", err);
+      return { error: "Falha ao enviar as fotos. Tente novamente." };
+    }
+  }
 
   try {
     await newsRepository.insert({
