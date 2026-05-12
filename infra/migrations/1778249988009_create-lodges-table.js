@@ -6,7 +6,6 @@ exports.up = (pgm) => {
       notNull: true,
     },
     name: { type: "varchar(255)", notNull: true },
-    number: { type: "varchar(255)", notNull: true, unique: true },
     cnpj: { type: "varchar(20)", notNull: true, unique: true },
     rite: { type: "varchar(20)", notNull: true },
     slug: { type: "varchar(255)", notNull: true, unique: true },

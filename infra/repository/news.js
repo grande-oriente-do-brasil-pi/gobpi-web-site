@@ -114,4 +114,42 @@ async function getLodgesWithNews() {
   return result.rows;
 }
 
-export default { getPublished, findBySlug, search, getByLodge, countPublished, getLodgesWithNews };
+async function insert({
+  id,
+  title,
+  slug,
+  summary,
+  content,
+  cover_url,
+  category,
+  keywords,
+  status,
+  lodge_id,
+  author_id,
+  published_at,
+}) {
+  await database.query({
+    text: `
+      INSERT INTO news
+        (id, title, slug, summary, content, cover_url, category, keywords,
+         status, lodge_id, author_id, published_at)
+      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)
+    `,
+    values: [
+      id,
+      title,
+      slug,
+      summary ?? null,
+      content ?? null,
+      cover_url ?? null,
+      category ?? null,
+      keywords,
+      status,
+      lodge_id ?? null,
+      author_id,
+      published_at ?? null,
+    ],
+  });
+}
+
+export default { getPublished, findBySlug, search, getByLodge, countPublished, getLodgesWithNews, insert };

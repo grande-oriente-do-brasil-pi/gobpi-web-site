@@ -1,5 +1,6 @@
 const { Client } = require("pg");
 const crypto = require("node:crypto");
+const { join } = require("node:path");
 
 const client = new Client({
   host: process.env.POSTGRES_HOST || "localhost",
@@ -31,7 +32,6 @@ async function seedLodges() {
     {
       id: "1306",
       name: "Cruzeiro do Sul V",
-      number: "1306",
       rite: "REAA",
       city: "Teresina",
       cnpj: "05811674000190",
@@ -40,7 +40,6 @@ async function seedLodges() {
     {
       id: "3069",
       name: "Hiram Abib",
-      number: "3069",
       rite: "Brasileiro",
       city: "Teresina",
       cnpj: "02842118000192",
@@ -49,7 +48,6 @@ async function seedLodges() {
     {
       id: "1616",
       name: "Raul Serrano",
-      number: "1616",
       rite: "REAA",
       city: "Teresina",
       cnpj: "05230867000157",
@@ -60,7 +58,7 @@ async function seedLodges() {
   let inserted = 0;
 
   for (const lodge of lodges) {
-    const slug = toSlug(`${lodge.name}-${lodge.number}`);
+    const slug = toSlug(`${lodge.name}-${lodge.id}`);
     const address = JSON.stringify({
       zip_code: null,
       city: lodge.city,
@@ -72,14 +70,13 @@ async function seedLodges() {
 
     await client.query({
       text: `
-        INSERT INTO lodges (id, name, number, cnpj, rite, slug, status, founding_date, region, address)
-        VALUES ($1, $2, $3, $4, $5, $6, 'active', $7, 'PI', $8::jsonb)
+        INSERT INTO lodges (id, name, cnpj, rite, slug, status, founding_date, region, address)
+        VALUES ($1, $2, $3, $4, $5, 'active', $6, 'PI', $7::jsonb)
         ON CONFLICT (id) DO NOTHING
       `,
       values: [
         lodge.id,
         lodge.name,
-        lodge.number,
         lodge.cnpj,
         lodge.rite,
         slug,
@@ -123,17 +120,8 @@ async function seedMembers() {
 
   const members = [
     {
-      id: "99999",
+      id: "297994",
       name: "Dannilo Neiva",
-      cim: "297994",
-      lodge_id: "1306",
-      degree: "Mestre",
-    },
-    {
-      id: "99998",
-      name: "Dannilo Neiva",
-      cim: "297994",
-      lodge_id: "3069",
       degree: "Mestre",
     },
   ];
@@ -141,8 +129,8 @@ async function seedMembers() {
   for (const member of members) {
     await client.query({
       text: `
-        INSERT INTO members (id, name, cim, lodge_id, status, degree)
-        VALUES ($1, $2, $3, $4, 'active', $5)
+        INSERT INTO members (id, name, status, degree)
+        VALUES ($1, $2, 'active', $3)
         ON CONFLICT (id) DO NOTHING
       `,
       values: Object.values(member),
@@ -150,6 +138,64 @@ async function seedMembers() {
   }
   console.log(
     "   ✅ Membros de teste: CIM 297994, loja 1306 (Cruzeiro do Sul V) e CIM 297994, loja 3069 (Hiram Abib)",
+  );
+}
+
+async function seedMemberLodges() {
+  console.log("👤  Populando membros de loja de teste...");
+
+  const members = [
+    {
+      member_id: "297994",
+      lodge_id: "1306",
+      is_primary: true,
+      joined_at: new Date().toISOString(),
+    },
+    {
+      member_id: "297994",
+      lodge_id: "3069",
+      is_primary: false,
+      joined_at: new Date().toISOString(),
+    },
+  ];
+
+  for (const member of members) {
+    await client.query({
+      text: `
+        INSERT INTO member_lodges (member_id, lodge_id, is_primary, joined_at)
+        VALUES ($1, $2, $3, $4)
+        ON CONFLICT (member_id, lodge_id) DO NOTHING
+      `,
+      values: Object.values(member),
+    });
+  }
+  console.log(
+    "   ✅ Membros de teste: CIM 297994, loja 1306 (Cruzeiro do Sul V) e CIM 297994, loja 3069 (Hiram Abib)",
+  );
+}
+
+async function seedGobPositions() {
+  console.log("👤  Populando posições do GOB...");
+
+  const positions = [
+    {
+      member_id: "297994",
+      position: "Secretário - Comunicação e Informática",
+    },
+  ];
+
+  for (const position of positions) {
+    await client.query({
+      text: `
+        INSERT INTO gob_positions (member_id, position)
+        VALUES ($1, $2)
+        ON CONFLICT (member_id, position) DO NOTHING
+      `,
+      values: Object.values(position),
+    });
+  }
+  console.log(
+    "   ✅ Cargos do GOBPI populados: CIM 297994 - Secretário de Comunicação e Informática",
   );
 }
 
@@ -334,7 +380,7 @@ async function seedNews() {
       category: "Institucional",
       keywords: ["abertura", "ano maçônico", "2025", "solenidade"],
       lodge_id: "1306",
-      author_id: "99999",
+      author_id: "297994",
       published_at: "2025-03-15T10:00:00Z",
     },
     {
@@ -348,7 +394,7 @@ async function seedNews() {
       category: "Ação Social",
       keywords: ["doação de sangue", "hemopi", "ação social", "solidariedade"],
       lodge_id: "3069",
-      author_id: "99999",
+      author_id: "297994",
       published_at: "2025-03-08T09:00:00Z",
     },
     {
@@ -362,7 +408,7 @@ async function seedNews() {
       category: "Lojas",
       keywords: ["fundação", "loja", "Picos", "Eurípedes Barbosa", "interior"],
       lodge_id: "1616",
-      author_id: "99998",
+      author_id: "297994",
       published_at: "2025-02-22T14:00:00Z",
     },
     {
@@ -376,7 +422,7 @@ async function seedNews() {
       category: "Educação",
       keywords: ["educação", "palestra", "filosofia", "maçonaria", "formação"],
       lodge_id: "1306",
-      author_id: "99999",
+      author_id: "297994",
       published_at: "2025-02-10T08:00:00Z",
     },
     {
@@ -390,7 +436,7 @@ async function seedNews() {
       category: "Institucional",
       keywords: ["aniversário", "55 anos", "história", "GOB-PI", "fundação"],
       lodge_id: null,
-      author_id: "99999",
+      author_id: "297994",
       published_at: "2025-07-25T10:00:00Z",
     },
     {
@@ -406,7 +452,7 @@ async function seedNews() {
       cover_url:
         "https://pub-f91d17e2717e4537b9549ac4e74f8305.r2.dev/noticia-entrega-da-Comenda-d-pedro-i-na-loja-cruzeiro-do-sul-v/cover.jpeg",
       lodge_id: "1306",
-      author_id: "99999",
+      author_id: "297994",
       published_at: "2025-07-25T10:00:00Z",
     },
   ];
@@ -450,6 +496,8 @@ async function main() {
     await seedLodges();
     await seedSemiannualWords();
     await seedMembers();
+    await seedMemberLodges();
+    await seedGobPositions();
     await seedAgenda();
     await seedExGreatMasters();
     await seedParamasonicEntities();

@@ -2,7 +2,7 @@ import database from "../database.js";
 
 async function getAll() {
   const result = await database.query(`
-    SELECT id, name, number, rite, slug, status, founding_date, region, email, phone,
+    SELECT id, name, rite, slug, status, founding_date, region, email, phone,
            meeting_day, meeting_frequency, about, address
     FROM lodges
     ORDER BY name ASC
@@ -13,7 +13,7 @@ async function getAll() {
 async function findBySlug(slug) {
   const result = await database.query({
     text: `
-      SELECT id, name, number, rite, slug, status, founding_date, region, email, phone,
+      SELECT id, name, rite, slug, status, founding_date, region, email, phone,
              meeting_day, meeting_frequency, about, address
       FROM lodges
       WHERE slug = $1

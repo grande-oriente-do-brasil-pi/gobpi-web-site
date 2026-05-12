@@ -3,7 +3,7 @@ exports.up = (pgm) => {
     id: {
       type: "varchar(255)",
       primaryKey: true,
-      notNull: true,
+      default: pgm.func("gen_random_uuid()"),
     },
     title: { type: "varchar(255)", notNull: true },
     description: { type: "text" },
