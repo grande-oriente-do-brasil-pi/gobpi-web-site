@@ -7,6 +7,7 @@ exports.up = (pgm) => {
     },
     name: { type: "varchar(255)", notNull: true },
     status: { type: "varchar(20)", notNull: true, default: "'active'" },
+    password: { type: "varchar(255)" },
     degree: { type: "varchar(255)", notNull: true },
     telephone_number: { type: "varchar(20)" },
     email: { type: "varchar(255)" },

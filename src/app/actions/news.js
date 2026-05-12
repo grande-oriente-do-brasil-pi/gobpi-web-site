@@ -1,18 +1,15 @@
 "use server";
 
-import { cookies } from "next/headers";
+import { getServerSession } from "next-auth";
 import { redirect } from "next/navigation";
 import { randomUUID } from "node:crypto";
 import sanitizeHtml from "sanitize-html";
+import { authOptions } from "@/lib/auth";
 import { newsRepository } from "infra/repository";
 import { uploadNewsImages } from "@/lib/r2Upload";
 
 const SANITIZE_OPTIONS = {
-  allowedTags: [
-    "p", "strong", "em", "u", "s",
-    "h2", "h3", "ul", "ol", "li",
-    "blockquote", "hr", "br",
-  ],
+  allowedTags: ["p", "strong", "em", "u", "s", "h2", "h3", "ul", "ol", "li", "blockquote", "hr", "br"],
   allowedAttributes: {},
 };
 
@@ -27,31 +24,22 @@ function slugify(str) {
     .slice(0, 80);
 }
 
-
-function hasPublishPermission(session) {
-  if (session.gob_position) return true;
-  return Array.isArray(session.lodges) && session.lodges.some((l) => l.position);
+function hasPublishPermission(user) {
+  if (user.gobPosition) return true;
+  return Array.isArray(user.lodges) && user.lodges.some((l) => l.position);
 }
 
-function isValidLodgeForSession(lodge_id, session) {
-  if (!lodge_id) return !!session.gob_position;
-  return Array.isArray(session.lodges) && session.lodges.some((l) => l.id === lodge_id);
+function isValidLodge(lodge_id, user) {
+  if (!lodge_id) return !!user.gobPosition;
+  return Array.isArray(user.lodges) && user.lodges.some((l) => l.id === lodge_id);
 }
 
 export async function createNewsAction(_prevState, formData) {
-  const cookieStore = await cookies();
-  const raw = cookieStore.get("member_session")?.value;
-  if (!raw) return { error: "Sessão expirada. Faça login novamente." };
+  const session = await getServerSession(authOptions);
+  if (!session?.user?.cim) return { error: "Sessão expirada. Faça login novamente." };
 
-  let session;
-  try {
-    session = JSON.parse(raw);
-  } catch {
-    return { error: "Sessão inválida." };
-  }
-
-  if (!session?.cim) return { error: "Sessão inválida." };
-  if (!hasPublishPermission(session)) return { error: "Sem permissão para publicar notícias." };
+  const { user } = session;
+  if (!hasPublishPermission(user)) return { error: "Sem permissão para publicar notícias." };
 
   const title = formData.get("title")?.toString().trim();
   const summary = formData.get("summary")?.toString().trim() || null;
@@ -62,23 +50,17 @@ export async function createNewsAction(_prevState, formData) {
   const coverName = formData.get("cover_name")?.toString() || null;
 
   if (!title) return { error: "O título é obrigatório." };
-  if (!isValidLodgeForSession(lodge_id, session)) return { error: "Entidade inválida." };
+  if (!isValidLodge(lodge_id, user)) return { error: "Entidade inválida." };
 
   const content = rawContent ? sanitizeHtml(rawContent, SANITIZE_OPTIONS) : null;
-  const keywords = keywordsRaw
-    ? keywordsRaw.split(",").map((k) => k.trim()).filter(Boolean)
-    : [];
+  const keywords = keywordsRaw ? keywordsRaw.split(",").map((k) => k.trim()).filter(Boolean) : [];
 
   const id = randomUUID();
   const slug = `${slugify(title)}-${Date.now().toString(36)}`;
   const published_at = new Date().toISOString();
 
-  // Upload das fotos para o R2
   let cover_url = null;
-  const photoFiles = formData
-    .getAll("photos")
-    .filter((f) => f instanceof File && f.size > 0);
-
+  const photoFiles = formData.getAll("photos").filter((f) => f instanceof File && f.size > 0);
   if (photoFiles.length > 0) {
     try {
       const effectiveCover = coverName ?? photoFiles[0].name;
@@ -92,18 +74,9 @@ export async function createNewsAction(_prevState, formData) {
 
   try {
     await newsRepository.insert({
-      id,
-      title,
-      slug,
-      summary,
-      content,
-      cover_url,
-      category,
-      keywords,
-      status: "published",
-      lodge_id,
-      author_id: session.cim,
-      published_at,
+      id, title, slug, summary, content, cover_url,
+      category, keywords, status: "published",
+      lodge_id, author_id: user.cim, published_at,
     });
   } catch (err) {
     console.error(err);

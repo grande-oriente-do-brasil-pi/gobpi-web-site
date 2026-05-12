@@ -34,7 +34,7 @@ export async function loginAction(prevState, formData) {
   }
 
   if (!member) {
-    return { error: "CIM não encontrado." };
+    return { error: "Cadastro não encontrado." };
   }
 
   if (member.status !== "active") {

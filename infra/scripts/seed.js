@@ -1,6 +1,13 @@
 const { Client } = require("pg");
 const crypto = require("node:crypto");
+const bcrypt = require("bcryptjs");
 const { join } = require("node:path");
+
+function pepperPassword(password) {
+  const pepper = process.env.PASSWORD_PEPPER;
+  if (!pepper) throw new Error("PASSWORD_PEPPER não configurado no .env");
+  return crypto.createHmac("sha256", pepper).update(password).digest("hex");
+}
 
 const client = new Client({
   host: process.env.POSTGRES_HOST || "localhost",
@@ -118,26 +125,19 @@ async function seedSemiannualWords() {
 async function seedMembers() {
   console.log("👤  Populando membros de teste...");
 
-  const members = [
-    {
-      id: "297994",
-      name: "Dannilo Neiva",
-      degree: "Mestre",
-    },
-  ];
+  const passwordHash = await bcrypt.hash(pepperPassword("senha123"), 12);
 
-  for (const member of members) {
-    await client.query({
-      text: `
-        INSERT INTO members (id, name, status, degree)
-        VALUES ($1, $2, 'active', $3)
-        ON CONFLICT (id) DO NOTHING
-      `,
-      values: Object.values(member),
-    });
-  }
+  await client.query({
+    text: `
+      INSERT INTO members (id, name, status, degree, password)
+      VALUES ($1, $2, 'active', $3, $4)
+      ON CONFLICT (id) DO UPDATE SET password = EXCLUDED.password
+    `,
+    values: ["297994", "Dannilo Neiva", "Mestre", passwordHash],
+  });
+
   console.log(
-    "   ✅ Membros de teste: CIM 297994, loja 1306 (Cruzeiro do Sul V) e CIM 297994, loja 3069 (Hiram Abib)",
+    "   ✅ Membro de teste: CIM 297994, senha: senha123",
   );
 }
 

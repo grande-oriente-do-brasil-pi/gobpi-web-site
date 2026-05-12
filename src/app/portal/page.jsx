@@ -1,8 +1,10 @@
-import { cookies } from "next/headers";
+import { getServerSession } from "next-auth";
 import { redirect } from "next/navigation";
-import { FileText, Download, Calendar, LogOut, PenLine } from "lucide-react";
+import { authOptions } from "@/lib/auth";
+import { FileText, Download, Calendar, PenLine } from "lucide-react";
 import { listBoletins } from "@/lib/boletins";
 import NewsForm from "@/components/portal/NewsForm";
+import SignOutButton from "@/components/portal/SignOutButton";
 
 export const metadata = {
   title: "Portal do Irmão",
@@ -16,23 +18,14 @@ function formatBytes(bytes) {
 }
 
 export default async function PortalPage() {
-  const cookieStore = await cookies();
-  const raw = cookieStore.get("member_session")?.value;
+  const session = await getServerSession(authOptions);
+  if (!session) redirect("/login");
 
-  if (!raw) redirect("/login");
-
-  let session;
-  try {
-    session = JSON.parse(raw);
-    if (!session?.cim || !session?.name) redirect("/login");
-  } catch {
-    redirect("/login");
-  }
+  const { name, lodges = [], gobPosition } = session.user;
+  const hasPublishPermission = gobPosition || lodges.some((l) => l.position);
 
   let boletins = [];
   let erro = null;
-  let memberLodges = session.lodges ?? [];
-
   try {
     boletins = await listBoletins();
   } catch {
@@ -54,60 +47,38 @@ export default async function PortalPage() {
           />
         </div>
         <div className="relative max-w-3xl mx-auto px-4">
-          <p className="text-gold text-sm font-semibold uppercase tracking-[0.2em] mb-2">
-            Área restrita
-          </p>
-          <h1 className="text-white font-serif text-4xl font-bold mb-2">
-            Portal do Irmão
-          </h1>
-          <p className="text-gray-300 text-base">
-            Bem-vindo, {session.name?.split(" ")[0]}.
-          </p>
+          <p className="text-gold text-sm font-semibold uppercase tracking-[0.2em] mb-2">Área restrita</p>
+          <h1 className="text-white font-serif text-4xl font-bold mb-2">Portal do Irmão</h1>
+          <p className="text-gray-300 text-base">Bem-vindo, {name?.split(" ")[0]}.</p>
         </div>
       </div>
 
       <section className="py-14 bg-white min-h-[60vh]">
         <div className="max-w-4xl mx-auto px-4">
           <div className="flex items-center justify-end mb-10">
-            <form action="/api/logout" method="POST">
-              <button
-                type="submit"
-                className="flex items-center gap-2 text-sm text-gray-400 hover:text-primary transition-colors"
-              >
-                <LogOut size={14} /> Sair
-              </button>
-            </form>
+            <SignOutButton />
           </div>
 
-          {(session.position || session.gob_position) && (
+          {hasPublishPermission && (
             <div className="mb-12">
               <div className="flex items-center gap-2 mb-1">
                 <PenLine size={16} className="text-gold" />
-                <p className="text-gold text-xs font-semibold uppercase tracking-[0.2em]">
-                  Conteúdo
-                </p>
+                <p className="text-gold text-xs font-semibold uppercase tracking-[0.2em]">Conteúdo</p>
               </div>
               <h2 className="section-title">Publicações</h2>
               <div className="section-divider mb-6" />
-              <NewsForm
-                memberLodges={memberLodges}
-                hasGobPosition={!!session.gob_position}
-              />
+              <NewsForm memberLodges={lodges} hasGobPosition={!!gobPosition} />
             </div>
           )}
 
           <div>
-            <p className="text-gold text-xs font-semibold uppercase tracking-[0.2em] mb-1">
-              Documentos
-            </p>
+            <p className="text-gold text-xs font-semibold uppercase tracking-[0.2em] mb-1">Documentos</p>
             <h2 className="section-title">Boletins</h2>
             <div className="section-divider" />
           </div>
 
           {erro ? (
-            <div className="bg-red-50 border border-red-200 rounded-xl px-6 py-4 text-red-600 text-sm">
-              {erro}
-            </div>
+            <div className="bg-red-50 border border-red-200 rounded-xl px-6 py-4 text-red-600 text-sm">{erro}</div>
           ) : boletins.length === 0 ? (
             <div className="text-center py-16 text-gray-400">
               <FileText size={40} className="mx-auto mb-3 opacity-30" />
@@ -126,32 +97,19 @@ export default async function PortalPage() {
                   <div className="w-10 h-10 bg-primary/5 rounded-lg flex items-center justify-center flex-shrink-0 group-hover:bg-gold/10 transition-colors">
                     <FileText size={18} className="text-gold" />
                   </div>
-
                   <div className="flex-1 min-w-0">
-                    <p className="font-medium text-primary text-sm leading-snug group-hover:text-gold transition-colors truncate">
-                      {b.nome}
-                    </p>
+                    <p className="font-medium text-primary text-sm leading-snug group-hover:text-gold transition-colors truncate">{b.nome}</p>
                     <div className="flex items-center gap-3 mt-1">
                       {b.data && (
                         <span className="flex items-center gap-1 text-xs text-gray-400">
                           <Calendar size={10} />
-                          {new Date(b.data).toLocaleDateString("pt-BR", {
-                            day: "2-digit",
-                            month: "long",
-                            year: "numeric",
-                          })}
+                          {new Date(b.data).toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric" })}
                         </span>
                       )}
-                      <span className="text-xs text-gray-300">
-                        {formatBytes(b.tamanho)}
-                      </span>
+                      <span className="text-xs text-gray-300">{formatBytes(b.tamanho)}</span>
                     </div>
                   </div>
-
-                  <Download
-                    size={16}
-                    className="text-gray-300 group-hover:text-gold transition-colors flex-shrink-0"
-                  />
+                  <Download size={16} className="text-gray-300 group-hover:text-gold transition-colors flex-shrink-0" />
                 </a>
               ))}
             </div>

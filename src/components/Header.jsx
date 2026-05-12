@@ -17,6 +17,7 @@ const navLinks = [
       { label: "Lojas Jurisdicionadas", href: "/lojas-jurisdicionadas" },
       { label: "Organizações Paramaçônicas", href: "/paramaconicas" },
       { label: "Convênios", href: "/convenios" },
+      { label: "Portal GOB-PI", href: "/login" },
     ],
   },
   {
@@ -26,7 +27,6 @@ const navLinks = [
       { label: "Poder Executivo", href: "/poderes/poder-executivo" },
       { label: "Poder Legislativo", href: "/poderes/poder-legislativo" },
       { label: "Poder Judiciário", href: "/poderes/poder-judiciario" },
-      { label: "Boletins", href: "/login" },
     ],
   },
   {

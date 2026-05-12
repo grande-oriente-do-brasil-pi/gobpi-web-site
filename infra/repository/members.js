@@ -3,7 +3,7 @@ import database from "../database.js";
 async function findByCim(cim) {
   const result = await database.query({
     text: `
-      SELECT m.id, m.name, m.degree, m.status
+      SELECT m.id, m.name, m.degree, m.status, m.password
         FROM members m
       WHERE m.id = $1
       AND m.status = 'active'
