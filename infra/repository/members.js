@@ -3,10 +3,8 @@ import database from "../database.js";
 async function findByCim(cim) {
   const result = await database.query({
     text: `
-      SELECT m.id, m.name, m.degree, m.status, m.position, m.gob_position, m.lodge_id,
-             l.name AS lodge_name
-      FROM members m
-      LEFT JOIN lodges l ON l.id = m.lodge_id
+      SELECT m.id, m.name, m.degree, m.status
+        FROM members m
       WHERE m.id = $1
       AND m.status = 'active'
     `,
@@ -15,4 +13,30 @@ async function findByCim(cim) {
   return result.rows[0] ?? null;
 }
 
-export default { findByCim };
+async function getMemberLodges(cim) {
+  const result = await database.query({
+    text: `
+      SELECT l.id, l.name, ml.position, ml.is_primary, ml.joined_at, ml.left_at
+      FROM lodges l
+      JOIN member_lodges ml ON ml.lodge_id = l.id
+      WHERE ml.member_id = $1
+      ORDER BY ml.is_primary DESC, l.name ASC
+    `,
+    values: [cim],
+  });
+  return result.rows;
+}
+
+async function getGobPosition(cim) {
+  const result = await database.query({
+    text: `
+      SELECT position
+      FROM gob_positions
+      WHERE member_id = $1
+    `,
+    values: [cim],
+  });
+  return result.rows[0]?.position ?? null;
+}
+
+export default { findByCim, getMemberLodges, getGobPosition };

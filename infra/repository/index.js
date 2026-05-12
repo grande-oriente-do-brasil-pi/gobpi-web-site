@@ -1,5 +1,7 @@
-export { default as events } from "./events";
-export { default as members } from "./members";
-export { default as semiannualWords } from "./semiannualWords";
-export { default as lodges } from "./lodges";
-export { default as exGreatMasters } from "./exGreatMasters";
+export { default as eventsRepository } from "./events";
+export { default as membersRepository } from "./members";
+export { default as semiannualWordsRepository } from "./semiannualWords";
+export { default as lodgesRepository } from "./lodges";
+export { default as exGreatMastersRepository } from "./exGreatMasters";
+export { default as newsRepository } from "./news";
+export { default as paramasonicRepository } from "./paramasonic";

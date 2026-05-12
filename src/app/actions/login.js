@@ -3,8 +3,10 @@
 import { createHash } from "node:crypto";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import membersRepository from "../../../infra/repository/members.js";
-import semiannualWordsRepository from "../../../infra/repository/semiannualWords.js";
+import {
+  membersRepository,
+  semiannualWordsRepository,
+} from "../../../infra/repository";
 
 function hashWord(word) {
   return createHash("sha256").update(word.trim().toLowerCase()).digest("hex");
@@ -20,11 +22,15 @@ export async function loginAction(prevState, formData) {
 
   let member;
   let validWords;
+  let lodges;
+  let gobPosition;
 
   try {
-    [member, validWords] = await Promise.all([
+    [member, validWords, lodges, gobPosition] = await Promise.all([
       membersRepository.findByCim(cim),
       semiannualWordsRepository.getTwoMostRecent(),
+      membersRepository.getMemberLodges(cim),
+      membersRepository.getGobPosition(cim),
     ]);
   } catch {
     return { error: "Erro ao conectar ao servidor. Tente novamente." };
@@ -48,7 +54,14 @@ export async function loginAction(prevState, formData) {
   const cookieStore = await cookies();
   cookieStore.set(
     "member_session",
-    JSON.stringify({ cim: member.id, name: member.name }),
+    JSON.stringify({
+      cim: member.id,
+      name: member.name,
+      lodges:
+        lodges.map((l) => ({ id: l.id, name: l.name, position: l.position })) ||
+        [],
+      gob_position: gobPosition,
+    }),
     {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",

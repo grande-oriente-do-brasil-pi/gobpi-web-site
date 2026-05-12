@@ -15,7 +15,7 @@ const diretoria = [
   },
   {
     cargo: "Vice-Presidente (PRESIDENTE EM EXERCÍCIO)",
-    nome: "Márcia Sampaio",
+    nome: "Márcia Virgínia Costa Soares de Sampaio",
     imagem: img("fraternidade/vice-presidente.png"),
   },
   {
@@ -120,7 +120,10 @@ export default function FraternidadeFemininaPage() {
                 key={`${membro.cargo}-${i}`}
                 className="bg-white rounded-xl p-5 shadow-sm border-l-4 border-gold"
               >
-                <div className="w-24 h-24 rounded-full flex items-center justify-center mx-auto mb-4 border-4 border-gold overflow-hidden">
+                <div
+                  className="w-24 h-24 rounded-full flex items-center justify-center mx-auto mb-4 border-4 border-gold overflow-hidden"
+                  style={{ backgroundColor: "#009C3B" }}
+                >
                   <img
                     src={membro.imagem}
                     alt={membro.nome}

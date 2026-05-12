@@ -1,7 +1,9 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { FileText, Download, Calendar, LogOut } from "lucide-react";
+import { FileText, Download, Calendar, LogOut, PenLine } from "lucide-react";
 import { listBoletins } from "@/lib/boletins";
+import NewsForm from "@/components/portal/NewsForm";
+import { membersRepository } from "../../../infra/repository";
 
 export const metadata = {
   title: "Portal do Irmão",
@@ -29,10 +31,20 @@ export default async function PortalPage() {
 
   let boletins = [];
   let erro = null;
+  let memberLodges = [];
+
   try {
     boletins = await listBoletins();
   } catch {
     erro = "Não foi possível carregar os boletins. Tente novamente mais tarde.";
+  }
+
+  try {
+    console.log("Buscando lodges para o membro:", session.cim);
+    memberLodges = await membersRepository.getMemberLodges(session.cim);
+    console.log("Lodges do membro:", memberLodges);
+  } catch {
+    // ignora silenciosamente
   }
 
   return (
@@ -64,14 +76,7 @@ export default async function PortalPage() {
 
       <section className="py-14 bg-white min-h-[60vh]">
         <div className="max-w-4xl mx-auto px-4">
-          <div className="flex items-end justify-between mb-8">
-            <div>
-              <p className="text-gold text-xs font-semibold uppercase tracking-[0.2em] mb-1">
-                Documentos
-              </p>
-              <h2 className="section-title">Boletins</h2>
-              <div className="section-divider" />
-            </div>
+          <div className="flex items-center justify-end mb-10">
             <form action="/api/logout" method="POST">
               <button
                 type="submit"
@@ -80,6 +85,31 @@ export default async function PortalPage() {
                 <LogOut size={14} /> Sair
               </button>
             </form>
+          </div>
+
+          {(session.position || session.gob_position) && (
+            <div className="mb-12">
+              <div className="flex items-center gap-2 mb-1">
+                <PenLine size={16} className="text-gold" />
+                <p className="text-gold text-xs font-semibold uppercase tracking-[0.2em]">
+                  Conteúdo
+                </p>
+              </div>
+              <h2 className="section-title">Publicações</h2>
+              <div className="section-divider mb-6" />
+              <NewsForm
+                memberLodges={memberLodges}
+                hasGobPosition={!!session.gob_position}
+              />
+            </div>
+          )}
+
+          <div>
+            <p className="text-gold text-xs font-semibold uppercase tracking-[0.2em] mb-1">
+              Documentos
+            </p>
+            <h2 className="section-title">Boletins</h2>
+            <div className="section-divider" />
           </div>
 
           {erro ? (

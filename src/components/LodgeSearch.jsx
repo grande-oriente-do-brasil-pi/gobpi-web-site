@@ -13,7 +13,7 @@ export default function LodgeSearch({ lodges }) {
     return lodges.filter(
       (l) =>
         l.name.toLowerCase().includes(q) ||
-        l.number.toLowerCase().includes(q) ||
+        l.id.toLowerCase().includes(q) ||
         l.address?.city?.toLowerCase().includes(q),
     );
   }, [query, lodges]);
@@ -70,7 +70,7 @@ export default function LodgeSearch({ lodges }) {
               <div className="bg-primary px-5 py-4 flex items-center gap-3">
                 <div className="w-10 h-10 rounded-full bg-gold/20 border border-gold flex items-center justify-center flex-shrink-0">
                   <span className="text-gold font-serif font-bold text-xs">
-                    {lodge.number}
+                    {lodge.id}
                   </span>
                 </div>
                 <h3 className="text-white font-serif font-semibold text-sm leading-tight group-hover:text-gold transition-colors line-clamp-2">

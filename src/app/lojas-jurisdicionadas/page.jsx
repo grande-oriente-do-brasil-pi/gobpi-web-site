@@ -1,5 +1,4 @@
-import Link from "next/link";
-import lodgesRepository from "infra/repository/lodges.js";
+import { lodgesRepository } from "infra/repository";
 import LodgeSearch from "@/components/LodgeSearch";
 
 export const metadata = {

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import paramasonic from "../../../../infra/repository/paramasonic.js";
+import { paramasonicRepository } from "../../../../infra/repository";
 import ParamasonicList from "@/components/ParamasonicList";
 
 export const metadata = {
@@ -11,7 +11,7 @@ export const metadata = {
 export default async function FilhasDeJoPage() {
   let unidades = [];
   try {
-    unidades = await paramasonic.getByType("filhas-de-jo");
+    unidades = await paramasonicRepository.getByType("filhas-de-jo");
   } catch {
     // DB indisponível
   }

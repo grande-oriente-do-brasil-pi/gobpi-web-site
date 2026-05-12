@@ -9,8 +9,7 @@ import {
   Clock,
   Users,
 } from "lucide-react";
-import lodgesRepository from "../../../../infra/repository/lodges.js";
-import newsRepository from "../../../../infra/repository/news.js";
+import { lodgesRepository, newsRepository } from "../../../../infra/repository";
 import NewsCard from "@/components/NewsCard";
 
 export async function generateMetadata({ params }) {
@@ -93,7 +92,7 @@ export default async function LodgePage({ params }) {
         />
         <div className="relative max-w-3xl mx-auto px-4">
           <p className="text-gold text-sm font-semibold uppercase tracking-[0.2em] mb-3">
-            Loja nº {lodge.number} · {lodge.rite}
+            Loja nº {lodge.id} · {lodge.rite}
           </p>
           <h1 className="text-white font-serif text-4xl md:text-5xl font-bold mb-3">
             {lodge.name}
@@ -114,7 +113,7 @@ export default async function LodgePage({ params }) {
               <div className="bg-primary px-6 py-5 flex items-center gap-3">
                 <div className="w-10 h-10 rounded-full bg-gold/20 border border-gold flex items-center justify-center flex-shrink-0">
                   <span className="text-gold font-serif font-bold text-sm">
-                    {lodge.number}
+                    {lodge.id}
                   </span>
                 </div>
                 <div>
@@ -215,7 +214,18 @@ export default async function LodgePage({ params }) {
                       key={n.id}
                       title={n.title}
                       excerpt={n.summary}
-                      date={n.published_at ? new Date(n.published_at).toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric" }) : ""}
+                      date={
+                        n.published_at
+                          ? new Date(n.published_at).toLocaleDateString(
+                              "pt-BR",
+                              {
+                                day: "2-digit",
+                                month: "long",
+                                year: "numeric",
+                              },
+                            )
+                          : ""
+                      }
                       category={n.category}
                       href={`/noticias/${n.slug}`}
                       coverUrl={n.cover_url}

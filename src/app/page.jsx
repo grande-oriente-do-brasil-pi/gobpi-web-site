@@ -13,8 +13,7 @@ import {
 import HeroCarousel from "@/components/HeroCarousel";
 import NewsCard from "@/components/NewsCard";
 import SectionLink from "@/components/SectionLink";
-import eventsRepository from "../../infra/repository/events.js";
-import newsRepository from "../../infra/repository/news.js";
+import { eventsRepository, newsRepository } from "../../infra/repository";
 import { getGobNews } from "@/lib/gobNews";
 
 const stats = [
@@ -213,7 +212,15 @@ export default async function HomePage() {
                     key={n.id}
                     title={n.title}
                     excerpt={n.summary}
-                    date={n.published_at ? new Date(n.published_at).toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric" }) : ""}
+                    date={
+                      n.published_at
+                        ? new Date(n.published_at).toLocaleDateString("pt-BR", {
+                            day: "2-digit",
+                            month: "long",
+                            year: "numeric",
+                          })
+                        : ""
+                    }
                     category={n.category}
                     href={`/noticias/${n.slug}`}
                     coverUrl={n.cover_url}
