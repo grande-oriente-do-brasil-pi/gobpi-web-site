@@ -1,4 +1,4 @@
-import { Client } from "pg";
+import { Client, Pool } from "pg";
 
 function getDatabaseConfig() {
   return {
@@ -15,43 +15,51 @@ function getDatabaseConfig() {
   };
 }
 
+let _pool;
+function getPool() {
+  if (!_pool) {
+    _pool = new Pool({
+      ...getDatabaseConfig(),
+      max: 10,
+      idleTimeoutMillis: 30_000,
+      connectionTimeoutMillis: 5_000,
+    });
+  }
+  return _pool;
+}
+
+async function query(sql) {
+  try {
+    return await getPool().query(sql);
+  } catch (error) {
+    console.error("Database query error:", error);
+    throw error;
+  }
+}
+
+// Usado apenas pelo node-pg-migrate (precisa de client dedicado)
 async function getNewClient() {
   const client = new Client(getDatabaseConfig());
   await client.connect();
   return client;
 }
 
-async function query(sql) {
-  const client = await getNewClient();
-  try {
-    const result = await client.query(sql);
-    return result;
-  } catch (error) {
-    console.error("Database query error:", error);
-    throw error;
-  } finally {
-    await client.end();
-  }
-}
-
 async function getDatabaseStatus() {
   const databaseName = process.env.POSTGRES_DB || "local_db";
-  const databaseVersion = await query("SHOW server_version;");
-  const databaseMaxConnections = await query("SHOW max_connections;");
-  const databaseUsedConnections = await query({
-    text: `SELECT COUNT(*) FROM pg_stat_activity WHERE datname = $1;`,
-    values: [databaseName],
-  });
+  const [version, maxConn, usedConn] = await Promise.all([
+    query("SHOW server_version;"),
+    query("SHOW max_connections;"),
+    query({
+      text: `SELECT COUNT(*) FROM pg_stat_activity WHERE datname = $1;`,
+      values: [databaseName],
+    }),
+  ]);
 
   return {
-    version: databaseVersion.rows[0].server_version,
-    max_connections: parseInt(databaseMaxConnections.rows[0].max_connections),
-    used_connections: parseInt(databaseUsedConnections.rows[0].count),
+    version: version.rows[0].server_version,
+    max_connections: parseInt(maxConn.rows[0].max_connections),
+    used_connections: parseInt(usedConn.rows[0].count),
   };
 }
 
-export default {
-  query,
-  getDatabaseStatus,
-  getNewClient,
-};
+export default { query, getDatabaseStatus, getNewClient };

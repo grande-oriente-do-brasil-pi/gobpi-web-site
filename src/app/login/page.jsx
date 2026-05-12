@@ -12,14 +12,12 @@ export default async function LoginPage() {
   const raw = cookieStore.get("member_session")?.value;
 
   if (raw) {
-    let valid = false;
     try {
-      JSON.parse(raw);
-      valid = true;
+      const session = JSON.parse(raw);
+      if (session?.cim && session?.name) redirect("/portal");
     } catch {
       // cookie malformado — exibe o formulário
     }
-    if (valid) redirect("/portal");
   }
 
   return <LoginForm />;

@@ -3,7 +3,6 @@ import { redirect } from "next/navigation";
 import { FileText, Download, Calendar, LogOut, PenLine } from "lucide-react";
 import { listBoletins } from "@/lib/boletins";
 import NewsForm from "@/components/portal/NewsForm";
-import { membersRepository } from "../../../infra/repository";
 
 export const metadata = {
   title: "Portal do Irmão",
@@ -25,26 +24,19 @@ export default async function PortalPage() {
   let session;
   try {
     session = JSON.parse(raw);
+    if (!session?.cim || !session?.name) redirect("/login");
   } catch {
     redirect("/login");
   }
 
   let boletins = [];
   let erro = null;
-  let memberLodges = [];
+  let memberLodges = session.lodges ?? [];
 
   try {
     boletins = await listBoletins();
   } catch {
     erro = "Não foi possível carregar os boletins. Tente novamente mais tarde.";
-  }
-
-  try {
-    console.log("Buscando lodges para o membro:", session.cim);
-    memberLodges = await membersRepository.getMemberLodges(session.cim);
-    console.log("Lodges do membro:", memberLodges);
-  } catch {
-    // ignora silenciosamente
   }
 
   return (
