@@ -29,7 +29,7 @@ export default async function NoticiaPage({ params }) {
 
   let photos = [];
   try {
-    photos = await listNewsPhotos(noticia.id);
+    photos = await listNewsPhotos(noticia.id, noticia.lodge_id);
   } catch (e) {
     console.error("Erro ao listar fotos da notícia:", e.message);
   }

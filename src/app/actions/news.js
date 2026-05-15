@@ -95,6 +95,7 @@ export async function createNewsAction(_prevState, formData) {
         id,
         photoFiles,
         effectiveCover,
+        lodge_id,
       );
       cover_url = coverUrl;
     } catch (err) {
@@ -122,5 +123,5 @@ export async function createNewsAction(_prevState, formData) {
     return { error: "Erro ao salvar a notícia. Tente novamente." };
   }
 
-  return { success: true, newsId: id };
+  return { success: true };
 }

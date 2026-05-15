@@ -9,15 +9,16 @@ const client = new S3Client({
   },
 });
 
-const BUCKET = process.env.R2_IMAGES_BUCKET;
+const BUCKET = process.env.R2_NEWS_BUCKET;
 const PUBLIC_URL = process.env.R2_NEWS_IMAGES_PUBLIC_URL;
 
-export async function uploadNewsImages(newsId, files, coverName) {
+export async function uploadNewsImages(newsId, files, coverName, lodge_id) {
+  const folder = lodge_id ? `${lodge_id}/${newsId}` : `gob-pi/${newsId}`;
   const results = await Promise.all(
     files.map(async (file) => {
       const isCover = file.name === coverName;
       const ext = file.name.split(".").pop().toLowerCase();
-      const key = isCover ? `${newsId}/cover.${ext}` : `${newsId}/${file.name}`;
+      const key = isCover ? `${folder}/cover.${ext}` : `${folder}/${file.name}`;
       const body = Buffer.from(await file.arrayBuffer());
 
       await client.send(
@@ -26,11 +27,11 @@ export async function uploadNewsImages(newsId, files, coverName) {
           Key: key,
           Body: body,
           ContentType: file.type || "image/jpeg",
-        })
+        }),
       );
 
       return { key, url: `${PUBLIC_URL}/${key}`, isCover };
-    })
+    }),
   );
 
   return {

@@ -1,11 +1,24 @@
 "use client";
 
-import { useActionState, useState, useRef, useEffect, useTransition } from "react";
+import {
+  useActionState,
+  useState,
+  useRef,
+  useEffect,
+  useTransition,
+} from "react";
 import { createNewsAction } from "@/app/actions/news";
-import { PenLine, X, CheckCircle, AlertCircle, Loader2, ImagePlus } from "lucide-react";
+import {
+  PenLine,
+  X,
+  CheckCircle,
+  AlertCircle,
+  Loader2,
+  ImagePlus,
+} from "lucide-react";
 import RichTextEditor from "./RichTextEditor";
 
-const CATEGORIAS = ["Institucional", "Ação Social", "Lojas", "Educação", "Eventos"];
+const CATEGORIAS = process.env.NEXT_PUBLIC_NEWS_CATEGORIES?.split(",") || [];
 const MAX_PX = 1920;
 const QUALITY = 0.82;
 
@@ -34,7 +47,7 @@ async function compressImage(file) {
           resolve(new File([blob], name, { type: "image/webp" }));
         },
         "image/webp",
-        QUALITY
+        QUALITY,
       );
     };
 
@@ -52,7 +65,10 @@ function formatBytes(bytes) {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
-export default function NewsForm({ memberLodges = [], hasGobPosition = false }) {
+export default function NewsForm({
+  memberLodges = [],
+  hasGobPosition = false,
+}) {
   const [formKey, setFormKey] = useState(0);
   return (
     <NewsFormInner
@@ -159,7 +175,9 @@ function NewsFormInner({ onReset, memberLodges, hasGobPosition }) {
       className="bg-gray-50 rounded-2xl border border-gray-200 p-6 space-y-5"
     >
       <div className="flex items-center justify-between">
-        <h3 className="font-serif font-bold text-primary text-lg">Nova Notícia</h3>
+        <h3 className="font-serif font-bold text-primary text-lg">
+          Nova Notícia
+        </h3>
         <button
           type="button"
           onClick={() => setOpen(false)}
@@ -199,7 +217,9 @@ function NewsFormInner({ onReset, memberLodges, hasGobPosition }) {
         >
           {hasGobPosition && <option value="">GOB-PI</option>}
           {memberLodges.map((l) => (
-            <option key={l.id} value={l.id}>{l.name}</option>
+            <option key={l.id} value={l.id}>
+              {l.name}
+            </option>
           ))}
         </select>
       </div>
@@ -214,7 +234,9 @@ function NewsFormInner({ onReset, memberLodges, hasGobPosition }) {
         >
           <option value="">Sem categoria</option>
           {CATEGORIAS.map((c) => (
-            <option key={c} value={c}>{c}</option>
+            <option key={c} value={c}>
+              {c}
+            </option>
           ))}
         </select>
       </div>
@@ -224,7 +246,9 @@ function NewsFormInner({ onReset, memberLodges, hasGobPosition }) {
           <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide">
             Resumo
           </label>
-          <span className={`text-xs ${summaryLen > SUMMARY_MAX ? "text-red-500 font-semibold" : "text-gray-400"}`}>
+          <span
+            className={`text-xs ${summaryLen > SUMMARY_MAX ? "text-red-500 font-semibold" : "text-gray-400"}`}
+          >
             {summaryLen}/{SUMMARY_MAX}
           </span>
         </div>
@@ -259,19 +283,29 @@ function NewsFormInner({ onReset, memberLodges, hasGobPosition }) {
           )}
         </label>
 
-        <label className={`flex flex-col items-center justify-center gap-2 border-2 border-dashed rounded-xl p-5 cursor-pointer transition-colors bg-white ${
-          compressing ? "border-gold/50 bg-gold/5" : "border-gray-200 hover:border-gold hover:bg-gold/5"
-        }`}>
+        <label
+          className={`flex flex-col items-center justify-center gap-2 border-2 border-dashed rounded-xl p-5 cursor-pointer transition-colors bg-white ${
+            compressing
+              ? "border-gold/50 bg-gold/5"
+              : "border-gray-200 hover:border-gold hover:bg-gold/5"
+          }`}
+        >
           {compressing ? (
             <>
               <Loader2 size={22} className="text-gold animate-spin" />
-              <span className="text-sm text-gold font-medium">Comprimindo imagens…</span>
+              <span className="text-sm text-gold font-medium">
+                Comprimindo imagens…
+              </span>
             </>
           ) : (
             <>
               <ImagePlus size={22} className="text-gray-300" />
-              <span className="text-sm text-gray-400">Clique para selecionar fotos</span>
-              <span className="text-xs text-gray-300">JPG, PNG ou WebP · comprimidas automaticamente</span>
+              <span className="text-sm text-gray-400">
+                Clique para selecionar fotos
+              </span>
+              <span className="text-xs text-gray-300">
+                JPG, PNG ou WebP · comprimidas automaticamente
+              </span>
             </>
           )}
           <input
@@ -301,10 +335,18 @@ function NewsFormInner({ onReset, memberLodges, hasGobPosition }) {
                         : "border-gray-200 hover:border-gray-300"
                     }`}
                   >
-                    <img src={p.url} alt={p.name} className="w-full h-24 object-cover" />
-                    <div className={`absolute inset-x-0 bottom-0 py-1 text-center text-xs font-semibold ${
-                      isCover ? "bg-gold text-white" : "bg-black/40 text-white/80"
-                    }`}>
+                    <img
+                      src={p.url}
+                      alt={p.name}
+                      className="w-full h-24 object-cover"
+                    />
+                    <div
+                      className={`absolute inset-x-0 bottom-0 py-1 text-center text-xs font-semibold ${
+                        isCover
+                          ? "bg-gold text-white"
+                          : "bg-black/40 text-white/80"
+                      }`}
+                    >
                       {isCover ? "★ Capa" : "Capa"}
                     </div>
                     <div className="absolute top-1 right-1 bg-black/50 text-white text-[10px] px-1.5 py-0.5 rounded">
@@ -321,7 +363,9 @@ function NewsFormInner({ onReset, memberLodges, hasGobPosition }) {
       <div>
         <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">
           Palavras-chave
-          <span className="ml-1 normal-case font-normal text-gray-400">(separadas por vírgula)</span>
+          <span className="ml-1 normal-case font-normal text-gray-400">
+            (separadas por vírgula)
+          </span>
         </label>
         <input
           name="keywords"
@@ -344,9 +388,11 @@ function NewsFormInner({ onReset, memberLodges, hasGobPosition }) {
           disabled={pending}
           className="flex items-center gap-2 px-6 py-2.5 bg-primary text-white rounded-xl text-sm font-semibold hover:bg-primary-dark disabled:opacity-60 transition-colors"
         >
-          {pending
-            ? <Loader2 size={14} className="animate-spin" />
-            : <PenLine size={14} />}
+          {pending ? (
+            <Loader2 size={14} className="animate-spin" />
+          ) : (
+            <PenLine size={14} />
+          )}
           {compressing ? "Comprimindo…" : submitting ? "Enviando…" : "Publicar"}
         </button>
       </div>

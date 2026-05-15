@@ -12,11 +12,11 @@ const client = new S3Client({
 const IMAGE_EXTENSIONS = /\.(jpe?g|png|gif|webp|avif)$/i;
 const PUBLIC_URL = process.env.R2_NEWS_IMAGES_PUBLIC_URL;
 
-export async function listNewsPhotos(newsId) {
-  const prefix = `${newsId}/`;
+export async function listNewsPhotos(newsId, lodge_id) {
+  const prefix = lodge_id ? `${lodge_id}/${newsId}/` : `gob-pi/${newsId}/`;
 
   const command = new ListObjectsV2Command({
-    Bucket: process.env.R2_IMAGES_BUCKET,
+    Bucket: process.env.R2_NEWS_BUCKET,
     Prefix: prefix,
   });
 

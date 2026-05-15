@@ -273,7 +273,7 @@ async function seedExGreatMasters() {
   ];
 
   for (const exGreatMaster of exGreatMasters) {
-    const photo_url = `https://pub-1d92ab34722344d1b9e00c0b5076b953.r2.dev/ex-grao-mestres/${exGreatMaster.name.toLowerCase().replace(/\s+/g, "_")}.png`;
+    const photo_url = `${process.env.R2_SITE_IMAGES_URL}/ex-grao-mestres/${exGreatMaster.name.toLowerCase().replace(/\s+/g, "_")}.png`;
     await client.query({
       text: `
         INSERT INTO ex_great_masters (id, name, start_year, end_year, photo_url)
@@ -441,8 +441,7 @@ async function seedNews() {
         "<p>No dia onze de Junho de 2024, o Grande Oriente do Brasil Piauí ficou em júbilo pelo conquista alcançada pelo irmão Waldir Macedo, que recebeu a maior honraria dada a um Maçom Ativo pelo Grande Oriente do Brasil, a Comenda D. Pedro I. Esta honraria é destinada pelo Grande Oriente do Brasil aos Irmãos de grande relevância e dedicação a ordem maçônica Brasileira com no mínimo 45 anos de vida maçônica ativa ininterrupta.</p> <p>A entrega foi realizada durante uma sessão presidida pelo Venerável Mestre da Loja o irmão Walterwilson, ladeado pelo Eminentes Irmãos Valdeci Cavalcante, Grão Mestre Estadual do Grande Oriente do Brasil e Dalton Sampaio, Presidente da Poderosa Assembleia Estadual Maçônica Legislativa do Piauí.</p>",
       category: "Institucional",
       keywords: ["comenda", "D. Pedro I", "história", "Cruzeiro do Sul V"],
-      cover_url:
-        "https://pub-f91d17e2717e4537b9549ac4e74f8305.r2.dev/noticia-entrega-da-Comenda-d-pedro-i-na-loja-cruzeiro-do-sul-v/cover.jpeg",
+      cover_url: `${process.env.R2_NEWS_IMAGES_PUBLIC_URL}/1306/noticia-entrega-da-Comenda-d-pedro-i-na-loja-cruzeiro-do-sul-v/cover.jpeg`,
       lodge_id: "1306",
       author_id: "297994",
       published_at: "2025-07-25T10:00:00Z",
