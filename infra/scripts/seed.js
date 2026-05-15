@@ -68,8 +68,6 @@ async function seedLodges() {
     const slug = toSlug(`${lodge.name}-${lodge.id}`);
     const address = JSON.stringify({
       zip_code: null,
-      city: lodge.city,
-      state: "PI",
       street_name: null,
       street_number: null,
       neighborhood: null,
@@ -77,8 +75,8 @@ async function seedLodges() {
 
     await client.query({
       text: `
-        INSERT INTO lodges (id, name, cnpj, rite, slug, status, founding_date, region, address)
-        VALUES ($1, $2, $3, $4, $5, 'active', $6, 'PI', $7::jsonb)
+        INSERT INTO lodges (id, name, cnpj, rite, slug, status, founding_date, region, state, city, address)
+        VALUES ($1, $2, $3, $4, $5, 'active', $6, 'PI', $7, $8, $9::jsonb)
         ON CONFLICT (id) DO NOTHING
       `,
       values: [
@@ -88,6 +86,8 @@ async function seedLodges() {
         lodge.rite,
         slug,
         lodge.founding_date,
+        "PI",
+        lodge.city,
         address,
       ],
     });
@@ -492,7 +492,8 @@ async function seedNews() {
     },
     {
       id: "draft-acao-social-escola-publica",
-      title: "Maçons do GOB-PI doam materiais escolares para escola pública de Teresina",
+      title:
+        "Maçons do GOB-PI doam materiais escolares para escola pública de Teresina",
       summary:
         "Em ação coordenada por lojas jurisdicionadas ao GOB-PI, foram entregues kits de materiais escolares a alunos de escola pública no bairro Primavera.",
       content:
@@ -505,7 +506,8 @@ async function seedNews() {
     },
     {
       id: "draft-novo-quadro-de-oficiais",
-      title: "Loja Raul Serrano empossa novo quadro de oficiais para o biênio 2025-2026",
+      title:
+        "Loja Raul Serrano empossa novo quadro de oficiais para o biênio 2025-2026",
       summary:
         "A cerimônia de posse do novo quadro de oficiais da Loja Raul Serrano foi marcada pela presença de representantes de diversas lojas irmãs.",
       content:
@@ -543,7 +545,9 @@ async function seedNews() {
     draftInserted++;
   }
 
-  console.log(`   ✅ ${draftInserted} rascunhos inseridos (conflitos ignorados)`);
+  console.log(
+    `   ✅ ${draftInserted} rascunhos inseridos (conflitos ignorados)`,
+  );
 }
 
 async function main() {

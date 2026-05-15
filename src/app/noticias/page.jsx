@@ -129,7 +129,7 @@ export default async function NoticiasPage({ searchParams }) {
 
           {query && (
             <p className="text-sm text-gray-500 text-center mb-8">
-              Resultados para <strong>&quot;{query}&quot;</strong> —{" "}
+              Resultados para <strong>&quot;{query}&quot;</strong> -{" "}
               <Link href="/noticias" className="text-gold hover:underline">
                 limpar busca
               </Link>

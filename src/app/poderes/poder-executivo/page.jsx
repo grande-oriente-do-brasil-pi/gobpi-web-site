@@ -12,123 +12,105 @@ const diretoria = [
     cargo: "Grão-Mestre Estadual",
     nome: "FRANCISCO VALDECI DE SOUSA CAVALCANTE",
     email: "graomestre@goepi.org.br",
-    imagem:
-      img("gob/grao-mestre.png"),
+    imagem: img("gob/grao-mestre.png"),
   },
   {
     cargo: "Grão-Mestre Estadual Adjunto",
     nome: "SALOMÃO CURY RAD-OKA",
     email: "graomestreadjunto@goepi.org.br",
-    imagem:
-      img("gob/grao-mestre-adjunto.png"),
+    imagem: img("gob/grao-mestre-adjunto.png"),
   },
   {
     cargo: "Secretário - Chefe de Gabinete",
     nome: "DALTON ARAÚJO DE SAMPAIO",
     email: "gabinete@goepi.org.br",
-    imagem:
-      img("gob/secretario-chefe-gabinete.png"),
+    imagem: img("gob/secretario-chefe-gabinete.png"),
   },
   {
     cargo: "Secretário - Guarda dos Selos",
     nome: "PAULO FERREIRA DOS SANTOS",
     email: "selos@goepi.org.br",
-    imagem:
-      img("gob/secretario-guarda-selos.png"),
+    imagem: img("gob/secretario-guarda-selos.png"),
   },
   {
     cargo: "Secretário - Administração e Patrimônio",
     nome: "FRANCISCO PEREIRA DA SILVA ",
     email: "administracao@goepi.org.br",
-    imagem:
-      img("gob/secretario-administracao-patrimonio.png"),
+    imagem: img("gob/secretario-administracao-patrimonio.png"),
   },
   {
     cargo: "Secretário - Finanças",
     nome: "LUIZ GONSAGA MARQUES DE MELO ",
     email: "financas@goepi.org.br",
-    imagem:
-      img("gob/secretario-financas.png"),
+    imagem: img("gob/secretario-financas.png"),
   },
   {
     cargo: "Secretário - Orientação Ritualística",
     nome: "ANTONINO RODRIGUES NETO",
     email: "ritualistica@goepi.org.br",
-    imagem:
-      img("gob/secretario-ritualistica.png"),
+    imagem: img("gob/secretario-ritualistica.png"),
   },
   {
     cargo: "Secretário - Orientação Ritualística Adjunto – Adonhiramita",
     nome: "JOAQUIM BARROSO FILHO",
     email: "ritualistica@goepi.org.br",
-    imagem:
-      img("gob/secretario-ritualistica-adon.png"),
+    imagem: img("gob/secretario-ritualistica-adon.png"),
   },
   {
     cargo: "Secretário - Orientação Ritualística Adjunto – Brasileiro",
     nome: "WASLLEY LEANDRO MOURA FREITAS",
     email: "ritualistica@goepi.org.br",
-    imagem:
-      img("gob/secretario-ritualistica-br.png"),
+    imagem: img("gob/secretario-ritualistica-br.png"),
   },
   {
     cargo: "Secretário - Entidades Paramaçônicas",
     nome: "SERGIO MOURA DE OLIVEIRA",
     email: "paramaconicas@goepi.org.br",
-    imagem:
-      img("gob/secretario-entidades.png"),
+    imagem: img("gob/secretario-entidades.png"),
   },
   {
     cargo: "Secretário - do Interior, Transporte e Hospedagem",
     nome: "JEAN SYDNEY PEREIRA MACEDO DE ALMEIDA",
     email: "interior@goepi.org.br",
-    imagem:
-      img("gob/secretario-interior.png"),
+    imagem: img("gob/secretario-interior.png"),
   },
   {
     cargo: "Secretário - Comunicação e Informática",
     nome: "DANNILO NEIVA DE CARVALHO",
     email: "comunicacao@goepi.org.br",
-    imagem:
-      img("gob/secretario-comunicacao-informatica.png"),
+    imagem: img("gob/secretario-comunicacao-informatica.png"),
   },
   {
     cargo: "Secretário - Planejamento",
     nome: "WALTERWILSON CARVALHO LEITE",
     email: "planejamento@goepi.org.br",
-    imagem:
-      img("gob/secretario-planejamento.png"),
+    imagem: img("gob/secretario-planejamento.png"),
   },
   {
     cargo: "Diretor de Convênios e Contratos",
     nome: "DANIEL GONÇALVES GUIMARÃES",
     email: "convenios@goepi.org.br",
-    imagem:
-      img("gob/diretor-convenios.png"),
+    imagem: img("gob/diretor-convenios.png"),
   },
   {
     cargo: "Secretário - Relações Institucionais e Governamentais",
     nome: "HERMÓGENES ALVES DE OLIVEIRA NETO",
-    imagem:
-      img("gob/secretario-relacoes-institucionais-governamentais.png"),
+    imagem: img("gob/secretario-relacoes-institucionais-governamentais.png"),
   },
   {
     cargo: "Diretor do Museu do GOB-PI",
     nome: "PERICLES LUIZ CANDEIRA BARROS",
-    imagem:
-      img("gob/diretor-museu.png"),
+    imagem: img("gob/diretor-museu.png"),
   },
   {
     cargo: "Assessor Especial do Grão-Mestrado",
     nome: "GABRIEL DIAS LUZ",
-    imagem:
-      img("gob/assessor-especial.png"),
+    imagem: img("gob/assessor-especial.png"),
   },
   {
     cargo: "Assessor Especial do Grão-Mestrado ",
     nome: "JOAQUIM RODRIGO MAIA FERREIRA DE CARVALHO",
-    imagem:
-      img("gob/assessor-especial.png"),
+    imagem: img("gob/assessor-especial.png"),
   },
 ];
 
@@ -241,7 +223,7 @@ export default function PoderExecutivoPage() {
                     colSpan={2}
                     className="py-4 px-6 text-center font-serif font-bold text-gold tracking-wide"
                   >
-                    SALOMÃO CURY RAD-OKA — Presidente
+                    SALOMÃO CURY RAD-OKA - Presidente
                   </th>
                 </tr>
               </thead>

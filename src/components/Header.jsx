@@ -124,7 +124,7 @@ export default function Header() {
 
   return (
     <>
-      {/* Top bar — rola com a página */}
+      {/* Top bar - rola com a página */}
       <div className="bg-primary text-white text-sm py-2 hidden md:block">
         <div className="max-w-7xl mx-auto px-4 flex justify-between items-center">
           <span className="text-gray-300">
@@ -147,7 +147,7 @@ export default function Header() {
         </div>
       </div>
 
-      {/* Logo — rola com a página */}
+      {/* Logo - rola com a página */}
       <div className="bg-white py-4">
         <div className="max-w-7xl mx-auto px-4 flex justify-center">
           <Link href="/" className="flex flex-row items-center gap-6">
@@ -193,7 +193,7 @@ export default function Header() {
         </div>
       </div>
 
-      {/* Nav — fica fixo no topo ao rolar */}
+      {/* Nav - fica fixo no topo ao rolar */}
       <header
         className={`sticky top-0 z-50 bg-white transition-shadow duration-300 ${
           scrolled ? "shadow-lg" : "shadow-sm"

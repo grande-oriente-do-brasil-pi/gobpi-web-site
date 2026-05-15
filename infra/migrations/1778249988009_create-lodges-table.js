@@ -12,6 +12,8 @@ exports.up = (pgm) => {
     status: { type: "varchar(20)", notNull: true, default: "'active'" },
     founding_date: { type: "date" },
     region: { type: "varchar(100)" },
+    state: { type: "varchar(50)" },
+    city: { type: "varchar(100)" },
     email: { type: "varchar(255)" },
     phone: { type: "varchar(20)" },
     meeting_day: { type: "varchar(20)" },
@@ -21,7 +23,7 @@ exports.up = (pgm) => {
       type: "jsonb",
       notNull: true,
       default: pgm.func(
-        `'{"zip_code": null, "city": null, "state": null, "street_name": null, "street_number": null, "neighborhood": null}'::jsonb`,
+        `'{"zip_code": null, "street_name": null, "street_number": null, "neighborhood": null}'::jsonb`,
       ),
     },
     created_at: {

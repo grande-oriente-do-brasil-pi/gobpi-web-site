@@ -23,4 +23,18 @@ async function findBySlug(slug) {
   return result.rows[0] ?? null;
 }
 
-export default { getAll, findBySlug };
+async function countActive() {
+  const result = await database.query(
+    `SELECT COUNT(*) FROM lodges WHERE status = 'active'`,
+  );
+  return parseInt(result.rows[0].count, 10);
+}
+
+async function countDistinctCities() {
+  const result = await database.query(
+    `SELECT COUNT(DISTINCT city) FROM lodges WHERE status = 'active'`,
+  );
+  return parseInt(result.rows[0].count, 10);
+}
+
+export default { getAll, findBySlug, countActive, countDistinctCities };

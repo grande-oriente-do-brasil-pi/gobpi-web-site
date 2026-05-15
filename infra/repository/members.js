@@ -39,4 +39,11 @@ async function getGobPosition(cim) {
   return result.rows[0]?.position ?? null;
 }
 
-export default { findByCim, getMemberLodges, getGobPosition };
+async function countActive() {
+  const result = await database.query(
+    `SELECT COUNT(*) FROM members WHERE status = 'active'`,
+  );
+  return parseInt(result.rows[0].count, 10);
+}
+
+export default { findByCim, getMemberLodges, getGobPosition, countActive };

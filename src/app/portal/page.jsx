@@ -7,7 +7,7 @@ import PortalContent from "@/components/portal/PortalContent";
 
 export const metadata = {
   title: "Portal do Irmão",
-  description: "Área restrita — Boletins do Grande Oriente do Brasil - Piauí.",
+  description: "Área restrita - Boletins do Grande Oriente do Brasil - Piauí.",
 };
 
 export default async function PortalPage() {
@@ -22,7 +22,8 @@ export default async function PortalPage() {
   try {
     boletins = await listBoletins();
   } catch {
-    erroBoletins = "Não foi possível carregar os boletins. Tente novamente mais tarde.";
+    erroBoletins =
+      "Não foi possível carregar os boletins. Tente novamente mais tarde.";
   }
 
   return (

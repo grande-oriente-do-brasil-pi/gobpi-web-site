@@ -82,7 +82,12 @@ export default function NewsForm({
   );
 }
 
-function NewsFormInner({ onReset, memberLodges, hasGobPosition, initialOpen = false }) {
+function NewsFormInner({
+  onReset,
+  memberLodges,
+  hasGobPosition,
+  initialOpen = false,
+}) {
   const [open, setOpen] = useState(initialOpen);
   const [state, formAction] = useActionState(createNewsAction, null);
   const [submitting, startTransition] = useTransition();
@@ -280,7 +285,7 @@ function NewsFormInner({ onReset, memberLodges, hasGobPosition, initialOpen = fa
           Fotos
           {previews.length > 0 && (
             <span className="ml-1 normal-case font-normal text-gray-400">
-              — clique na foto para definir a capa
+              - clique na foto para definir a capa
             </span>
           )}
         </label>

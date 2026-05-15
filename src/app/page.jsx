@@ -13,15 +13,20 @@ import {
 import HeroCarousel from "@/components/HeroCarousel";
 import NewsCard from "@/components/NewsCard";
 import SectionLink from "@/components/SectionLink";
-import { eventsRepository, newsRepository } from "infra/repository";
+import {
+  eventsRepository,
+  newsRepository,
+  membersRepository,
+  lodgesRepository,
+} from "infra/repository";
 import { getGobNews } from "@/lib/gobNews";
 
-const stats = [
-  { icon: Users, value: "1500+", label: "Maçons Ativos" },
-  { icon: Building2, value: "68", label: "Lojas Filiadas" },
-  { icon: Award, value: "47", label: "Anos de História" },
-  { icon: BookOpen, value: "35", label: "Municípios Alcançados" },
-];
+function calcYears() {
+  const now = new Date();
+  let years = now.getFullYear() - 1970;
+  if (now < new Date(now.getFullYear(), 6, 25)) years--;
+  return String(years);
+}
 
 const values = [
   {
@@ -47,14 +52,40 @@ const values = [
 export default async function HomePage() {
   let upcomingEvents = [];
   let latestNews = [];
+  let totalMembers = null;
+  let totalLodges = null;
+  let totalCities = null;
   try {
-    [upcomingEvents, latestNews] = await Promise.all([
-      eventsRepository.getUpcomingEvents({ limit: 5 }),
-      newsRepository.getPublished({ limit: 5 }),
-    ]);
+    [upcomingEvents, latestNews, totalMembers, totalLodges, totalCities] =
+      await Promise.all([
+        eventsRepository.getUpcomingEvents({ limit: 5 }),
+        newsRepository.getPublished({ limit: 5 }),
+        membersRepository.countActive(),
+        lodgesRepository.countActive(),
+        lodgesRepository.countDistinctCities(),
+      ]);
   } catch {
     // DB indisponível em desenvolvimento sem docker
   }
+
+  const stats = [
+    {
+      icon: Users,
+      value: totalMembers ? `${totalMembers}+` : "-",
+      label: "Maçons Ativos",
+    },
+    {
+      icon: Building2,
+      value: totalLodges ? String(totalLodges) : "-",
+      label: "Lojas Filiadas",
+    },
+    { icon: Award, value: calcYears(), label: "Anos de História" },
+    {
+      icon: BookOpen,
+      value: totalCities ? String(totalCities) : "-",
+      label: "Municípios Alcançados",
+    },
+  ];
 
   const gobNews = await getGobNews({ limit: 5 });
   return (
@@ -94,9 +125,9 @@ export default async function HomePage() {
               <p className="text-gray-600 leading-relaxed mb-4">
                 O Grande Oriente do Brasil - Piauí (GOB-PI) é a potência
                 maçônica que congrega as lojas simbólicas do estado do Piauí,
-                fundada há mais de 47 anos. Com sede em Teresina, o GOB-PI atua
-                em prol do desenvolvimento moral, intelectual e social do povo
-                piauiense.
+                fundada há mais de {stats[2].value} anos. Com sede em Teresina,
+                o GOB-PI atua em prol do desenvolvimento moral, intelectual e
+                social do povo piauiense.
               </p>
               <p className="text-gray-600 leading-relaxed mb-6">
                 Atuamos de forma dinâmica e harmoniosa, construindo nossa
@@ -189,7 +220,7 @@ export default async function HomePage() {
       <section className="py-20 bg-gray-50">
         <div className="max-w-7xl mx-auto px-4">
           <div className="grid lg:grid-cols-3 gap-10">
-            {/* Notícias — 2/3 */}
+            {/* Notícias - 2/3 */}
             <div className="lg:col-span-2">
               <div className="flex items-end justify-between mb-8">
                 <div>
@@ -230,7 +261,7 @@ export default async function HomePage() {
               </div>
             </div>
 
-            {/* Agenda do Grão-Mestre — 1/3 */}
+            {/* Agenda do Grão-Mestre - 1/3 */}
             <div>
               <div className="mb-8">
                 <p className="text-gold text-sm font-semibold uppercase tracking-[0.2em] mb-3">

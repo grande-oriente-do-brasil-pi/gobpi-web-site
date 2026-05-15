@@ -30,7 +30,7 @@ export default function ParamasonicList({ unidades }) {
           <div className="px-5 py-4">
             <p className="flex items-center gap-2 text-xs text-gray-500">
               <MapPin size={12} className="text-gold flex-shrink-0" />
-              {u.city ?? "—"} - PI
+              {u.city ?? "-"} - PI
             </p>
           </div>
         </div>

@@ -4,8 +4,9 @@ import { authOptions } from "@/lib/auth";
 import LoginForm from "./LoginForm";
 
 export const metadata = {
-  title: "Portal do Irmão — Login",
-  description: "Acesso restrito para membros do Grande Oriente do Brasil - Piauí.",
+  title: "Portal do Irmão - Login",
+  description:
+    "Acesso restrito para membros do Grande Oriente do Brasil - Piauí.",
 };
 
 export default async function LoginPage() {

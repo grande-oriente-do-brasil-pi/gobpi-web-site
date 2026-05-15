@@ -82,7 +82,7 @@ export default function LodgeSearch({ lodges }) {
               <div className="px-5 py-4 space-y-2">
                 <p className="flex items-center gap-2 text-xs text-gray-500">
                   <MapPin size={12} className="text-gold flex-shrink-0" />
-                  {lodge.address?.city ?? "—"} - PI
+                  {lodge.address?.city ?? "-"} - PI
                 </p>
                 <p className="flex items-center gap-2 text-xs text-gray-500">
                   <BookOpen size={12} className="text-gold flex-shrink-0" />
