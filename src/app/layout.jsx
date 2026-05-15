@@ -24,6 +24,9 @@ export const metadata = {
     locale: "pt_BR",
     type: "website",
   },
+  icons: {
+    icon: "/images/favicon.jpg",
+  },
 };
 
 export default function RootLayout({ children }) {

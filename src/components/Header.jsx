@@ -150,21 +150,44 @@ export default function Header() {
       {/* Logo — rola com a página */}
       <div className="bg-white py-4">
         <div className="max-w-7xl mx-auto px-4 flex justify-center">
-          <Link href="/" className="flex flex-col items-center gap-2">
-            <div className="w-48 h-48 bg-primary rounded-full flex items-center justify-center flex-shrink-0">
+          <Link href="/" className="flex flex-row items-center gap-6">
+            <div
+              className="w-48 h-48 rounded-full overflow-hidden flex items-center justify-center flex-shrink-0"
+              style={{ backgroundColor: "#C7DFF7" }}
+            >
               <img
-                src={img("logo.png")}
-                alt="Logo do GOB-PI"
-                className="w-full h-full object-cover rounded-full"
+                src="/images/gob.jpg"
+                alt="Logo do GOB"
+                className="w-44 h-44 object-contain"
               />
             </div>
             <div className="text-center">
-              <p className="text-primary font-serif font-bold text-4xl leading-tight">
-                GOB-PI
-              </p>
+              <svg viewBox="0 0 600 120" className="w-full h-24">
+                <defs>
+                  <path id="curve" d="M 10,110 Q 300,20 590,110" />
+                </defs>
+                <text
+                  className="fill-primary font-serif font-bold"
+                  fontSize="30"
+                >
+                  <textPath href="#curve" startOffset="50%" textAnchor="middle">
+                    Grande Oriente do Brasil - Piauí
+                  </textPath>
+                </text>
+              </svg>
               <p className="text-gray-500 text-xl leading-tight">
-                Grande Oriente do Brasil - Piauí
+                AMAR SALVA VIDAS!
               </p>
+            </div>
+            <div
+              className="w-48 h-48 rounded-full overflow-hidden flex items-center justify-center flex-shrink-0"
+              style={{ backgroundColor: "#C7DFF7" }}
+            >
+              <img
+                src="/images/gob-pi.jpg"
+                alt="Logo do GOB-PI"
+                className="w-40 h-40 object-contain"
+              />
             </div>
           </Link>
         </div>
