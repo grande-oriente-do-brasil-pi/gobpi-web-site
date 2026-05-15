@@ -68,6 +68,7 @@ function formatBytes(bytes) {
 export default function NewsForm({
   memberLodges = [],
   hasGobPosition = false,
+  initialOpen = false,
 }) {
   const [formKey, setFormKey] = useState(0);
   return (
@@ -76,12 +77,13 @@ export default function NewsForm({
       onReset={() => setFormKey((k) => k + 1)}
       memberLodges={memberLodges}
       hasGobPosition={hasGobPosition}
+      initialOpen={initialOpen}
     />
   );
 }
 
-function NewsFormInner({ onReset, memberLodges, hasGobPosition }) {
-  const [open, setOpen] = useState(false);
+function NewsFormInner({ onReset, memberLodges, hasGobPosition, initialOpen = false }) {
+  const [open, setOpen] = useState(initialOpen);
   const [state, formAction] = useActionState(createNewsAction, null);
   const [submitting, startTransition] = useTransition();
   const [summaryLen, setSummaryLen] = useState(0);

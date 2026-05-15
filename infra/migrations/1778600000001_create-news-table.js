@@ -20,6 +20,7 @@ exports.up = (pgm) => {
     },
     search_vector: { type: "tsvector" },
     published_at: { type: "timestamp" },
+    result: { type: "varchar(255)", default: null },
     created_at: {
       type: "timestamp",
       notNull: true,

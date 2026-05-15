@@ -125,3 +125,31 @@ export async function createNewsAction(_prevState, formData) {
 
   return { success: true };
 }
+
+export async function publishNewsAction(id) {
+  const session = await getServerSession(authOptions);
+  if (!session?.user?.gobPosition)
+    return { error: "Sem permissão para publicar." };
+
+  try {
+    await newsRepository.updateStatus(id, "published");
+  } catch (err) {
+    console.error(err);
+    return { error: "Erro ao publicar a notícia." };
+  }
+  return { success: true };
+}
+
+export async function denyNewsAction(id, reason) {
+  const session = await getServerSession(authOptions);
+  if (!session?.user?.gobPosition)
+    return { error: "Sem permissão para negar publicação." };
+
+  try {
+    await newsRepository.updateStatus(id, "denied", reason ?? null);
+  } catch (err) {
+    console.error(err);
+    return { error: "Erro ao negar a notícia." };
+  }
+  return { success: true };
+}

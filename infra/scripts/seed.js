@@ -475,6 +475,75 @@ async function seedNews() {
   }
 
   console.log(`   ✅ ${inserted} notícias inseridas (conflitos ignorados)`);
+
+  const drafts = [
+    {
+      id: "draft-visita-loja-esperanca",
+      title: "Visita do Grão-Mestre à Loja Esperança do Oriente",
+      summary:
+        "O Grão-Mestre Estadual realizou visita oficial à Loja Esperança do Oriente, em Parnaíba, reforçando os laços entre o GOB-PI e as lojas do interior.",
+      content:
+        "<p>Na última sexta-feira, o Grão-Mestre Estadual Francisco Valdeci de Sousa Cavalcante realizou visita oficial à Loja Esperança do Oriente, localizada no Oriente de Parnaíba.</p><p>Durante a visita, foram discutidos projetos de expansão da Maçonaria no litoral piauiense e a realização de ações sociais conjuntas para o segundo semestre de 2025.</p><p>A cerimônia contou com a presença de irmãos de diversas lojas da região norte do estado.</p>",
+      category: "Institucional",
+      keywords: ["visita", "grão-mestre", "Parnaíba", "interior"],
+      lodge_id: "1306",
+      author_id: "297994",
+      published_at: new Date().toISOString(),
+    },
+    {
+      id: "draft-acao-social-escola-publica",
+      title: "Maçons do GOB-PI doam materiais escolares para escola pública de Teresina",
+      summary:
+        "Em ação coordenada por lojas jurisdicionadas ao GOB-PI, foram entregues kits de materiais escolares a alunos de escola pública no bairro Primavera.",
+      content:
+        "<p>Irmãos de três lojas jurisdicionadas ao Grande Oriente do Brasil – Piauí se uniram para realizar uma doação de materiais escolares a estudantes da Escola Municipal Primavera, no bairro homônimo em Teresina.</p><p>Foram entregues mais de 200 kits contendo cadernos, lápis, borrachas, réguas e mochilas, beneficiando alunos do ensino fundamental.</p><p>A ação faz parte do programa anual de responsabilidade social do GOB-PI, que visa fortalecer a educação como pilar do desenvolvimento humano.</p>",
+      category: "Ação Social",
+      keywords: ["doação", "escola", "educação", "ação social", "Teresina"],
+      lodge_id: "3069",
+      author_id: "297994",
+      published_at: new Date().toISOString(),
+    },
+    {
+      id: "draft-novo-quadro-de-oficiais",
+      title: "Loja Raul Serrano empossa novo quadro de oficiais para o biênio 2025-2026",
+      summary:
+        "A cerimônia de posse do novo quadro de oficiais da Loja Raul Serrano foi marcada pela presença de representantes de diversas lojas irmãs.",
+      content:
+        "<p>A Loja Raul Serrano, sediada em Teresina, realizou na última semana a cerimônia de posse de seu novo quadro de oficiais para o biênio 2025-2026.</p><p>O ato foi presidido pelo novo Venerável Mestre, empossado em sessão solene com a presença de representantes de lojas irmãs e do Grande Oriente do Brasil – Piauí.</p><p>Em seu discurso de posse, o Venerável destacou a importância da união e da dedicação de cada oficial para o crescimento e fortalecimento da loja no período.</p>",
+      category: "Lojas",
+      keywords: ["posse", "oficiais", "Raul Serrano", "biênio", "Teresina"],
+      lodge_id: "1616",
+      author_id: "297994",
+      published_at: new Date().toISOString(),
+    },
+  ];
+
+  let draftInserted = 0;
+  for (const draft of drafts) {
+    await client.query({
+      text: `
+        INSERT INTO news
+          (id, title, summary, content, category, keywords,
+           lodge_id, author_id, status, published_at)
+        VALUES ($1, $2, $3, $4, $5, $6::text[], $7, $8, 'draft', $9)
+        ON CONFLICT (id) DO NOTHING
+      `,
+      values: [
+        draft.id,
+        draft.title,
+        draft.summary,
+        draft.content,
+        draft.category,
+        draft.keywords,
+        draft.lodge_id,
+        draft.author_id,
+        draft.published_at,
+      ],
+    });
+    draftInserted++;
+  }
+
+  console.log(`   ✅ ${draftInserted} rascunhos inseridos (conflitos ignorados)`);
 }
 
 async function main() {

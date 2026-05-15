@@ -43,7 +43,7 @@ async function getPublished({
   return result.rows;
 }
 
-async function findById(id) {
+async function findById(id, status = "published") {
   const result = await database.query({
     text: `
       SELECT
@@ -54,9 +54,9 @@ async function findById(id) {
       FROM news n
       LEFT JOIN lodges  l ON l.id = n.lodge_id
       LEFT JOIN members m ON m.id = n.author_id
-      WHERE n.id = $1
+      WHERE n.id = $1 AND n.status = $2
     `,
-    values: [id],
+    values: [id, status],
   });
   return result.rows[0] ?? null;
 }
@@ -155,6 +155,24 @@ async function insert({
   });
 }
 
+async function getDrafts() {
+  const result = await database.query({
+    text: `
+      ${BASE_SELECT}
+      WHERE n.status = 'draft'
+      ORDER BY n.published_at DESC
+    `,
+  });
+  return result.rows;
+}
+
+async function updateStatus(id, status, result = null) {
+  await database.query({
+    text: `UPDATE news SET status = $1, result = $3, updated_at = current_timestamp WHERE id = $2`,
+    values: [status, id, result],
+  });
+}
+
 export default {
   getPublished,
   findById,
@@ -163,4 +181,6 @@ export default {
   countPublished,
   getLodgesWithNews,
   insert,
+  getDrafts,
+  updateStatus,
 };
