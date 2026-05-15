@@ -147,6 +147,13 @@ async function update(
   });
 }
 
+async function updatePassword(id, hash) {
+  await database.query({
+    text: `UPDATE members SET password = $2, updated_at = current_timestamp WHERE id = $1`,
+    values: [id, hash],
+  });
+}
+
 async function setMemberLodges(memberId, lodges) {
   // lodges: [{ lodge_id, is_primary, position }] — lojas que devem permanecer ativas
 
@@ -208,4 +215,5 @@ export default {
   update,
   setMemberLodges,
   setGobPosition,
+  updatePassword,
 };

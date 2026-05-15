@@ -2,8 +2,8 @@
 
 import { useActionState, useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { AlertCircle, Loader2, Save } from "lucide-react";
-import { createMemberAction, updateMemberAction } from "@/app/actions/members";
+import { AlertCircle, Loader2, Save, RotateCcw } from "lucide-react";
+import { createMemberAction, updateMemberAction, resetPasswordAction } from "@/app/actions/members";
 
 const DEGREES = ["Aprendiz", "Companheiro", "Mestre"];
 
@@ -263,14 +263,78 @@ export default function MemberForm({ member, allLodges = [], memberLodges = [], 
         </Field>
       </section>
 
-      <button
-        type="submit"
-        disabled={isPending}
-        className="flex items-center gap-2 px-6 py-2.5 bg-primary text-white rounded-xl text-sm font-semibold hover:bg-primary-dark disabled:opacity-60 transition-colors"
-      >
-        {isPending ? <Loader2 size={15} className="animate-spin" /> : <Save size={15} />}
-        {isEdit ? "Salvar alterações" : "Cadastrar membro"}
-      </button>
+      <div className="flex items-center gap-4">
+        <button
+          type="submit"
+          disabled={isPending}
+          className="flex items-center gap-2 px-6 py-2.5 bg-primary text-white rounded-xl text-sm font-semibold hover:bg-primary-dark disabled:opacity-60 transition-colors"
+        >
+          {isPending ? <Loader2 size={15} className="animate-spin" /> : <Save size={15} />}
+          {isEdit ? "Salvar alterações" : "Cadastrar membro"}
+        </button>
+
+        {isEdit && <ResetPasswordButton memberId={member.id} />}
+      </div>
+
     </form>
   );
 }
+
+function ResetPasswordButton({ memberId }) {
+  const [loading, setLoading] = useState(false);
+  const [done, setDone] = useState(false);
+  const [error, setError] = useState(null);
+  const [confirm, setConfirm] = useState(false);
+
+  async function handle() {
+    setLoading(true);
+    setError(null);
+    try {
+      const result = await resetPasswordAction(memberId);
+      if (result?.error) setError(result.error);
+      else { setDone(true); setConfirm(false); }
+    } catch {
+      setError("Erro inesperado.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  if (done) return <span className="text-sm text-green-600 font-medium">Senha resetada.</span>;
+
+  return (
+    <div className="flex items-center gap-2">
+      {!confirm ? (
+        <button
+          type="button"
+          onClick={() => setConfirm(true)}
+          className="flex items-center gap-2 px-5 py-2.5 border border-gray-200 text-gray-500 rounded-xl text-sm font-semibold hover:border-red-300 hover:text-red-500 transition-colors"
+        >
+          <RotateCcw size={14} /> Resetar senha
+        </button>
+      ) : (
+        <>
+          <span className="text-xs text-gray-500">Confirmar reset?</span>
+          <button
+            type="button"
+            onClick={handle}
+            disabled={loading}
+            className="flex items-center gap-1.5 px-4 py-2 bg-red-600 text-white rounded-lg text-xs font-semibold hover:bg-red-700 disabled:opacity-60 transition-colors"
+          >
+            {loading ? <Loader2 size={13} className="animate-spin" /> : <RotateCcw size={13} />}
+            Confirmar
+          </button>
+          <button
+            type="button"
+            onClick={() => setConfirm(false)}
+            className="text-xs text-gray-400 hover:text-gray-600 transition-colors"
+          >
+            Cancelar
+          </button>
+        </>
+      )}
+      {error && <span className="text-xs text-red-500">{error}</span>}
+    </div>
+  );
+}
+

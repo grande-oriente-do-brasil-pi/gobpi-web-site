@@ -11,6 +11,7 @@ import {
   ChevronRight,
   Users,
   UserPlus,
+  UserCog,
 } from "lucide-react";
 import NewsForm from "./NewsForm";
 
@@ -55,6 +56,10 @@ export default function PortalContent({
       section: "Documentos",
       items: [{ key: "boletins", label: "Boletins", icon: FileText }],
     },
+    {
+      section: "Conta",
+      items: [{ key: "minha-conta", label: "Minha Conta", icon: UserCog }],
+    },
     ...(hasGobPosition
       ? [
           {
@@ -89,6 +94,10 @@ export default function PortalContent({
     }
     if (key === "novo-maçom") {
       router.push("/portal/macons/novo");
+      return;
+    }
+    if (key === "minha-conta") {
+      router.push("/portal/minha-conta");
       return;
     }
     setActive((prev) => (prev === key ? null : key));
