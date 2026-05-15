@@ -136,9 +136,7 @@ async function seedMembers() {
     values: ["297994", "Dannilo Neiva", "Mestre", passwordHash],
   });
 
-  console.log(
-    "   ✅ Membro de teste: CIM 297994, senha: senha123",
-  );
+  console.log("   ✅ Membro de teste: CIM 297994, senha: senha123");
 }
 
 async function seedMemberLodges() {
@@ -372,7 +370,6 @@ async function seedNews() {
       id: "noticia-abertura-ano-maconico-2025",
       title:
         "Abertura do Ano Maçônico 2025 reúne mais de 800 irmãos em Teresina",
-      slug: "abertura-ano-maconico-2025",
       summary:
         "A solenidade de abertura do ano maçônico reuniu representantes de lojas de todo o Piauí, celebrando a fraternidade e os objetivos da Ordem para o novo ciclo.",
       content:
@@ -386,7 +383,6 @@ async function seedNews() {
     {
       id: "noticia-campanha-doacao-sangue",
       title: "GOB-PI realiza campanha de doação de sangue em Teresina",
-      slug: "campanha-doacao-sangue",
       summary:
         "Em parceria com o Hemopi, o Grande Oriente do Brasil – Piauí promoveu uma campanha de doação de sangue com grande participação da comunidade maçônica.",
       content:
@@ -400,7 +396,6 @@ async function seedNews() {
     {
       id: "noticia-fundacao-loja-euripedes",
       title: "Fundação da Loja Eurípedes Barbosa Nunes no Oriente de Picos",
-      slug: "fundacao-loja-euripedes-barbosa-nunes",
       summary:
         "Mais uma loja é fundada sob a jurisdição do GOB-PI, fortalecendo a presença maçônica no interior do Piauí.",
       content:
@@ -414,7 +409,6 @@ async function seedNews() {
     {
       id: "noticia-semana-educacao-maconica",
       title: "Semana de Educação Maçônica reforça valores da Ordem",
-      slug: "semana-educacao-maconica-2025",
       summary:
         "O GOB-PI promoveu uma série de palestras e atividades para os membros de suas lojas filiadas, com foco no desenvolvimento moral e intelectual dos irmãos.",
       content:
@@ -428,7 +422,6 @@ async function seedNews() {
     {
       id: "noticia-55-anos-gob-pi",
       title: "GOB-PI celebra 55 anos de tradição e fraternidade no Piauí",
-      slug: "gob-pi-55-anos",
       summary:
         "Fundado em 25 de julho de 1970, o Grande Oriente do Brasil – Piauí comemora mais um aniversário reafirmando seu compromisso com a sociedade piauiense.",
       content:
@@ -442,7 +435,6 @@ async function seedNews() {
     {
       id: "noticia-entrega-da-Comenda-d-pedro-i-na-loja-cruzeiro-do-sul-v",
       title: "Entrega da Comenda D. Pedro I na Loja Cruzeiro do SUL V",
-      slug: "entrega-comenda-pedro-i-loja-cruzeiro-sul-v",
       summary:
         "O irmão Waldir Macedo recebeu a Comenda D. Pedro I, a maior honraria concedida a um Maçom Ativo pelo Grande Oriente do Brasil, durante uma sessão solene na Loja Cruzeiro do Sul V.",
       content:
@@ -459,19 +451,17 @@ async function seedNews() {
 
   let inserted = 0;
   for (const noticia of news) {
-    const slug = noticia.slug || toSlug(noticia.title);
     await client.query({
       text: `
         INSERT INTO news
-          (id, title, slug, summary, content, category, keywords,
+          (id, title, summary, content, category, keywords,
            lodge_id, author_id, status, published_at, cover_url)
-        VALUES ($1, $2, $3, $4, $5, $6, $7::text[], $8, $9, 'published', $10, $11)
+        VALUES ($1, $2, $3, $4, $5, $6::text[], $7, $8, 'published', $9, $10)
         ON CONFLICT (id) DO NOTHING
       `,
       values: [
         noticia.id,
         noticia.title,
-        slug,
         noticia.summary,
         noticia.content,
         noticia.category,

@@ -9,7 +9,21 @@ import { newsRepository } from "infra/repository";
 import { uploadNewsImages } from "@/lib/r2Upload";
 
 const SANITIZE_OPTIONS = {
-  allowedTags: ["p", "strong", "em", "u", "s", "h2", "h3", "ul", "ol", "li", "blockquote", "hr", "br"],
+  allowedTags: [
+    "p",
+    "strong",
+    "em",
+    "u",
+    "s",
+    "h2",
+    "h3",
+    "ul",
+    "ol",
+    "li",
+    "blockquote",
+    "hr",
+    "br",
+  ],
   allowedAttributes: {},
 };
 
@@ -31,15 +45,19 @@ function hasPublishPermission(user) {
 
 function isValidLodge(lodge_id, user) {
   if (!lodge_id) return !!user.gobPosition;
-  return Array.isArray(user.lodges) && user.lodges.some((l) => l.id === lodge_id);
+  return (
+    Array.isArray(user.lodges) && user.lodges.some((l) => l.id === lodge_id)
+  );
 }
 
 export async function createNewsAction(_prevState, formData) {
   const session = await getServerSession(authOptions);
-  if (!session?.user?.cim) return { error: "Sessão expirada. Faça login novamente." };
+  if (!session?.user?.cim)
+    return { error: "Sessão expirada. Faça login novamente." };
 
   const { user } = session;
-  if (!hasPublishPermission(user)) return { error: "Sem permissão para publicar notícias." };
+  if (!hasPublishPermission(user))
+    return { error: "Sem permissão para publicar notícias." };
 
   const title = formData.get("title")?.toString().trim();
   const summary = formData.get("summary")?.toString().trim() || null;
@@ -52,19 +70,32 @@ export async function createNewsAction(_prevState, formData) {
   if (!title) return { error: "O título é obrigatório." };
   if (!isValidLodge(lodge_id, user)) return { error: "Entidade inválida." };
 
-  const content = rawContent ? sanitizeHtml(rawContent, SANITIZE_OPTIONS) : null;
-  const keywords = keywordsRaw ? keywordsRaw.split(",").map((k) => k.trim()).filter(Boolean) : [];
+  const content = rawContent
+    ? sanitizeHtml(rawContent, SANITIZE_OPTIONS)
+    : null;
+  const keywords = keywordsRaw
+    ? keywordsRaw
+        .split(",")
+        .map((k) => k.trim())
+        .filter(Boolean)
+    : [];
 
   const id = randomUUID();
   const slug = `${slugify(title)}-${Date.now().toString(36)}`;
   const published_at = new Date().toISOString();
 
   let cover_url = null;
-  const photoFiles = formData.getAll("photos").filter((f) => f instanceof File && f.size > 0);
+  const photoFiles = formData
+    .getAll("photos")
+    .filter((f) => f instanceof File && f.size > 0);
   if (photoFiles.length > 0) {
     try {
       const effectiveCover = coverName ?? photoFiles[0].name;
-      const { coverUrl } = await uploadNewsImages(id, photoFiles, effectiveCover);
+      const { coverUrl } = await uploadNewsImages(
+        id,
+        photoFiles,
+        effectiveCover,
+      );
       cover_url = coverUrl;
     } catch (err) {
       console.error("Erro no upload das fotos:", err);
@@ -74,14 +105,22 @@ export async function createNewsAction(_prevState, formData) {
 
   try {
     await newsRepository.insert({
-      id, title, slug, summary, content, cover_url,
-      category, keywords, status: "published",
-      lodge_id, author_id: user.cim, published_at,
+      id,
+      title,
+      summary,
+      content,
+      cover_url,
+      category,
+      keywords,
+      status: "draft",
+      lodge_id,
+      author_id: user.cim,
+      published_at,
     });
   } catch (err) {
     console.error(err);
     return { error: "Erro ao salvar a notícia. Tente novamente." };
   }
 
-  redirect(`/noticias/${slug}`);
+  return { success: true, newsId: id };
 }

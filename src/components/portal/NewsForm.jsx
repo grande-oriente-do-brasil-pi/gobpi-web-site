@@ -121,15 +121,22 @@ function NewsFormInner({ onReset, memberLodges, hasGobPosition }) {
 
   if (state?.success) {
     return (
-      <div className="bg-green-50 border border-green-200 rounded-xl p-8 text-center">
-        <CheckCircle size={32} className="text-green-500 mx-auto mb-3" />
-        <p className="font-semibold text-green-800 mb-1">Notícia publicada!</p>
-        <button
-          onClick={onReset}
-          className="text-sm font-medium text-primary hover:text-gold transition-colors"
-        >
-          ← Criar outra notícia
-        </button>
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+        <div className="bg-white rounded-2xl shadow-2xl p-8 text-center max-w-sm w-full mx-4">
+          <CheckCircle size={48} className="text-green-500 mx-auto mb-4" />
+          <h3 className="font-serif font-bold text-primary text-xl mb-2">
+            Notícia publicada!
+          </h3>
+          <p className="text-gray-500 text-sm mb-6">
+            Sua notícia foi enviada com sucesso e estará disponível em breve.
+          </p>
+          <button
+            onClick={onReset}
+            className="w-full px-5 py-2.5 bg-primary text-white rounded-xl text-sm font-semibold hover:bg-primary-dark transition-colors"
+          >
+            Ok
+          </button>
+        </div>
       </div>
     );
   }

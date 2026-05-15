@@ -2,7 +2,7 @@ import database from "../database.js";
 
 const BASE_SELECT = `
   SELECT
-    n.id, n.title, n.slug, n.summary, n.cover_url, n.category,
+    n.id, n.title, n.summary, n.cover_url, n.category,
     n.keywords, n.status, n.published_at,
     l.id   AS lodge_id,   l.name AS lodge_name,   l.slug AS lodge_slug,
     m.id   AS author_id,  m.name AS author_name
@@ -11,7 +11,12 @@ const BASE_SELECT = `
   LEFT JOIN members m ON m.id = n.author_id
 `;
 
-async function getPublished({ limit = 12, offset = 0, categoria = null, lodgeId = null } = {}) {
+async function getPublished({
+  limit = 12,
+  offset = 0,
+  categoria = null,
+  lodgeId = null,
+} = {}) {
   const conditions = ["n.status = 'published'"];
   const values = [];
 
@@ -38,20 +43,20 @@ async function getPublished({ limit = 12, offset = 0, categoria = null, lodgeId 
   return result.rows;
 }
 
-async function findBySlug(slug) {
+async function findById(id) {
   const result = await database.query({
     text: `
       SELECT
-        n.id, n.title, n.slug, n.summary, n.content, n.cover_url,
+        n.id, n.title, n.summary, n.content, n.cover_url,
         n.category, n.keywords, n.status, n.published_at,
         l.id AS lodge_id, l.name AS lodge_name, l.slug AS lodge_slug,
         m.id AS author_id, m.name AS author_name
       FROM news n
       LEFT JOIN lodges  l ON l.id = n.lodge_id
       LEFT JOIN members m ON m.id = n.author_id
-      WHERE n.slug = $1
+      WHERE n.id = $1
     `,
-    values: [slug],
+    values: [id],
   });
   return result.rows[0] ?? null;
 }
@@ -117,7 +122,6 @@ async function getLodgesWithNews() {
 async function insert({
   id,
   title,
-  slug,
   summary,
   content,
   cover_url,
@@ -131,14 +135,13 @@ async function insert({
   await database.query({
     text: `
       INSERT INTO news
-        (id, title, slug, summary, content, cover_url, category, keywords,
+        (id, title, summary, content, cover_url, category, keywords,
          status, lodge_id, author_id, published_at)
-      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)
+      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)
     `,
     values: [
       id,
       title,
-      slug,
       summary ?? null,
       content ?? null,
       cover_url ?? null,
@@ -152,4 +155,12 @@ async function insert({
   });
 }
 
-export default { getPublished, findBySlug, search, getByLodge, countPublished, getLodgesWithNews, insert };
+export default {
+  getPublished,
+  findById,
+  search,
+  getByLodge,
+  countPublished,
+  getLodgesWithNews,
+  insert,
+};

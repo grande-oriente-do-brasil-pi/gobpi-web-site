@@ -2,7 +2,6 @@ exports.up = (pgm) => {
   pgm.createTable("news", {
     id: { type: "varchar(255)", primaryKey: true, notNull: true },
     title: { type: "varchar(255)", notNull: true },
-    slug: { type: "varchar(255)", notNull: true, unique: true },
     summary: { type: "text" },
     content: { type: "text" },
     cover_url: { type: "varchar(500)" },

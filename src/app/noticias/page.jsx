@@ -146,7 +146,7 @@ export default async function NoticiasPage({ searchParams }) {
               {noticias.map((n) => (
                 <Link
                   key={n.id}
-                  href={`/noticias/${n.slug}`}
+                  href={`/noticias/${n.id}`}
                   className="group bg-white rounded-xl border border-gray-100 shadow-sm hover:shadow-md hover:border-gold transition-all overflow-hidden flex flex-col"
                 >
                   <div className="h-44 bg-primary/5 overflow-hidden flex-shrink-0">

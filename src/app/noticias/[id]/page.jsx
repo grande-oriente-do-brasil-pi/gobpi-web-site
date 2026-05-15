@@ -6,8 +6,8 @@ import { listNewsPhotos } from "@/lib/newsPhotos";
 import PhotoGallery from "@/components/PhotoGallery";
 
 export async function generateMetadata({ params }) {
-  const { slug } = await params;
-  const noticia = await newsRepository.findBySlug(slug).catch(() => null);
+  const { id } = await params;
+  const noticia = await newsRepository.findById(id).catch(() => null);
   if (!noticia) return { title: "Notícia não encontrada" };
   return {
     title: noticia.title,
@@ -16,11 +16,11 @@ export async function generateMetadata({ params }) {
 }
 
 export default async function NoticiaPage({ params }) {
-  const { slug } = await params;
+  const { id } = await params;
 
   let noticia = null;
   try {
-    noticia = await newsRepository.findBySlug(slug);
+    noticia = await newsRepository.findById(id);
   } catch {
     notFound();
   }

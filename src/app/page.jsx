@@ -222,7 +222,7 @@ export default async function HomePage() {
                         : ""
                     }
                     category={n.category}
-                    href={`/noticias/${n.slug}`}
+                    href={`/noticias/${n.id}`}
                     coverUrl={n.cover_url}
                     featured={i === 0}
                   />
