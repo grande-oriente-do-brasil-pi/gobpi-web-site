@@ -1,0 +1,325 @@
+"use client";
+
+import { useActionState, useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { AlertCircle, Loader2, Save } from "lucide-react";
+import { createLodgeAction, updateLodgeAction } from "@/app/actions/lodges";
+
+const RITES = [
+  "York",
+  "Moderno",
+  "Brasileiro",
+  "Escocês Antigo e Aceito",
+  "Escocês Retificado",
+  "Adonhiramita",
+  "Schröder",
+];
+const DAYS = [
+  "Segunda",
+  "Terça",
+  "Quarta",
+  "Quinta",
+  "Sexta",
+  "Sábado",
+  "Domingo",
+];
+const FREQUENCIES = ["Semanal", "Quinzenal", "Mensal", "Bimestral"];
+const STATES = ["PI"];
+
+function Field({ label, required, children }) {
+  return (
+    <div>
+      <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">
+        {label} {required && <span className="text-red-400">*</span>}
+      </label>
+      {children}
+    </div>
+  );
+}
+
+const INPUT =
+  "w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm text-primary focus:outline-none focus:ring-2 focus:ring-gold/30 focus:border-gold transition-colors bg-white";
+
+export default function LodgeForm({ lodge }) {
+  const isEdit = !!lodge;
+  const action = isEdit ? updateLodgeAction : createLodgeAction;
+  const [state, formAction, isPending] = useActionState(action, null);
+  const router = useRouter();
+
+  useEffect(() => {
+    if (state?.success) {
+      router.push("/portal/lojas");
+      router.refresh();
+    }
+  }, [state, router]);
+
+  const addr = lodge?.address ?? {};
+
+  return (
+    <form action={formAction} className="space-y-8 max-w-2xl mx-auto">
+      {isEdit && <input type="hidden" name="id" value={lodge.id} />}
+
+      {state?.error && (
+        <div className="flex items-center gap-2 bg-red-50 border border-red-200 rounded-lg px-4 py-3 text-red-600 text-sm">
+          <AlertCircle size={15} className="flex-shrink-0" />
+          {state.error}
+        </div>
+      )}
+
+      {/* Dados básicos */}
+      <section className="bg-gray-50 rounded-2xl border border-gray-200 p-6 space-y-5">
+        <h3 className="font-serif font-bold text-primary text-base">
+          Dados básicos
+        </h3>
+
+        {!isEdit && (
+          <Field label="Número / ID" required>
+            <input
+              name="id"
+              type="text"
+              required
+              placeholder="Ex: 123"
+              defaultValue=""
+              className={INPUT}
+            />
+          </Field>
+        )}
+
+        <Field label="Nome da loja" required>
+          <input
+            name="name"
+            type="text"
+            required
+            defaultValue={lodge?.name ?? ""}
+            className={INPUT}
+          />
+        </Field>
+
+        <div className="grid grid-cols-2 gap-4">
+          <Field label="Rito" required>
+            <select
+              name="rite"
+              defaultValue={lodge?.rite ?? ""}
+              required
+              className={INPUT}
+            >
+              <option value="">Selecione...</option>
+              {RITES.map((r) => (
+                <option key={r} value={r}>
+                  {r}
+                </option>
+              ))}
+            </select>
+          </Field>
+          <Field label="Status">
+            <select
+              name="status"
+              defaultValue={lodge?.status ?? "active"}
+              className={INPUT}
+            >
+              <option value="active">Ativa</option>
+              <option value="inactive">Inativa</option>
+            </select>
+          </Field>
+        </div>
+
+        <div className="grid grid-cols-2 gap-4">
+          <Field label="CNPJ">
+            <input
+              name="cnpj"
+              type="text"
+              defaultValue={lodge?.cnpj ?? ""}
+              placeholder="00.000.000/0000-00"
+              className={INPUT}
+            />
+          </Field>
+          <Field label="Data de fundação">
+            <input
+              name="founding_date"
+              type="date"
+              defaultValue={
+                lodge?.founding_date
+                  ? String(lodge.founding_date).slice(0, 10)
+                  : ""
+              }
+              className={INPUT}
+            />
+          </Field>
+        </div>
+      </section>
+
+      {/* Contato */}
+      <section className="bg-gray-50 rounded-2xl border border-gray-200 p-6 space-y-5">
+        <h3 className="font-serif font-bold text-primary text-base">Contato</h3>
+        <div className="grid grid-cols-2 gap-4">
+          <Field label="E-mail">
+            <input
+              name="email"
+              type="email"
+              defaultValue={lodge?.email ?? ""}
+              placeholder="loja@exemplo.com"
+              className={INPUT}
+            />
+          </Field>
+          <Field label="Telefone">
+            <input
+              name="phone"
+              type="tel"
+              defaultValue={lodge?.phone ?? ""}
+              placeholder="(86) 99999-9999"
+              className={INPUT}
+            />
+          </Field>
+        </div>
+      </section>
+
+      {/* Localização */}
+      <section className="bg-gray-50 rounded-2xl border border-gray-200 p-6 space-y-5">
+        <h3 className="font-serif font-bold text-primary text-base">
+          Localização
+        </h3>
+
+        <div className="grid grid-cols-3 gap-4">
+          <Field label="Estado">
+            <select
+              name="state"
+              defaultValue={lodge?.state ?? ""}
+              className={INPUT}
+            >
+              <option value="">Selecione...</option>
+              {STATES.map((s) => (
+                <option key={s} value={s}>
+                  {s}
+                </option>
+              ))}
+            </select>
+          </Field>
+          <Field label="Cidade">
+            <input
+              name="city"
+              type="text"
+              defaultValue={lodge?.city ?? ""}
+              className={INPUT}
+            />
+          </Field>
+          <Field label="Região">
+            <input
+              name="region"
+              type="text"
+              defaultValue={lodge?.region ?? ""}
+              placeholder="Ex: Norte"
+              className={INPUT}
+            />
+          </Field>
+        </div>
+
+        <div className="grid grid-cols-2 gap-4">
+          <Field label="CEP">
+            <input
+              name="zip_code"
+              type="text"
+              defaultValue={addr.zip_code ?? ""}
+              placeholder="00000-000"
+              className={INPUT}
+            />
+          </Field>
+          <Field label="Bairro">
+            <input
+              name="neighborhood"
+              type="text"
+              defaultValue={addr.neighborhood ?? ""}
+              className={INPUT}
+            />
+          </Field>
+        </div>
+
+        <div className="grid grid-cols-3 gap-4">
+          <div className="col-span-2">
+            <Field label="Logradouro">
+              <input
+                name="street_name"
+                type="text"
+                defaultValue={addr.street_name ?? ""}
+                className={INPUT}
+              />
+            </Field>
+          </div>
+          <Field label="Número">
+            <input
+              name="street_number"
+              type="text"
+              defaultValue={addr.street_number ?? ""}
+              className={INPUT}
+            />
+          </Field>
+        </div>
+      </section>
+
+      {/* Reuniões */}
+      <section className="bg-gray-50 rounded-2xl border border-gray-200 p-6 space-y-5">
+        <h3 className="font-serif font-bold text-primary text-base">
+          Reuniões
+        </h3>
+        <div className="grid grid-cols-2 gap-4">
+          <Field label="Dia da semana">
+            <select
+              name="meeting_day"
+              defaultValue={lodge?.meeting_day ?? ""}
+              className={INPUT}
+            >
+              <option value="">Selecione...</option>
+              {DAYS.map((d) => (
+                <option key={d} value={d}>
+                  {d}
+                </option>
+              ))}
+            </select>
+          </Field>
+          <Field label="Frequência">
+            <select
+              name="meeting_frequency"
+              defaultValue={lodge?.meeting_frequency ?? ""}
+              className={INPUT}
+            >
+              <option value="">Selecione...</option>
+              {FREQUENCIES.map((f) => (
+                <option key={f} value={f}>
+                  {f}
+                </option>
+              ))}
+            </select>
+          </Field>
+        </div>
+      </section>
+
+      {/* Sobre */}
+      <section className="bg-gray-50 rounded-2xl border border-gray-200 p-6 space-y-5">
+        <h3 className="font-serif font-bold text-primary text-base">Sobre</h3>
+        <Field label="Descrição">
+          <textarea
+            name="about"
+            rows={5}
+            defaultValue={lodge?.about ?? ""}
+            placeholder="Breve descrição da loja..."
+            className={`${INPUT} resize-y`}
+          />
+        </Field>
+      </section>
+
+      <div className="flex items-center gap-4">
+        <button
+          type="submit"
+          disabled={isPending}
+          className="flex items-center gap-2 px-6 py-2.5 bg-primary text-white rounded-xl text-sm font-semibold hover:bg-primary-dark disabled:opacity-60 transition-colors"
+        >
+          {isPending ? (
+            <Loader2 size={15} className="animate-spin" />
+          ) : (
+            <Save size={15} />
+          )}
+          {isEdit ? "Salvar alterações" : "Cadastrar loja"}
+        </button>
+      </div>
+    </form>
+  );
+}

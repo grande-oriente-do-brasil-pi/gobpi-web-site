@@ -12,6 +12,8 @@ import {
   Users,
   UserPlus,
   UserCog,
+  Building2,
+  PlusCircle,
 } from "lucide-react";
 import NewsForm from "./NewsForm";
 
@@ -77,6 +79,14 @@ export default function PortalContent({
                   { key: "novo-maçom", label: "Novo Maçom", icon: UserPlus },
                 ],
               },
+              {
+                label: "Lojas",
+                isGroup: true,
+                children: [
+                  { key: "listar-lojas", label: "Listar Lojas", icon: Building2 },
+                  { key: "nova-loja", label: "Nova Loja", icon: PlusCircle },
+                ],
+              },
             ],
           },
         ]
@@ -94,6 +104,14 @@ export default function PortalContent({
     }
     if (key === "novo-maçom") {
       router.push("/portal/macons/novo");
+      return;
+    }
+    if (key === "listar-lojas") {
+      router.push("/portal/lojas");
+      return;
+    }
+    if (key === "nova-loja") {
+      router.push("/portal/lojas/novo");
       return;
     }
     if (key === "minha-conta") {

@@ -7,6 +7,8 @@ import { Search, MapPin, BookOpen, Calendar } from "lucide-react";
 export default function LodgeSearch({ lodges }) {
   const [query, setQuery] = useState("");
 
+  console.log(lodges);
+
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return lodges;
@@ -14,7 +16,7 @@ export default function LodgeSearch({ lodges }) {
       (l) =>
         l.name.toLowerCase().includes(q) ||
         l.id.toLowerCase().includes(q) ||
-        l.address?.city?.toLowerCase().includes(q),
+        l.city?.toLowerCase().includes(q),
     );
   }, [query, lodges]);
 
@@ -82,7 +84,7 @@ export default function LodgeSearch({ lodges }) {
               <div className="px-5 py-4 space-y-2">
                 <p className="flex items-center gap-2 text-xs text-gray-500">
                   <MapPin size={12} className="text-gold flex-shrink-0" />
-                  {lodge.address?.city ?? "-"} - PI
+                  {lodge?.city ?? "-"} - PI
                 </p>
                 <p className="flex items-center gap-2 text-xs text-gray-500">
                   <BookOpen size={12} className="text-gold flex-shrink-0" />
