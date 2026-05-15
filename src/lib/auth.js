@@ -27,7 +27,7 @@ export const authOptions = {
         let member, validWords, lodges, gobPosition;
         try {
           [member, validWords, lodges, gobPosition] = await Promise.all([
-            membersRepository.findByCim(cim),
+            membersRepository.findById(cim),
             semiannualWordsRepository.getTwoMostRecent(),
             membersRepository.getMemberLodges(cim),
             membersRepository.getGobPosition(cim),

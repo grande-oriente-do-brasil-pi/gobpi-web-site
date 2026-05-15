@@ -9,6 +9,8 @@ import {
   Download,
   Calendar,
   ChevronRight,
+  Users,
+  UserPlus,
 } from "lucide-react";
 import NewsForm from "./NewsForm";
 
@@ -37,7 +39,13 @@ export default function PortalContent({
           children: [
             { key: "nova-noticia", label: "Nova Notícia", icon: PenLine },
             ...(hasGobPosition
-              ? [{ key: "revisar", label: "Revisar Publicações", icon: ClipboardCheck }]
+              ? [
+                  {
+                    key: "revisar",
+                    label: "Revisar Publicações",
+                    icon: ClipboardCheck,
+                  },
+                ]
               : []),
           ],
         },
@@ -45,15 +53,42 @@ export default function PortalContent({
     },
     {
       section: "Documentos",
-      items: [
-        { key: "boletins", label: "Boletins", icon: FileText },
-      ],
+      items: [{ key: "boletins", label: "Boletins", icon: FileText }],
     },
+    ...(hasGobPosition
+      ? [
+          {
+            section: "Gestão",
+            items: [
+              {
+                label: "Maçons",
+                isGroup: true,
+                children: [
+                  {
+                    key: "listar-maçons",
+                    label: "Listar Maçons",
+                    icon: Users,
+                  },
+                  { key: "novo-maçom", label: "Novo Maçom", icon: UserPlus },
+                ],
+              },
+            ],
+          },
+        ]
+      : []),
   ];
 
   function handleClick(key) {
     if (key === "revisar") {
       router.push("/portal/revisao");
+      return;
+    }
+    if (key === "listar-maçons") {
+      router.push("/portal/macons");
+      return;
+    }
+    if (key === "novo-maçom") {
+      router.push("/portal/macons/novo");
       return;
     }
     setActive((prev) => (prev === key ? null : key));
@@ -108,7 +143,7 @@ export default function PortalContent({
                         {item.label}
                       </button>
                     </li>
-                  )
+                  ),
                 )}
               </ul>
             </div>
@@ -174,7 +209,10 @@ export default function PortalContent({
                         </span>
                       </div>
                     </div>
-                    <Download size={16} className="text-gray-300 group-hover:text-gold transition-colors flex-shrink-0" />
+                    <Download
+                      size={16}
+                      className="text-gray-300 group-hover:text-gold transition-colors flex-shrink-0"
+                    />
                   </a>
                 ))}
               </div>

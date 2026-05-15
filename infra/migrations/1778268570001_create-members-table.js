@@ -11,6 +11,10 @@ exports.up = (pgm) => {
     degree: { type: "varchar(255)", notNull: true },
     telephone_number: { type: "varchar(20)" },
     email: { type: "varchar(255)" },
+    initiation_date: { type: "date" },
+    elevation_date: { type: "date" },
+    exaltation_date: { type: "date" },
+    installation_date: { type: "date" },
     created_at: {
       type: "timestamp",
       notNull: true,
