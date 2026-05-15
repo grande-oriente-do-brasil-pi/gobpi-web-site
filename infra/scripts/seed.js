@@ -1,7 +1,6 @@
 const { Client } = require("pg");
 const crypto = require("node:crypto");
 const bcrypt = require("bcryptjs");
-const { join } = require("node:path");
 
 function pepperPassword(password) {
   const pepper = process.env.PASSWORD_PEPPER;
@@ -35,70 +34,54 @@ function hashWord(word) {
 }
 
 async function seedLodges() {
-  const lodges = [
-    {
-      id: "1306",
-      name: "Cruzeiro do Sul V",
-      rite: "REAA",
-      city: "Teresina",
-      cnpj: "05811674000190",
-      founding_date: "1949-07-21",
-    },
-    {
-      id: "3069",
-      name: "Hiram Abib",
-      rite: "Brasileiro",
-      city: "Teresina",
-      cnpj: "02842118000192",
-      founding_date: "1997-08-11",
-    },
-    {
-      id: "1616",
-      name: "Raul Serrano",
-      rite: "REAA",
-      city: "Teresina",
-      cnpj: "05230867000157",
-      founding_date: "1978-12-10",
-    },
-  ];
+  const lodges = require("./lodges.json");
   console.log("🏛️  Populando lojas...");
   let inserted = 0;
 
-  for (const lodge of lodges) {
-    const slug = toSlug(`${lodge.name}-${lodge.id}`);
-    const address = JSON.stringify({
-      zip_code: null,
-      street_name: null,
-      street_number: null,
-      neighborhood: null,
-    });
+  let skipped = 0;
 
-    await client.query({
-      text: `
-        INSERT INTO lodges (id, name, cnpj, rite, slug, status, founding_date, region, state, city, address)
-        VALUES ($1, $2, $3, $4, $5, 'active', $6, 'PI', $7, $8, $9::jsonb)
-        ON CONFLICT (id) DO NOTHING
-      `,
-      values: [
-        lodge.id,
-        lodge.name,
-        lodge.cnpj,
-        lodge.rite,
-        slug,
-        lodge.founding_date,
-        "PI",
-        lodge.city,
-        address,
-      ],
-    });
-    inserted++;
+  for (const lodge of lodges) {
+    try {
+      await client.query({
+        text: `
+          INSERT INTO lodges (id, name, cnpj, rite, slug, status, founding_date, region, state, city, email, meeting_day, meeting_frequency, address)
+          VALUES ($1, $2, $3, $4, $5, 'active', $6, $7, $8, $9, $10, $11, $12, $13::jsonb)
+        `,
+        values: [
+          lodge.id,
+          lodge.name,
+          lodge.cnpj,
+          lodge.rite,
+          lodge.slug,
+          lodge.founding_date,
+          lodge.region,
+          lodge.state,
+          lodge.city,
+          lodge.email,
+          lodge.meeting_day,
+          lodge.meeting_frequency,
+          lodge.address,
+        ],
+      });
+      inserted++;
+    } catch (err) {
+      if (err.code === "23505") {
+        const reason = err.constraint ?? "unique constraint";
+        console.warn(`   ⚠️  Loja ${lodge.id} (${lodge.name}) ignorada — conflito em: ${reason}`);
+        skipped++;
+      } else {
+        throw err;
+      }
+    }
   }
 
-  console.log(`   ✅ ${inserted} lojas inseridas (conflitos ignorados)`);
+  console.log(`   ✅ ${inserted} lojas inseridas, ${skipped} ignoradas por conflito`);
 }
 
 async function seedSemiannualWords() {
   console.log("🔑  Populando palavras semestrais...");
+  let inserted = 0;
+  let skipped = 0;
 
   const words = [
     { word: "liberdade", semester: "2025-1" },
@@ -107,36 +90,57 @@ async function seedSemiannualWords() {
   ];
 
   for (const { word, semester } of words) {
-    await client.query({
-      text: `
-        INSERT INTO semiannual_words (word_hash, semester)
-        VALUES ($1, $2)
-        ON CONFLICT (semester) DO NOTHING
-      `,
-      values: [hashWord(word), semester],
-    });
+    try {
+      await client.query({
+        text: `
+          INSERT INTO semiannual_words (word_hash, semester)
+          VALUES ($1, $2)
+        `,
+        values: [hashWord(word), semester],
+      });
+      inserted++;
+    } catch (err) {
+      if (err.code === "23505") {
+        const reason = err.constraint ?? "unique constraint";
+        console.warn(`   ⚠️  Palavra "${semester}" ignorada — conflito em: ${reason}`);
+        skipped++;
+      } else {
+        throw err;
+      }
+    }
   }
 
-  console.log(
-    `   ✅ Palavras: "liberdade" (2025-1), "fraternidade" (2025-2) e "igualdade" (2026-1)`,
-  );
+  console.log(`   ✅ ${inserted} palavras inseridas, ${skipped} ignoradas por conflito`);
 }
 
 async function seedMembers() {
   console.log("👤  Populando membros de teste...");
+  let inserted = 0;
+  let skipped = 0;
 
   const passwordHash = await bcrypt.hash(pepperPassword("senha123"), 12);
 
-  await client.query({
-    text: `
-      INSERT INTO members (id, name, status, degree, password)
-      VALUES ($1, $2, 'active', $3, $4)
-      ON CONFLICT (id) DO UPDATE SET password = EXCLUDED.password
-    `,
-    values: ["297994", "Dannilo Neiva", "Mestre", passwordHash],
-  });
+  try {
+    await client.query({
+      text: `
+        INSERT INTO members (id, name, status, degree, password)
+        VALUES ($1, $2, 'active', $3, $4)
+      `,
+      values: ["297994", "Dannilo Neiva", "Mestre", passwordHash],
+    });
+    inserted++;
+  } catch (err) {
+    if (err.code === "23505") {
+      const reason = err.constraint ?? "unique constraint";
+      console.warn(`   ⚠️  Membro 297994 ignorado — conflito em: ${reason}`);
+      skipped++;
+    } else {
+      throw err;
+    }
+  }
 
-  console.log("   ✅ Membro de teste: CIM 297994, senha: senha123");
+  console.log(`   ✅ ${inserted} membros inseridos, ${skipped} ignorados por conflito`);
+  console.log("   ℹ️  Membro de teste: CIM 297994, senha: senha123");
 }
 
 async function seedMemberLodges() {
@@ -157,19 +161,32 @@ async function seedMemberLodges() {
     },
   ];
 
+  let inserted = 0;
+  let skipped = 0;
+
   for (const member of members) {
-    await client.query({
-      text: `
-        INSERT INTO member_lodges (member_id, lodge_id, is_primary, joined_at)
-        VALUES ($1, $2, $3, $4)
-        ON CONFLICT (member_id, lodge_id) DO NOTHING
-      `,
-      values: Object.values(member),
-    });
+    try {
+      await client.query({
+        text: `
+          INSERT INTO member_lodges (member_id, lodge_id, is_primary, joined_at)
+          VALUES ($1, $2, $3, $4)
+        `,
+        values: Object.values(member),
+      });
+      inserted++;
+    } catch (err) {
+      if (err.code === "23505") {
+        const reason = err.constraint ?? "unique constraint";
+        console.warn(`   ⚠️  Membro-loja ${member.member_id}/${member.lodge_id} ignorado — conflito em: ${reason}`);
+        skipped++;
+      } else {
+        throw err;
+      }
+    }
   }
-  console.log(
-    "   ✅ Membros de teste: CIM 297994, loja 1306 (Cruzeiro do Sul V) e CIM 297994, loja 3069 (Hiram Abib)",
-  );
+
+  console.log(`   ✅ ${inserted} vínculos inseridos, ${skipped} ignorados por conflito`);
+  console.log("   ℹ️  CIM 297994 → loja 1306 (Cruzeiro do Sul V) e loja 3069 (Hiram Abib)");
 }
 
 async function seedGobPositions() {
@@ -182,19 +199,31 @@ async function seedGobPositions() {
     },
   ];
 
+  let inserted = 0;
+  let skipped = 0;
+
   for (const position of positions) {
-    await client.query({
-      text: `
-        INSERT INTO gob_positions (member_id, position)
-        VALUES ($1, $2)
-        ON CONFLICT (position) DO NOTHING
-      `,
-      values: Object.values(position),
-    });
+    try {
+      await client.query({
+        text: `
+          INSERT INTO gob_positions (member_id, position)
+          VALUES ($1, $2)
+        `,
+        values: Object.values(position),
+      });
+      inserted++;
+    } catch (err) {
+      if (err.code === "23505") {
+        const reason = err.constraint ?? "unique constraint";
+        console.warn(`   ⚠️  Cargo "${position.position}" (CIM ${position.member_id}) ignorado — conflito em: ${reason}`);
+        skipped++;
+      } else {
+        throw err;
+      }
+    }
   }
-  console.log(
-    "   ✅ Cargos do GOBPI populados: CIM 297994 - Secretário de Comunicação e Informática",
-  );
+
+  console.log(`   ✅ ${inserted} cargos inseridos, ${skipped} ignorados por conflito`);
 }
 
 async function seedAgenda() {
@@ -227,25 +256,31 @@ async function seedAgenda() {
     },
   ];
 
+  let inserted = 0;
+  let skipped = 0;
+
   for (const ev of events) {
-    await client.query({
-      text: `
-        INSERT INTO agenda (id, title, event_date, event_time, location, type, status)
-        VALUES ($1, $2, $3, $4, $5, $6, 'upcoming')
-        ON CONFLICT DO NOTHING
-      `,
-      values: [
-        ev.id,
-        ev.title,
-        ev.event_date,
-        ev.event_time,
-        ev.location,
-        ev.type,
-      ],
-    });
+    try {
+      await client.query({
+        text: `
+          INSERT INTO agenda (id, title, event_date, event_time, location, type, status)
+          VALUES ($1, $2, $3, $4, $5, $6, 'upcoming')
+        `,
+        values: [ev.id, ev.title, ev.event_date, ev.event_time, ev.location, ev.type],
+      });
+      inserted++;
+    } catch (err) {
+      if (err.code === "23505") {
+        const reason = err.constraint ?? "unique constraint";
+        console.warn(`   ⚠️  Evento "${ev.id}" ignorado — conflito em: ${reason}`);
+        skipped++;
+      } else {
+        throw err;
+      }
+    }
   }
 
-  console.log(`   ✅ ${events.length} eventos inseridos`);
+  console.log(`   ✅ ${inserted} eventos inseridos, ${skipped} ignorados por conflito`);
 }
 
 async function seedExGreatMasters() {
@@ -272,25 +307,32 @@ async function seedExGreatMasters() {
     },
   ];
 
+  let inserted = 0;
+  let skipped = 0;
+
   for (const exGreatMaster of exGreatMasters) {
     const photo_url = `${process.env.R2_SITE_IMAGES_URL}/ex-grao-mestres/${exGreatMaster.name.toLowerCase().replace(/\s+/g, "_")}.png`;
-    await client.query({
-      text: `
-        INSERT INTO ex_great_masters (id, name, start_year, end_year, photo_url)
-        VALUES ($1, $2, $3, $4, $5)
-        ON CONFLICT (id) DO NOTHING
-      `,
-      values: [
-        exGreatMaster.id,
-        exGreatMaster.name,
-        exGreatMaster.start_year,
-        exGreatMaster.end_year,
-        photo_url,
-      ],
-    });
+    try {
+      await client.query({
+        text: `
+          INSERT INTO ex_great_masters (id, name, start_year, end_year, photo_url)
+          VALUES ($1, $2, $3, $4, $5)
+        `,
+        values: [exGreatMaster.id, exGreatMaster.name, exGreatMaster.start_year, exGreatMaster.end_year, photo_url],
+      });
+      inserted++;
+    } catch (err) {
+      if (err.code === "23505") {
+        const reason = err.constraint ?? "unique constraint";
+        console.warn(`   ⚠️  Ex-mestre "${exGreatMaster.name}" ignorado — conflito em: ${reason}`);
+        skipped++;
+      } else {
+        throw err;
+      }
+    }
   }
 
-  console.log(`   ✅ ${exGreatMasters.length} ex-mestres inseridos`);
+  console.log(`   ✅ ${inserted} ex-mestres inseridos, ${skipped} ignorados por conflito`);
 }
 
 async function seedParamasonicEntities() {
@@ -348,18 +390,31 @@ async function seedParamasonicEntities() {
     },
   ];
 
+  let inserted = 0;
+  let skipped = 0;
+
   for (const entity of entities) {
-    await client.query({
-      text: `
-        INSERT INTO paramasonic_entities (id, number, name, type, city)
-        VALUES ($1, $2, $3, $4, $5)
-        ON CONFLICT (id) DO NOTHING
-      `,
-      values: [entity.id, entity.number, entity.name, entity.type, entity.city],
-    });
+    try {
+      await client.query({
+        text: `
+          INSERT INTO paramasonic_entities (id, number, name, type, city)
+          VALUES ($1, $2, $3, $4, $5)
+        `,
+        values: [entity.id, entity.number, entity.name, entity.type, entity.city],
+      });
+      inserted++;
+    } catch (err) {
+      if (err.code === "23505") {
+        const reason = err.constraint ?? "unique constraint";
+        console.warn(`   ⚠️  Entidade "${entity.name}" ignorada — conflito em: ${reason}`);
+        skipped++;
+      } else {
+        throw err;
+      }
+    }
   }
 
-  console.log(`   ✅ ${entities.length} entidades inseridas`);
+  console.log(`   ✅ ${inserted} entidades inseridas, ${skipped} ignoradas por conflito`);
 }
 
 async function seedNews() {
@@ -449,32 +504,36 @@ async function seedNews() {
   ];
 
   let inserted = 0;
+  let skipped = 0;
+
   for (const noticia of news) {
-    await client.query({
-      text: `
-        INSERT INTO news
-          (id, title, summary, content, category, keywords,
-           lodge_id, author_id, status, published_at, cover_url)
-        VALUES ($1, $2, $3, $4, $5, $6::text[], $7, $8, 'published', $9, $10)
-        ON CONFLICT (id) DO NOTHING
-      `,
-      values: [
-        noticia.id,
-        noticia.title,
-        noticia.summary,
-        noticia.content,
-        noticia.category,
-        noticia.keywords,
-        noticia.lodge_id,
-        noticia.author_id,
-        noticia.published_at,
-        noticia.cover_url || null,
-      ],
-    });
-    inserted++;
+    try {
+      await client.query({
+        text: `
+          INSERT INTO news
+            (id, title, summary, content, category, keywords,
+             lodge_id, author_id, status, published_at, cover_url)
+          VALUES ($1, $2, $3, $4, $5, $6::text[], $7, $8, 'published', $9, $10)
+        `,
+        values: [
+          noticia.id, noticia.title, noticia.summary, noticia.content,
+          noticia.category, noticia.keywords, noticia.lodge_id,
+          noticia.author_id, noticia.published_at, noticia.cover_url || null,
+        ],
+      });
+      inserted++;
+    } catch (err) {
+      if (err.code === "23505") {
+        const reason = err.constraint ?? "unique constraint";
+        console.warn(`   ⚠️  Notícia "${noticia.id}" ignorada — conflito em: ${reason}`);
+        skipped++;
+      } else {
+        throw err;
+      }
+    }
   }
 
-  console.log(`   ✅ ${inserted} notícias inseridas (conflitos ignorados)`);
+  console.log(`   ✅ ${inserted} notícias inseridas, ${skipped} ignoradas por conflito`);
 
   const drafts = [
     {
@@ -521,33 +580,36 @@ async function seedNews() {
   ];
 
   let draftInserted = 0;
+  let draftSkipped = 0;
+
   for (const draft of drafts) {
-    await client.query({
-      text: `
-        INSERT INTO news
-          (id, title, summary, content, category, keywords,
-           lodge_id, author_id, status, published_at)
-        VALUES ($1, $2, $3, $4, $5, $6::text[], $7, $8, 'draft', $9)
-        ON CONFLICT (id) DO NOTHING
-      `,
-      values: [
-        draft.id,
-        draft.title,
-        draft.summary,
-        draft.content,
-        draft.category,
-        draft.keywords,
-        draft.lodge_id,
-        draft.author_id,
-        draft.published_at,
-      ],
-    });
-    draftInserted++;
+    try {
+      await client.query({
+        text: `
+          INSERT INTO news
+            (id, title, summary, content, category, keywords,
+             lodge_id, author_id, status, published_at)
+          VALUES ($1, $2, $3, $4, $5, $6::text[], $7, $8, 'draft', $9)
+        `,
+        values: [
+          draft.id, draft.title, draft.summary, draft.content,
+          draft.category, draft.keywords, draft.lodge_id,
+          draft.author_id, draft.published_at,
+        ],
+      });
+      draftInserted++;
+    } catch (err) {
+      if (err.code === "23505") {
+        const reason = err.constraint ?? "unique constraint";
+        console.warn(`   ⚠️  Rascunho "${draft.id}" ignorado — conflito em: ${reason}`);
+        draftSkipped++;
+      } else {
+        throw err;
+      }
+    }
   }
 
-  console.log(
-    `   ✅ ${draftInserted} rascunhos inseridos (conflitos ignorados)`,
-  );
+  console.log(`   ✅ ${draftInserted} rascunhos inseridos, ${draftSkipped} ignorados por conflito`);
 }
 
 async function main() {

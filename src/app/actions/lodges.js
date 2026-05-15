@@ -5,13 +5,13 @@ import { authOptions } from "@/lib/auth";
 import { lodgesRepository } from "infra/repository";
 
 const RITES = [
-  "York",
-  "Moderno",
-  "Brasileiro",
-  "Escocês Antigo e Aceito",
-  "Escocês Retificado",
-  "Adonhiramita",
-  "Schröder",
+  "Rito York",
+  "Rito Moderno",
+  "Rito Brasileiro",
+  "Rito Escocês Antigo e Aceito",
+  "Rito Escocês Retificado",
+  "Rito Adonhiramita",
+  "Rito Schröder",
 ];
 
 function requireGob(session) {

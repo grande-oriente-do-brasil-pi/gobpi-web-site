@@ -9,7 +9,7 @@ exports.up = (pgm) => {
     keywords: { type: "text[]", default: pgm.func("'{}'") },
     status: { type: "varchar(20)", notNull: true, default: "'draft'" },
     lodge_id: {
-      type: "varchar(255)",
+      type: "integer",
       references: '"lodges"',
       onDelete: "SET NULL",
     },

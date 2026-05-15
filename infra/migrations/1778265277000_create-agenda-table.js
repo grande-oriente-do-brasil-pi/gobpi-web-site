@@ -8,7 +8,7 @@ exports.up = (pgm) => {
     title: { type: "varchar(255)", notNull: true },
     description: { type: "text" },
     lodge: {
-      type: "varchar(255)",
+      type: "integer",
       references: "lodges(id)",
       onDelete: "SET NULL",
     },

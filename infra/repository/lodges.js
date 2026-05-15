@@ -5,7 +5,7 @@ async function getAll() {
     SELECT id, name, rite, slug, status, founding_date, region, state, city,email, phone,
            meeting_day, meeting_frequency, about, address
     FROM lodges
-    ORDER BY name ASC
+    ORDER BY id ASC
   `);
   return result.rows;
 }

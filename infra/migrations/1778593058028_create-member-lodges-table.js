@@ -12,7 +12,7 @@ exports.up = (pgm) => {
       onDelete: "CASCADE",
     },
     lodge_id: {
-      type: "varchar(255)",
+      type: "integer",
       notNull: true,
       references: "lodges(id)",
       onDelete: "CASCADE",

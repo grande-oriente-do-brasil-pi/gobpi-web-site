@@ -6,13 +6,13 @@ import { AlertCircle, Loader2, Save } from "lucide-react";
 import { createLodgeAction, updateLodgeAction } from "@/app/actions/lodges";
 
 const RITES = [
-  "York",
-  "Moderno",
-  "Brasileiro",
-  "Escocês Antigo e Aceito",
-  "Escocês Retificado",
-  "Adonhiramita",
-  "Schröder",
+  "Rito de York",
+  "Rito Moderno",
+  "Rito Brasileiro",
+  "Rito Escocês Antigo e Aceito",
+  "Rito Escocês Retificado",
+  "Rito Adonhiramita",
+  "Rito Schröder",
 ];
 const DAYS = [
   "Segunda",
