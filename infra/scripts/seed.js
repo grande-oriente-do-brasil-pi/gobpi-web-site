@@ -187,7 +187,7 @@ async function seedGobPositions() {
       text: `
         INSERT INTO gob_positions (member_id, position)
         VALUES ($1, $2)
-        ON CONFLICT (member_id, position) DO NOTHING
+        ON CONFLICT (position) DO NOTHING
       `,
       values: Object.values(position),
     });

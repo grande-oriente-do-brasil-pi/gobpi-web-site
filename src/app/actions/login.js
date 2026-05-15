@@ -63,7 +63,7 @@ export async function loginAction(prevState, formData) {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
       sameSite: "lax",
-      maxAge: 60 * 60 * 8, // 8 horas
+      maxAge: 60 * 60 * 1, // 8 horas
       path: "/",
     },
   );

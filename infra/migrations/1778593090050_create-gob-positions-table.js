@@ -26,8 +26,8 @@ exports.up = (pgm) => {
 
   pgm.addConstraint(
     "gob_positions",
-    "gob_positions_member_id_position_unique",
-    "UNIQUE (member_id, position)",
+    "gob_positions_unique",
+    "UNIQUE (position)",
   );
 };
 

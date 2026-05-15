@@ -27,7 +27,7 @@ async function getMemberLodges(cim) {
       SELECT l.id, l.name, ml.position, ml.is_primary, ml.joined_at, ml.left_at
       FROM lodges l
       JOIN member_lodges ml ON ml.lodge_id = l.id
-      WHERE ml.member_id = $1
+      WHERE ml.member_id = $1 AND ml.left_at IS NULL
       ORDER BY ml.is_primary DESC, l.name ASC
     `,
     values: [cim],
@@ -56,9 +56,21 @@ async function countActive() {
 
 async function getAll() {
   const result = await database.query(`
-    SELECT id, name, degree, status, telephone_number, email, created_at
-    FROM members
-    ORDER BY name ASC
+    SELECT
+      m.id, m.name, m.degree, m.status, m.telephone_number, m.email, m.created_at,
+      COALESCE(
+        json_agg(DISTINCT jsonb_build_object(
+          'id', l.id, 'name', l.name,
+          'position', ml.position, 'is_primary', ml.is_primary
+        )) FILTER (WHERE l.id IS NOT NULL), '[]'
+      ) AS lodges,
+      MAX(gp.position) AS gob_position
+    FROM members m
+    LEFT JOIN member_lodges ml ON ml.member_id = m.id and left_at IS NULL
+    LEFT JOIN lodges l ON l.id = ml.lodge_id
+    LEFT JOIN gob_positions gp ON gp.member_id = m.id
+    GROUP BY m.id, m.name, m.degree, m.status, m.telephone_number, m.email, m.created_at
+    ORDER BY m.name ASC
   `);
   return result.rows;
 }
@@ -135,6 +147,56 @@ async function update(
   });
 }
 
+async function setMemberLodges(memberId, lodges) {
+  // lodges: [{ lodge_id, is_primary, position }] — lojas que devem permanecer ativas
+
+  // Busca lojas atualmente ativas
+  const current = await database.query({
+    text: `SELECT lodge_id FROM member_lodges WHERE member_id = $1 AND left_at IS NULL`,
+    values: [memberId],
+  });
+  const currentIds = current.rows.map((r) => r.lodge_id);
+  const newIds = lodges.map((l) => l.lodge_id);
+
+  // Marca saída nas lojas removidas
+  const removed = currentIds.filter((id) => !newIds.includes(id));
+  for (const lodge_id of removed) {
+    await database.query({
+      text: `UPDATE member_lodges SET left_at = current_timestamp WHERE member_id = $1 AND lodge_id = $2 AND left_at IS NULL`,
+      values: [memberId, lodge_id],
+    });
+  }
+
+  // Upsert nas lojas mantidas/adicionadas
+  for (const { lodge_id, is_primary, position } of lodges) {
+    const exists = currentIds.includes(lodge_id);
+    if (exists) {
+      await database.query({
+        text: `UPDATE member_lodges SET is_primary = $3, position = $4 WHERE member_id = $1 AND lodge_id = $2 AND left_at IS NULL`,
+        values: [memberId, lodge_id, !!is_primary, position || null],
+      });
+    } else {
+      await database.query({
+        text: `INSERT INTO member_lodges (member_id, lodge_id, is_primary, position, joined_at) VALUES ($1, $2, $3, $4, current_timestamp)`,
+        values: [memberId, lodge_id, !!is_primary, position || null],
+      });
+    }
+  }
+}
+
+async function setGobPosition(memberId, position) {
+  await database.query({
+    text: `DELETE FROM gob_positions WHERE member_id = $1`,
+    values: [memberId],
+  });
+  if (position) {
+    await database.query({
+      text: `INSERT INTO gob_positions (member_id, position) VALUES ($1, $2)`,
+      values: [memberId, position],
+    });
+  }
+}
+
 export default {
   findById,
   findByIdFull,
@@ -144,4 +206,6 @@ export default {
   getAll,
   insert,
   update,
+  setMemberLodges,
+  setGobPosition,
 };

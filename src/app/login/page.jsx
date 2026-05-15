@@ -6,7 +6,7 @@ import LoginForm from "./LoginForm";
 export const metadata = {
   title: "Portal do Irmão - Login",
   description:
-    "Acesso restrito para membros do Grande Oriente do Brasil - Piauí.",
+    "Acesso restrito para maçons ativos do Grande Oriente do Brasil - Piauí.",
 };
 
 export default async function LoginPage() {

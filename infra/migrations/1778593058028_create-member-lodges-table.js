@@ -39,6 +39,12 @@ exports.up = (pgm) => {
     "UNIQUE (member_id, lodge_id)",
   );
 
+  pgm.addConstraint(
+    "member_lodges",
+    "member_lodges_position_lodge_id_unique",
+    "UNIQUE (position, lodge_id)",
+  );
+
   pgm.createIndex("member_lodges", ["member_id"], {
     unique: true,
     where: "is_primary = true",
