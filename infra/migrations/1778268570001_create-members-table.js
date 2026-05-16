@@ -15,6 +15,8 @@ exports.up = (pgm) => {
     elevation_date: { type: "date" },
     exaltation_date: { type: "date" },
     installation_date: { type: "date" },
+    title: { type: "varchar(255)" },
+    obs: { type: "varchar(255)" },
     created_at: {
       type: "timestamp",
       notNull: true,

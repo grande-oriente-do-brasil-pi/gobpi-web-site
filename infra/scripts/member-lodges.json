@@ -1,0 +1,308 @@
+[
+  {
+    "member_id": "316128",
+    "lodge_id": 1306,
+    "position": "Secretário",
+    "is_primary": true
+  },
+  {
+    "member_id": "128113",
+    "position": null,
+    "lodge_id": 1306,
+    "is_primary": true
+  },
+  {
+    "member_id": "126693",
+    "position": null,
+    "lodge_id": 1306,
+    "is_primary": true
+  },
+  {
+    "member_id": "316123",
+    "position": "1 º Vigilante",
+    "lodge_id": 1306,
+    "is_primary": true
+  },
+  {
+    "member_id": "331032",
+    "position": null,
+    "lodge_id": 1306,
+    "is_primary": true
+  },
+  {
+    "member_id": "106937",
+    "position": null,
+    "lodge_id": 1306,
+    "is_primary": true
+  },
+  {
+    "member_id": "327239",
+    "position": null,
+    "lodge_id": 1306,
+    "is_primary": true
+  },
+  {
+    "member_id": 297994,
+    "position": null,
+    "lodge_id": 1306,
+    "is_primary": true
+  },
+  {
+    "member_id": "346063",
+    "position": null,
+    "lodge_id": 1306,
+    "is_primary": true
+  },
+  {
+    "member_id": "138515",
+    "position": null,
+    "lodge_id": 1306,
+    "is_primary": true
+  },
+  {
+    "member_id": "122437",
+    "position": null,
+    "lodge_id": 1306,
+    "is_primary": true
+  },
+  {
+    "member_id": "122440",
+    "position": null,
+    "lodge_id": 1306,
+    "is_primary": true
+  },
+  {
+    "member_id": "113341",
+    "position": null,
+    "lodge_id": 1306,
+    "is_primary": true
+  },
+  {
+    "member_id": "306147",
+    "position": "Venerável Mestre",
+    "lodge_id": 1306,
+    "is_primary": true
+  },
+  {
+    "member_id": "316126",
+    "position": null,
+    "lodge_id": 1306,
+    "is_primary": true
+  },
+  {
+    "member_id": "274569",
+    "position": null,
+    "lodge_id": 1306,
+    "is_primary": true
+  },
+  {
+    "member_id": "327235",
+    "position": "Chanceler",
+    "lodge_id": 1306,
+    "is_primary": true
+  },
+  {
+    "member_id": "208526",
+    "position": null,
+    "lodge_id": 1306,
+    "is_primary": true
+  },
+  {
+    "member_id": "124220",
+    "position": null,
+    "lodge_id": 1306,
+    "is_primary": true
+  },
+  {
+    "member_id": "113342",
+    "position": null,
+    "lodge_id": 1306,
+    "is_primary": true
+  },
+  {
+    "member_id": "235815",
+    "position": null,
+    "lodge_id": 1306,
+    "is_primary": true
+  },
+  {
+    "member_id": "197031",
+    "position": null,
+    "lodge_id": 1306,
+    "is_primary": true
+  },
+  {
+    "member_id": "316129",
+    "position": null,
+    "lodge_id": 1306,
+    "is_primary": true
+  },
+  {
+    "member_id": "122439",
+    "position": null,
+    "lodge_id": 1306,
+    "is_primary": true
+  },
+  {
+    "member_id": "82999",
+    "position": null,
+    "lodge_id": 1306,
+    "is_primary": true
+  },
+  {
+    "member_id": "327237",
+    "position": null,
+    "lodge_id": 1306,
+    "is_primary": true
+  },
+  {
+    "member_id": "280845",
+    "position": "2 º Vigilante",
+    "lodge_id": 1306,
+    "is_primary": true
+  },
+  {
+    "member_id": "247557",
+    "position": "Deputado Estadual",
+    "lodge_id": 1306,
+    "is_primary": true
+  },
+  {
+    "member_id": "327238",
+    "position": "Tesoureiro",
+    "lodge_id": 1306,
+    "is_primary": true
+  },
+  {
+    "member_id": "203528",
+    "position": null,
+    "lodge_id": 1306,
+    "is_primary": true
+  },
+  {
+    "member_id": "145310",
+    "position": null,
+    "lodge_id": 1306,
+    "is_primary": true
+  },
+  {
+    "member_id": "145311",
+    "position": null,
+    "lodge_id": 1306,
+    "is_primary": true
+  },
+  {
+    "member_id": "187260",
+    "position": null,
+    "lodge_id": 1306,
+    "is_primary": true
+  },
+  {
+    "member_id": "255659",
+    "position": null,
+    "lodge_id": 1306,
+    "is_primary": true
+  },
+  {
+    "member_id": "128114",
+    "position": null,
+    "lodge_id": 1306,
+    "is_primary": true
+  },
+  {
+    "member_id": "288872",
+    "position": null,
+    "lodge_id": 1306,
+    "is_primary": true
+  },
+  {
+    "member_id": "137040",
+    "position": null,
+    "lodge_id": 1306,
+    "is_primary": true
+  },
+  {
+    "member_id": "189345",
+    "position": "Deputado Federal",
+    "lodge_id": 1306,
+    "is_primary": true
+  },
+  {
+    "member_id": "165625",
+    "position": null,
+    "lodge_id": 1306,
+    "is_primary": true
+  },
+  {
+    "member_id": "216974",
+    "position": "Orador",
+    "lodge_id": 1306,
+    "is_primary": true
+  },
+  {
+    "member_id": "274790",
+    "position": null,
+    "lodge_id": 1306,
+    "is_primary": false
+  },
+  {
+    "member_id": "119261",
+    "position": null,
+    "lodge_id": 1306,
+    "is_primary": true
+  },
+  {
+    "member_id": "92243",
+    "position": null,
+    "lodge_id": 1306,
+    "is_primary": true
+  },
+  {
+    "member_id": "320276",
+    "position": null,
+    "lodge_id": 1306,
+    "is_primary": true
+  },
+  {
+    "member_id": "189346",
+    "position": null,
+    "lodge_id": 1306,
+    "is_primary": false
+  },
+  {
+    "member_id": "283814",
+    "position": null,
+    "lodge_id": 1306,
+    "is_primary": true
+  },
+  {
+    "member_id": "115083",
+    "position": null,
+    "lodge_id": 1306,
+    "is_primary": true
+  },
+  {
+    "member_id": "240036",
+    "position": null,
+    "lodge_id": 1306,
+    "is_primary": true
+  },
+  {
+    "member_id": "288871",
+    "position": null,
+    "lodge_id": 1306,
+    "is_primary": true
+  },
+  {
+    "member_id": "297991",
+    "position": null,
+    "lodge_id": 1306,
+    "is_primary": true
+  },
+  {
+    "member_id": "113504",
+    "position": null,
+    "lodge_id": 1306,
+    "is_primary": true
+  }
+]

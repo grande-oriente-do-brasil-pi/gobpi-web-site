@@ -20,13 +20,16 @@ export default function Footer() {
       <div className="max-w-7xl mx-auto px-4 py-12">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
           {/* Brand */}
-          <div className="lg:col-span-1">
-            <div className="flex items-center gap-3 mb-4">
-              <div className="w-14 h-14 bg-white rounded-full flex items-center justify-center flex-shrink-0">
+          <div className="lg:col-span-0">
+            <div className="flex items-center gap-1 mb-4">
+              <div
+                className="w-20 h-20 rounded-full overflow-hidden flex items-center justify-center mx-0 mb-0"
+                style={{ backgroundColor: "#C7DFF7" }}
+              >
                 <img
-                  src={img("logo.png")}
+                  src={img("gob-pi.jpg")}
                   alt="Logo do GOB-PI"
-                  className="w-full h-full object-cover rounded-full"
+                  className="w-16 h-16 object-contain"
                 />
               </div>
               <div>
@@ -38,12 +41,12 @@ export default function Footer() {
                 </p>
               </div>
             </div>
-            <div className="text-gray-400 text-sm leading-relaxed">
+            <div className="text-gray-400 text-sm leading-relaxed mx-6">
               Tradição, fraternidade e trabalho pelo progresso moral e
               intelectual do povo piauiense. <p>Amar salva vidas!</p>
             </div>
             {/* Social */}
-            <div className="flex gap-3 mt-6">
+            <div className="flex gap-3 mx-6 mt-2">
               <a
                 href="https://www.instagram.com/grandeorientedobrasilpi"
                 target="_blank"
@@ -74,8 +77,8 @@ export default function Footer() {
               {[
                 { label: "Home", href: "/" },
                 { label: "O GOB-PI", href: "/sobre" },
-                { label: "Administração", href: "/administracao" },
-                { label: "Maçonaria", href: "/maconaria" },
+                { label: "Portal GOB-PI", href: "/portal" },
+                { label: "Convênios", href: "/convenios" },
                 { label: "Notícias", href: "/noticias" },
                 { label: "Contato", href: "/contato" },
               ].map((link) => (
@@ -100,7 +103,10 @@ export default function Footer() {
               {[
                 { label: "O que é a Maçonaria?", href: "/maconaria#o-que-e" },
                 { label: "Como ser Maçom?", href: "/maconaria#como-ser" },
-                { label: "Lojas Filiadas", href: "/maconaria#lojas" },
+                {
+                  label: "Lojas Jurisdicionadas",
+                  href: "/lojas-jurisdicionadas",
+                },
                 { label: "Graus Maçônicos", href: "/maconaria#graus" },
                 { label: "Princípios e Valores", href: "/maconaria#valores" },
               ].map((link) => (

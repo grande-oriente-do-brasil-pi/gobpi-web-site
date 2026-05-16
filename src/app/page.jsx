@@ -146,11 +146,14 @@ export default async function HomePage() {
 
             <div className="relative">
               <div className="bg-primary rounded-2xl p-10 text-center shadow-2xl">
-                <div className="w-32 h-32 rounded-full border-4 border-gold mx-auto mb-6 flex items-center justify-center">
+                <div
+                  className="w-48 h-48 rounded-full overflow-hidden flex items-center justify-center mx-auto mb-6"
+                  style={{ backgroundColor: "#C7DFF7" }}
+                >
                   <img
-                    src={img("logo.png")}
+                    src={img("gob-pi.jpg")}
                     alt="Logo do GOB-PI"
-                    className="w-full h-full object-cover rounded-full"
+                    className="w-40 h-40 object-contain"
                   />
                 </div>
                 <h3 className="text-white font-serif text-2xl font-bold mb-2">

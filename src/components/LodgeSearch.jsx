@@ -15,7 +15,7 @@ export default function LodgeSearch({ lodges }) {
     return lodges.filter(
       (l) =>
         l.name.toLowerCase().includes(q) ||
-        l.id.toLowerCase().includes(q) ||
+        l.id.toString().includes(q) ||
         l.city?.toLowerCase().includes(q),
     );
   }, [query, lodges]);

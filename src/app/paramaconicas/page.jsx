@@ -29,6 +29,13 @@ const organizacoes = [
     descricao:
       "A Ordem Internacional das Filhas de Jó é uma Instituição Paramaçônica destinada à jovens do sexo feminino entre 10 e 20 anos (incompletos), visando aperfeiçoamento do Caráter.",
   },
+  {
+    nome: "Ação Paramaçônica Juvenil - APJ",
+    logo: img("apj.jpg"),
+    slug: "apj",
+    descricao:
+      "A APJ – Ação Paramaçônica Juvenil é uma organização genuinamente brasileira, se diferenciando das demais ordens paramaçônicas juvenis por aceitar jovens de ambos os sexos, reforçando o intuito de humanização entre estes, e instruindo- os para serem cidadãos atuantes.",
+  },
 ];
 
 export default function ParamaconicasPage() {

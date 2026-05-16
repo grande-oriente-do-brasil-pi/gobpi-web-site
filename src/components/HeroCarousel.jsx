@@ -11,7 +11,7 @@ const slides = [
     title: "Grande Oriente do Brasil - Piauí",
     subtitle: "Maçonaria Piauiense",
     description:
-      "Tradição, fraternidade e trabalho pelo progresso moral e intelectual do povo piauiense há mais de 47 anos.",
+      "Tradição, fraternidade e trabalho pelo progresso moral e intelectual do povo piauiense há mais de 55 anos.",
     cta: { label: "Conheça o GOB-PI", href: "/sobre" },
   },
   {
@@ -28,7 +28,7 @@ const slides = [
     subtitle: "Serviços e descontos para toda a família maçônica",
     description:
       "O GOB-PI oferece uma rede de convênios e parcerias que proporcionam benefícios exclusivos para seus membros e suas famílias, fortalecendo o compromisso com o bem-estar e a qualidade de vida da comunidade maçônica.",
-    cta: { label: "Saiba mais", href: "/convenios-e-parcerias" },
+    cta: { label: "Saiba mais", href: "/convenios" },
   },
   {
     id: 4,

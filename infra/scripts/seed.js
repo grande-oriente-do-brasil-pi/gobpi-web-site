@@ -8,6 +8,14 @@ function pepperPassword(password) {
   return crypto.createHmac("sha256", pepper).update(password).digest("hex");
 }
 
+function normalizeFirst(name) {
+  return name
+    .split(" ")[0]
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .replace(/[^a-zA-Z0-9]/g, "");
+}
+
 const client = new Client({
   host: process.env.POSTGRES_HOST || "localhost",
   port: process.env.POSTGRES_PORT || 5432,
@@ -67,7 +75,9 @@ async function seedLodges() {
     } catch (err) {
       if (err.code === "23505") {
         const reason = err.constraint ?? "unique constraint";
-        console.warn(`   ⚠️  Loja ${lodge.id} (${lodge.name}) ignorada — conflito em: ${reason}`);
+        console.warn(
+          `   ⚠️  Loja ${lodge.id} (${lodge.name}) ignorada — conflito em: ${reason}`,
+        );
         skipped++;
       } else {
         throw err;
@@ -75,7 +85,9 @@ async function seedLodges() {
     }
   }
 
-  console.log(`   ✅ ${inserted} lojas inseridas, ${skipped} ignoradas por conflito`);
+  console.log(
+    `   ✅ ${inserted} lojas inseridas, ${skipped} ignoradas por conflito`,
+  );
 }
 
 async function seedSemiannualWords() {
@@ -102,7 +114,9 @@ async function seedSemiannualWords() {
     } catch (err) {
       if (err.code === "23505") {
         const reason = err.constraint ?? "unique constraint";
-        console.warn(`   ⚠️  Palavra "${semester}" ignorada — conflito em: ${reason}`);
+        console.warn(
+          `   ⚠️  Palavra "${semester}" ignorada — conflito em: ${reason}`,
+        );
         skipped++;
       } else {
         throw err;
@@ -110,56 +124,67 @@ async function seedSemiannualWords() {
     }
   }
 
-  console.log(`   ✅ ${inserted} palavras inseridas, ${skipped} ignoradas por conflito`);
+  console.log(
+    `   ✅ ${inserted} palavras inseridas, ${skipped} ignoradas por conflito`,
+  );
 }
 
 async function seedMembers() {
   console.log("👤  Populando membros de teste...");
+  const members = require("./members.json");
   let inserted = 0;
   let skipped = 0;
 
-  const passwordHash = await bcrypt.hash(pepperPassword("senha123"), 12);
+  for (const member of members) {
+    const passwordHash = await bcrypt.hash(
+      `${normalizeFirst(member.name)}${member.id}`.toLowerCase(),
+      12,
+    );
 
-  try {
-    await client.query({
-      text: `
-        INSERT INTO members (id, name, status, degree, password)
-        VALUES ($1, $2, 'active', $3, $4)
-      `,
-      values: ["297994", "Dannilo Neiva", "Mestre", passwordHash],
-    });
-    inserted++;
-  } catch (err) {
-    if (err.code === "23505") {
-      const reason = err.constraint ?? "unique constraint";
-      console.warn(`   ⚠️  Membro 297994 ignorado — conflito em: ${reason}`);
-      skipped++;
-    } else {
-      throw err;
+    try {
+      await client.query({
+        text: `
+          INSERT INTO members (id, name, status, degree, password, telephone_number, email, initiation_date, elevation_date, exaltation_date, installation_date, title, obs)
+          VALUES ($1, $2, 'active', $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
+        `,
+        values: [
+          member.id,
+          member.name,
+          member.degree,
+          passwordHash,
+          member.telephone_number,
+          member.email,
+          member.initiation_date,
+          member.elevation_date,
+          member.exaltation_date,
+          member.installation_date,
+          member.title,
+          member.obs,
+        ],
+      });
+      inserted++;
+    } catch (err) {
+      if (err.code === "23505") {
+        const reason = err.constraint ?? "unique constraint";
+        console.warn(
+          `   ⚠️  Membro ${member.id} (${member.name}) ignorado — conflito em: ${reason}`,
+        );
+        skipped++;
+      } else {
+        throw err;
+      }
     }
   }
 
-  console.log(`   ✅ ${inserted} membros inseridos, ${skipped} ignorados por conflito`);
+  console.log(
+    `   ✅ ${inserted} membros inseridos, ${skipped} ignorados por conflito`,
+  );
   console.log("   ℹ️  Membro de teste: CIM 297994, senha: senha123");
 }
 
 async function seedMemberLodges() {
   console.log("👤  Populando membros de loja de teste...");
-
-  const members = [
-    {
-      member_id: "297994",
-      lodge_id: "1306",
-      is_primary: true,
-      joined_at: new Date().toISOString(),
-    },
-    {
-      member_id: "297994",
-      lodge_id: "3069",
-      is_primary: false,
-      joined_at: new Date().toISOString(),
-    },
-  ];
+  const members = require("./member-lodges.json");
 
   let inserted = 0;
   let skipped = 0;
@@ -168,16 +193,23 @@ async function seedMemberLodges() {
     try {
       await client.query({
         text: `
-          INSERT INTO member_lodges (member_id, lodge_id, is_primary, joined_at)
+          INSERT INTO member_lodges (member_id, lodge_id, is_primary, position)
           VALUES ($1, $2, $3, $4)
         `,
-        values: Object.values(member),
+        values: [
+          member.member_id,
+          member.lodge_id,
+          member.is_primary,
+          member.position,
+        ],
       });
       inserted++;
     } catch (err) {
       if (err.code === "23505") {
         const reason = err.constraint ?? "unique constraint";
-        console.warn(`   ⚠️  Membro-loja ${member.member_id}/${member.lodge_id} ignorado — conflito em: ${reason}`);
+        console.warn(
+          `   ⚠️  Membro-loja ${member.member_id}/${member.lodge_id} ignorado — conflito em: ${reason}`,
+        );
         skipped++;
       } else {
         throw err;
@@ -185,8 +217,12 @@ async function seedMemberLodges() {
     }
   }
 
-  console.log(`   ✅ ${inserted} vínculos inseridos, ${skipped} ignorados por conflito`);
-  console.log("   ℹ️  CIM 297994 → loja 1306 (Cruzeiro do Sul V) e loja 3069 (Hiram Abib)");
+  console.log(
+    `   ✅ ${inserted} vínculos inseridos, ${skipped} ignorados por conflito`,
+  );
+  console.log(
+    "   ℹ️  CIM 297994 → loja 1306 (Cruzeiro do Sul V) e loja 3069 (Hiram Abib)",
+  );
 }
 
 async function seedGobPositions() {
@@ -215,7 +251,9 @@ async function seedGobPositions() {
     } catch (err) {
       if (err.code === "23505") {
         const reason = err.constraint ?? "unique constraint";
-        console.warn(`   ⚠️  Cargo "${position.position}" (CIM ${position.member_id}) ignorado — conflito em: ${reason}`);
+        console.warn(
+          `   ⚠️  Cargo "${position.position}" (CIM ${position.member_id}) ignorado — conflito em: ${reason}`,
+        );
         skipped++;
       } else {
         throw err;
@@ -223,7 +261,9 @@ async function seedGobPositions() {
     }
   }
 
-  console.log(`   ✅ ${inserted} cargos inseridos, ${skipped} ignorados por conflito`);
+  console.log(
+    `   ✅ ${inserted} cargos inseridos, ${skipped} ignorados por conflito`,
+  );
 }
 
 async function seedAgenda() {
@@ -266,13 +306,22 @@ async function seedAgenda() {
           INSERT INTO agenda (id, title, event_date, event_time, location, type, status)
           VALUES ($1, $2, $3, $4, $5, $6, 'upcoming')
         `,
-        values: [ev.id, ev.title, ev.event_date, ev.event_time, ev.location, ev.type],
+        values: [
+          ev.id,
+          ev.title,
+          ev.event_date,
+          ev.event_time,
+          ev.location,
+          ev.type,
+        ],
       });
       inserted++;
     } catch (err) {
       if (err.code === "23505") {
         const reason = err.constraint ?? "unique constraint";
-        console.warn(`   ⚠️  Evento "${ev.id}" ignorado — conflito em: ${reason}`);
+        console.warn(
+          `   ⚠️  Evento "${ev.id}" ignorado — conflito em: ${reason}`,
+        );
         skipped++;
       } else {
         throw err;
@@ -280,7 +329,9 @@ async function seedAgenda() {
     }
   }
 
-  console.log(`   ✅ ${inserted} eventos inseridos, ${skipped} ignorados por conflito`);
+  console.log(
+    `   ✅ ${inserted} eventos inseridos, ${skipped} ignorados por conflito`,
+  );
 }
 
 async function seedExGreatMasters() {
@@ -318,13 +369,21 @@ async function seedExGreatMasters() {
           INSERT INTO ex_great_masters (id, name, start_year, end_year, photo_url)
           VALUES ($1, $2, $3, $4, $5)
         `,
-        values: [exGreatMaster.id, exGreatMaster.name, exGreatMaster.start_year, exGreatMaster.end_year, photo_url],
+        values: [
+          exGreatMaster.id,
+          exGreatMaster.name,
+          exGreatMaster.start_year,
+          exGreatMaster.end_year,
+          photo_url,
+        ],
       });
       inserted++;
     } catch (err) {
       if (err.code === "23505") {
         const reason = err.constraint ?? "unique constraint";
-        console.warn(`   ⚠️  Ex-mestre "${exGreatMaster.name}" ignorado — conflito em: ${reason}`);
+        console.warn(
+          `   ⚠️  Ex-mestre "${exGreatMaster.name}" ignorado — conflito em: ${reason}`,
+        );
         skipped++;
       } else {
         throw err;
@@ -332,7 +391,9 @@ async function seedExGreatMasters() {
     }
   }
 
-  console.log(`   ✅ ${inserted} ex-mestres inseridos, ${skipped} ignorados por conflito`);
+  console.log(
+    `   ✅ ${inserted} ex-mestres inseridos, ${skipped} ignorados por conflito`,
+  );
 }
 
 async function seedParamasonicEntities() {
@@ -400,13 +461,21 @@ async function seedParamasonicEntities() {
           INSERT INTO paramasonic_entities (id, number, name, type, city)
           VALUES ($1, $2, $3, $4, $5)
         `,
-        values: [entity.id, entity.number, entity.name, entity.type, entity.city],
+        values: [
+          entity.id,
+          entity.number,
+          entity.name,
+          entity.type,
+          entity.city,
+        ],
       });
       inserted++;
     } catch (err) {
       if (err.code === "23505") {
         const reason = err.constraint ?? "unique constraint";
-        console.warn(`   ⚠️  Entidade "${entity.name}" ignorada — conflito em: ${reason}`);
+        console.warn(
+          `   ⚠️  Entidade "${entity.name}" ignorada — conflito em: ${reason}`,
+        );
         skipped++;
       } else {
         throw err;
@@ -414,7 +483,9 @@ async function seedParamasonicEntities() {
     }
   }
 
-  console.log(`   ✅ ${inserted} entidades inseridas, ${skipped} ignoradas por conflito`);
+  console.log(
+    `   ✅ ${inserted} entidades inseridas, ${skipped} ignoradas por conflito`,
+  );
 }
 
 async function seedNews() {
@@ -516,16 +587,25 @@ async function seedNews() {
           VALUES ($1, $2, $3, $4, $5, $6::text[], $7, $8, 'published', $9, $10)
         `,
         values: [
-          noticia.id, noticia.title, noticia.summary, noticia.content,
-          noticia.category, noticia.keywords, noticia.lodge_id,
-          noticia.author_id, noticia.published_at, noticia.cover_url || null,
+          noticia.id,
+          noticia.title,
+          noticia.summary,
+          noticia.content,
+          noticia.category,
+          noticia.keywords,
+          noticia.lodge_id,
+          noticia.author_id,
+          noticia.published_at,
+          noticia.cover_url || null,
         ],
       });
       inserted++;
     } catch (err) {
       if (err.code === "23505") {
         const reason = err.constraint ?? "unique constraint";
-        console.warn(`   ⚠️  Notícia "${noticia.id}" ignorada — conflito em: ${reason}`);
+        console.warn(
+          `   ⚠️  Notícia "${noticia.id}" ignorada — conflito em: ${reason}`,
+        );
         skipped++;
       } else {
         throw err;
@@ -533,11 +613,13 @@ async function seedNews() {
     }
   }
 
-  console.log(`   ✅ ${inserted} notícias inseridas, ${skipped} ignoradas por conflito`);
+  console.log(
+    `   ✅ ${inserted} notícias inseridas, ${skipped} ignoradas por conflito`,
+  );
 
   const drafts = [
     {
-      id: "draft-visita-loja-esperanca",
+      id: "visita-loja-esperanca",
       title: "Visita do Grão-Mestre à Loja Esperança do Oriente",
       summary:
         "O Grão-Mestre Estadual realizou visita oficial à Loja Esperança do Oriente, em Parnaíba, reforçando os laços entre o GOB-PI e as lojas do interior.",
@@ -550,7 +632,7 @@ async function seedNews() {
       published_at: new Date().toISOString(),
     },
     {
-      id: "draft-acao-social-escola-publica",
+      id: "acao-social-escola-publica",
       title:
         "Maçons do GOB-PI doam materiais escolares para escola pública de Teresina",
       summary:
@@ -564,7 +646,7 @@ async function seedNews() {
       published_at: new Date().toISOString(),
     },
     {
-      id: "draft-novo-quadro-de-oficiais",
+      id: "novo-quadro-de-oficiais",
       title:
         "Loja Raul Serrano empossa novo quadro de oficiais para o biênio 2025-2026",
       summary:
@@ -592,16 +674,24 @@ async function seedNews() {
           VALUES ($1, $2, $3, $4, $5, $6::text[], $7, $8, 'draft', $9)
         `,
         values: [
-          draft.id, draft.title, draft.summary, draft.content,
-          draft.category, draft.keywords, draft.lodge_id,
-          draft.author_id, draft.published_at,
+          draft.id,
+          draft.title,
+          draft.summary,
+          draft.content,
+          draft.category,
+          draft.keywords,
+          draft.lodge_id,
+          draft.author_id,
+          draft.published_at,
         ],
       });
       draftInserted++;
     } catch (err) {
       if (err.code === "23505") {
         const reason = err.constraint ?? "unique constraint";
-        console.warn(`   ⚠️  Rascunho "${draft.id}" ignorado — conflito em: ${reason}`);
+        console.warn(
+          `   ⚠️  Rascunho "${draft.id}" ignorado — conflito em: ${reason}`,
+        );
         draftSkipped++;
       } else {
         throw err;
@@ -609,7 +699,9 @@ async function seedNews() {
     }
   }
 
-  console.log(`   ✅ ${draftInserted} rascunhos inseridos, ${draftSkipped} ignorados por conflito`);
+  console.log(
+    `   ✅ ${draftInserted} rascunhos inseridos, ${draftSkipped} ignorados por conflito`,
+  );
 }
 
 async function main() {

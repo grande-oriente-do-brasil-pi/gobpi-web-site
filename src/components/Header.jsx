@@ -156,7 +156,7 @@ export default function Header() {
               style={{ backgroundColor: "#C7DFF7" }}
             >
               <img
-                src="/images/gob.jpg"
+                src={img("gob.jpg")}
                 alt="Logo do GOB"
                 className="w-44 h-44 object-contain"
               />
@@ -184,7 +184,7 @@ export default function Header() {
               style={{ backgroundColor: "#C7DFF7" }}
             >
               <img
-                src="/images/gob-pi.jpg"
+                src={img("gob-pi.jpg")}
                 alt="Logo do GOB-PI"
                 className="w-40 h-40 object-contain"
               />

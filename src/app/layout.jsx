@@ -1,6 +1,7 @@
 import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import { img } from "@/lib/images";
 
 export const metadata = {
   title: {
@@ -25,7 +26,7 @@ export const metadata = {
     type: "website",
   },
   icons: {
-    icon: "/images/favicon.jpg",
+    icon: img("favicon.jpg"),
   },
 };
 
