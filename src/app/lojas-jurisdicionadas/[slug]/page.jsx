@@ -5,7 +5,6 @@ import {
   lodgesRepository,
   newsRepository,
   memberLodgesRepository,
-  membersRepository,
 } from "infra/repository";
 import NewsCard from "@/components/NewsCard";
 

@@ -28,7 +28,24 @@ async function findLodgeDirectory(lodgeId) {
   return result.rows ?? null;
 }
 
+async function findEstadualDeputies() {
+  const result = await database.query({
+    text: `SELECT m.name, ml.position, l.name as lodge_name, l.id as lodge_id
+      FROM member_lodges ml
+      INNER JOIN members m
+      on ml.member_id = m.id
+      INNER JOIN lodges l
+      on ml.lodge_id = l.id
+      WHERE left_at is null
+      and position = 'Deputado Estadual'
+      ORDER BY l.name`,
+    values: [],
+  });
+  return result.rows ?? null;
+}
+
 export default {
   findLodgeMembers,
   findLodgeDirectory,
+  findEstadualDeputies,
 };
