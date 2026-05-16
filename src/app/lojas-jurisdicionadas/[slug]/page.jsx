@@ -1,16 +1,25 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { MapPin, Phone, Mail, Calendar, BookOpen, Clock } from "lucide-react";
 import {
-  MapPin,
-  Phone,
-  Mail,
-  Calendar,
-  BookOpen,
-  Clock,
-  Users,
-} from "lucide-react";
-import { lodgesRepository, newsRepository } from "infra/repository";
+  lodgesRepository,
+  newsRepository,
+  memberLodgesRepository,
+  membersRepository,
+} from "infra/repository";
 import NewsCard from "@/components/NewsCard";
+
+const presentationOrder = [
+  "Venerável Mestre",
+  "1º Vigilante",
+  "2º Vigilante",
+  "Orador",
+  "Secretário",
+  "Tesoureiro",
+  "Chanceler",
+  "Deputado Federal",
+  "Deputado Estadual",
+];
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
@@ -43,6 +52,13 @@ export default async function LodgePage({ params }) {
   let lodgeNews = [];
   try {
     lodgeNews = await newsRepository.getByLodge(lodge.id, { limit: 5 });
+  } catch {
+    // DB indisponível
+  }
+
+  let diretoria = [];
+  try {
+    diretoria = await memberLodgesRepository.findLodgeDirectory(lodge.id);
   } catch {
     // DB indisponível
   }
@@ -176,15 +192,45 @@ export default async function LodgePage({ params }) {
 
             {/* Diretoria */}
             <section>
-              <div className="flex items-center gap-2 mb-4">
-                <Users size={18} className="text-gold" />
-                <h2 className="section-title mb-0">Diretoria</h2>
-              </div>
+              <h2 className="section-title mb-0">Diretoria</h2>
               <div className="w-12 h-1 bg-gold mb-6" />
-              <p className="text-gray-400 italic text-sm">
-                As informações da diretoria desta loja serão preenchidas em
-                breve.
-              </p>
+              <div className="grid sm:grid-cols-1 lg:grid-cols-1 gap-1 mb-6">
+                {(() => {
+                  const position = presentationOrder[0];
+                  const membro = diretoria.find((m) => m.position === position);
+                  return (
+                    <div
+                      key={position}
+                      className="card p-6 text-center flex flex-col"
+                    >
+                      <p className="text-xs text-gold font-semibold uppercase tracking-wide mb-1">
+                        {position}
+                      </p>
+                      <p className="text-gray-600 text-sm">
+                        {membro ? membro.name : "Cargo em aberto"}
+                      </p>
+                    </div>
+                  );
+                })()}
+              </div>
+              <div className="grid sm:grid-cols-2 lg:grid-cols-2 gap-1">
+                {presentationOrder.slice(1).map((position) => {
+                  const membro = diretoria.find((m) => m.position === position);
+                  return (
+                    <div
+                      key={position}
+                      className="card p-6 text-center flex flex-col"
+                    >
+                      <p className="text-xs text-gold font-semibold uppercase tracking-wide mb-1">
+                        {position}
+                      </p>
+                      <p className="text-gray-600 text-sm">
+                        {membro ? membro.name : "Cargo em aberto"}
+                      </p>
+                    </div>
+                  );
+                })}
+              </div>
             </section>
 
             {/* Notícias */}
