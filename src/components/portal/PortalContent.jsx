@@ -34,24 +34,28 @@ export default function PortalContent({
 
   const navItems = [
     {
-      section: "Conteúdo",
+      section: memberLodges.length > 0 || hasGobPosition ? "Conteúdo" : null,
       items: [
-        {
-          label: "Publicações",
-          isGroup: true,
-          children: [
-            { key: "nova-noticia", label: "Nova Notícia", icon: PenLine },
-            ...(hasGobPosition
-              ? [
-                  {
-                    key: "revisar",
-                    label: "Revisar Publicações",
-                    icon: ClipboardCheck,
-                  },
-                ]
-              : []),
-          ],
-        },
+        ...(memberLodges.length > 0 || hasGobPosition
+          ? [
+              {
+                label: "Publicações",
+                isGroup: true,
+                children: [
+                  { key: "nova-noticia", label: "Nova Notícia", icon: PenLine },
+                  ...(hasGobPosition
+                    ? [
+                        {
+                          key: "revisar",
+                          label: "Revisar Publicações",
+                          icon: ClipboardCheck,
+                        },
+                      ]
+                    : []),
+                ],
+              },
+            ]
+          : []),
       ],
     },
     {
@@ -83,7 +87,11 @@ export default function PortalContent({
                 label: "Lojas",
                 isGroup: true,
                 children: [
-                  { key: "listar-lojas", label: "Listar Lojas", icon: Building2 },
+                  {
+                    key: "listar-lojas",
+                    label: "Listar Lojas",
+                    icon: Building2,
+                  },
                   { key: "nova-loja", label: "Nova Loja", icon: PlusCircle },
                 ],
               },

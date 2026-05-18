@@ -15,7 +15,9 @@ export default async function PortalPage() {
   if (!session) redirect("/login");
 
   const { name, lodges = [], gobPosition } = session.user;
-  const hasPublishPermission = gobPosition || lodges.some((l) => l.position);
+  const PUBLISH_POSITIONS = ["Venerável Mestre", "Secretário", "Tesoureiro"];
+  const hasPublishPermission =
+    gobPosition || lodges.some((l) => PUBLISH_POSITIONS.includes(l.position));
 
   let boletins = [];
   let erroBoletins = null;
