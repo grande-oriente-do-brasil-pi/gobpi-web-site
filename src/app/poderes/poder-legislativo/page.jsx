@@ -317,7 +317,7 @@ const deputadosFallback = [
 export default async function PoderLegislativoPage() {
   let deputados = [];
   try {
-    deputados = await memberLodgesRepository.findEstadualDeputies();
+    deputados = await memberLodgesRepository.findAllEstadualDeputies();
   } catch {
     // DB indisponível
   }

@@ -7,7 +7,8 @@ async function findLodgeMembers(lodgeId) {
       INNER JOIN members m
       on ml.member_id = m.id
       WHERE lodge_id = $1
-      and left_at is null`,
+      and left_at is null
+      order by name asc`,
     values: [lodgeId],
   });
   return result.rows ?? null;
@@ -28,7 +29,7 @@ async function findLodgeDirectory(lodgeId) {
   return result.rows ?? null;
 }
 
-async function findEstadualDeputies() {
+async function findAllEstadualDeputies() {
   const result = await database.query({
     text: `SELECT m.name, ml.position, l.name as lodge_name, l.id as lodge_id
       FROM member_lodges ml
@@ -44,8 +45,28 @@ async function findEstadualDeputies() {
   return result.rows ?? null;
 }
 
+async function create({
+  member_id,
+  lodge_id,
+  is_primary,
+  position,
+  joined_at,
+  left_at,
+}) {
+  const result = await database.query({
+    text: `
+      INSERT INTO member_lodges (member_id, lodge_id, is_primary, position, joined_at, left_at)
+      VALUES ($1, $2, $3, $4, $5, $6)
+      RETURNING *
+    `,
+    values: [member_id, lodge_id, is_primary, position, joined_at, left_at],
+  });
+  return result.rows[0];
+}
+
 export default {
   findLodgeMembers,
   findLodgeDirectory,
-  findEstadualDeputies,
+  findAllEstadualDeputies,
+  create,
 };

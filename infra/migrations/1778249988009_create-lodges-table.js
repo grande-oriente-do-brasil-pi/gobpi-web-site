@@ -10,7 +10,7 @@ exports.up = (pgm) => {
     rite: { type: "varchar(255)", notNull: true },
     slug: { type: "varchar(255)", notNull: true, unique: true },
     status: { type: "varchar(20)", notNull: true, default: "'active'" },
-    founding_date: { type: "date" },
+    founding_date: { type: "timestamp" },
     region: { type: "varchar(100)" },
     state: { type: "varchar(50)" },
     city: { type: "varchar(100)" },

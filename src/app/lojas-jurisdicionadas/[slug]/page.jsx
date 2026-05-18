@@ -50,7 +50,10 @@ export default async function LodgePage({ params }) {
 
   let lodgeNews = [];
   try {
-    lodgeNews = await newsRepository.getByLodge(lodge.id, { limit: 5 });
+    lodgeNews = await newsRepository.getPublished({
+      lodge_id: lodge.id,
+      limit: 5,
+    });
   } catch {
     // DB indisponível
   }

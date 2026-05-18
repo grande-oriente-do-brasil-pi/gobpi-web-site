@@ -58,7 +58,7 @@ export default async function HomePage() {
   try {
     [upcomingEvents, latestNews, totalMembers, totalLodges, totalCities] =
       await Promise.all([
-        eventsRepository.getUpcomingEvents({ limit: 5 }),
+        eventsRepository.getUpcoming({ limit: 5 }),
         newsRepository.getPublished({ limit: 5 }),
         membersRepository.countActive(),
         lodgesRepository.countActive(),

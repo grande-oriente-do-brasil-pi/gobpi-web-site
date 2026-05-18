@@ -3,7 +3,11 @@
 import { createHash } from "node:crypto";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { membersRepository, semiannualWordsRepository } from "infra/repository";
+import {
+  membersRepository,
+  semiannualWordsRepository,
+  gobPositionsRepository,
+} from "infra/repository";
 
 function hashWord(word) {
   return createHash("sha256").update(word.trim().toLowerCase()).digest("hex");
@@ -27,7 +31,7 @@ export async function loginAction(prevState, formData) {
       membersRepository.findById(cim),
       semiannualWordsRepository.getTwoMostRecent(),
       membersRepository.getMemberLodges(cim),
-      membersRepository.getGobPosition(cim),
+      gobPositionsRepository.getGobPosition(cim),
     ]);
   } catch {
     return { error: "Erro ao conectar ao servidor. Tente novamente." };

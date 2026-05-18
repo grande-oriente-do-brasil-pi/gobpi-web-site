@@ -1,6 +1,6 @@
 import database from "../database.js";
 
-async function getUpcomingEvents({ limit = 5 } = {}) {
+async function getUpcoming({ limit = 5 } = {}) {
   const result = await database.query({
     text: `
       SELECT id, title, description, event_date, event_time, location, type, status
@@ -15,7 +15,7 @@ async function getUpcomingEvents({ limit = 5 } = {}) {
   return result.rows;
 }
 
-async function getAllEvents({ limit = 20, offset = 0 } = {}) {
+async function getAll({ limit = 20, offset = 0 } = {}) {
   const result = await database.query({
     text: `
       SELECT id, title, description, event_date, event_time, location, type, status
@@ -28,7 +28,7 @@ async function getAllEvents({ limit = 20, offset = 0 } = {}) {
   return result.rows;
 }
 
-async function createEvent({
+async function create({
   id,
   title,
   description,
@@ -58,4 +58,4 @@ async function createEvent({
   return result.rows[0];
 }
 
-export default { getUpcomingEvents, getAllEvents, createEvent };
+export default { getUpcoming, getAll, create };

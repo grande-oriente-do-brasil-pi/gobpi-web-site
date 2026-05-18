@@ -1,0 +1,79 @@
+import database from "infra/database";
+import { hashPassword } from "src/lib/password";
+import { membersRepository, lodgesRepository } from "infra/repository";
+
+export async function truncateDatabase(tables) {
+  await database.query(`TRUNCATE TABLE ${tables} CASCADE`);
+}
+
+export async function createMember(options = {}) {
+  const defaultData = {
+    id: Math.floor(Math.random() * 900000),
+    name: "Any Name",
+    degree: "Aprendiz Maçom",
+    status: "active",
+    telephone_number: "any_phone_number",
+    email: "any_email@gmail.com",
+    password: await hashPassword("password123"),
+    initiation_date: "2024-01-01",
+    elevation_date: "2024-01-01",
+    exaltation_date: "2024-01-01",
+    installation_date: "2024-01-01",
+    title: null,
+    obs: null,
+  };
+  if (options.password) {
+    options.password = await hashPassword(options.password);
+  }
+  const memberData = { ...defaultData, ...options };
+  const result = await membersRepository.create(memberData);
+  return result;
+}
+
+export async function createLodge(options = {}) {
+  const defaultData = {
+    id: Math.floor(Math.random() * 900000),
+    name: "Any Lodge Name",
+    cnpj: String(Math.floor(Math.random() * 90000000000000) + 10000000000000),
+    rite: "any_rite",
+    status: "active",
+    founding_date: "2024-01-01",
+    region: "any_region",
+    state: "any_state",
+    city: "any_city",
+    email: "any_email@gmail.com",
+    phone: "any_phone_number",
+    meeting_day: "any_meeting_day",
+    meeting_frequency: "any_meeting_frequency",
+    about: "any_about",
+    address: {
+      zip_code: "any_zip_code",
+      street_name: "any_street_name",
+      street_number: "any_street_number",
+      neighborhood: "any_neighborhood",
+    },
+  };
+
+  defaultData.slug = `any-lodge-name-${defaultData.id}`;
+  const lodgeData = { ...defaultData, ...options };
+  return lodgesRepository.create(lodgeData);
+}
+
+export async function createMemberLodge({
+  member_id,
+  lodge_id,
+  is_primary = false,
+  position = null,
+  joined_at = new Date().toISOString(),
+  left_at = null,
+} = {}) {
+  const result = await database.query({
+    text: `
+      INSERT INTO member_lodges (member_id, lodge_id, is_primary, position, joined_at, left_at)
+      VALUES ($1, $2, $3, $4, $5, $6)
+      RETURNING *
+    `,
+    values: [member_id, lodge_id, is_primary, position, joined_at, left_at],
+  });
+  return result.rows[0];
+}

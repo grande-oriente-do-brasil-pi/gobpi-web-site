@@ -1,7 +1,6 @@
 "use server";
 
 import { getServerSession } from "next-auth";
-import { redirect } from "next/navigation";
 import { randomUUID } from "node:crypto";
 import sanitizeHtml from "sanitize-html";
 import { authOptions } from "@/lib/auth";
@@ -105,7 +104,7 @@ export async function createNewsAction(_prevState, formData) {
   }
 
   try {
-    await newsRepository.insert({
+    await newsRepository.create({
       id,
       title,
       summary,

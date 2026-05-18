@@ -75,19 +75,6 @@ async function search(query, { limit = 12, offset = 0 } = {}) {
   return result.rows;
 }
 
-async function getByLodge(lodgeId, { limit = 10 } = {}) {
-  const result = await database.query({
-    text: `
-      ${BASE_SELECT}
-      WHERE n.status = 'published' AND n.lodge_id = $1
-      ORDER BY n.published_at DESC
-      LIMIT $2
-    `,
-    values: [lodgeId, limit],
-  });
-  return result.rows;
-}
-
 async function countPublished({ categoria = null, lodgeId = null } = {}) {
   const conditions = ["status = 'published'"];
   const values = [];
@@ -119,7 +106,7 @@ async function getLodgesWithNews() {
   return result.rows;
 }
 
-async function insert({
+async function create({
   id,
   title,
   summary,
@@ -132,12 +119,13 @@ async function insert({
   author_id,
   published_at,
 }) {
-  await database.query({
+  const result = await database.query({
     text: `
       INSERT INTO news
         (id, title, summary, content, cover_url, category, keywords,
          status, lodge_id, author_id, published_at)
       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)
+      RETURNING *
     `,
     values: [
       id,
@@ -153,6 +141,8 @@ async function insert({
       published_at ?? null,
     ],
   });
+
+  return result.rows[0];
 }
 
 async function getDrafts() {
@@ -167,20 +157,20 @@ async function getDrafts() {
 }
 
 async function updateStatus(id, status, result = null) {
-  await database.query({
-    text: `UPDATE news SET status = $1, result = $3, updated_at = current_timestamp WHERE id = $2`,
+  const updatedNews = await database.query({
+    text: `UPDATE news SET status = $1, result = $3, updated_at = current_timestamp WHERE id = $2 RETURNING *`,
     values: [status, id, result],
   });
+  return updatedNews.rows[0] ?? null;
 }
 
 export default {
   getPublished,
   findById,
   search,
-  getByLodge,
   countPublished,
   getLodgesWithNews,
-  insert,
+  create,
   getDrafts,
   updateStatus,
 };

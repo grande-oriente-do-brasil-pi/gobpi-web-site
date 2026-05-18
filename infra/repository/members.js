@@ -1,9 +1,23 @@
 import database from "../database.js";
 
-async function findById(cim) {
+const UPDATABLE_FIELDS = [
+  "name",
+  "degree",
+  "status",
+  "telephone_number",
+  "email",
+  "initiation_date",
+  "elevation_date",
+  "exaltation_date",
+  "installation_date",
+  "title",
+  "obs",
+];
+
+async function findById(id) {
   const result = await database.query({
     text: `SELECT id, name, degree, status, password FROM members WHERE id = $1 AND status = 'active'`,
-    values: [cim],
+    values: [id],
   });
   return result.rows[0] ?? null;
 }
@@ -13,7 +27,8 @@ async function findByIdFull(id) {
     text: `
       SELECT id, name, degree, status, telephone_number, email,
              initiation_date::text, elevation_date::text,
-             exaltation_date::text, installation_date::text
+             exaltation_date::text, installation_date::text,
+             title, obs
       FROM members WHERE id = $1
     `,
     values: [id],
@@ -21,7 +36,7 @@ async function findByIdFull(id) {
   return result.rows[0] ?? null;
 }
 
-async function getMemberLodges(cim) {
+async function getMemberLodges(id) {
   const result = await database.query({
     text: `
       SELECT l.id, l.name, ml.position, ml.is_primary, ml.joined_at, ml.left_at
@@ -30,21 +45,9 @@ async function getMemberLodges(cim) {
       WHERE ml.member_id = $1 AND ml.left_at IS NULL
       ORDER BY ml.is_primary DESC, l.name ASC
     `,
-    values: [cim],
+    values: [id],
   });
   return result.rows;
-}
-
-async function getGobPosition(cim) {
-  const result = await database.query({
-    text: `
-      SELECT position
-      FROM gob_positions
-      WHERE member_id = $1
-    `,
-    values: [cim],
-  });
-  return result.rows[0]?.position ?? null;
 }
 
 async function countActive() {
@@ -75,7 +78,7 @@ async function getAll() {
   return result.rows;
 }
 
-async function insert({
+async function create({
   id,
   name,
   degree,
@@ -90,11 +93,12 @@ async function insert({
   title,
   obs,
 }) {
-  await database.query({
+  const result = await database.query({
     text: `
       INSERT INTO members (id, name, degree, status, telephone_number, email, password,
         initiation_date, elevation_date, exaltation_date, installation_date, title, obs)
       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)
+      RETURNING *
     `,
     values: [
       id,
@@ -112,47 +116,26 @@ async function insert({
       obs ?? null,
     ],
   });
+  return result.rows[0];
 }
 
-async function update(
-  id,
-  {
-    name,
-    degree,
-    status,
-    telephone_number,
-    email,
-    initiation_date,
-    elevation_date,
-    exaltation_date,
-    installation_date,
-    title,
-    obs,
-  },
-) {
-  await database.query({
+async function update(id, fields) {
+  const entries = UPDATABLE_FIELDS.filter((f) => f in fields);
+  if (entries.length === 0) return findById(id);
+
+  const setClauses = entries.map((f, i) => `${f}=$${i + 2}`).join(", ");
+  const values = [id, ...entries.map((f) => fields[f])];
+
+  const result = await database.query({
     text: `
       UPDATE members
-      SET name=$2, degree=$3, status=$4, telephone_number=$5, email=$6, title=$11, obs=$12,
-          initiation_date=$7, elevation_date=$8, exaltation_date=$9, installation_date=$10,
-          updated_at=current_timestamp
+      SET ${setClauses}, updated_at=current_timestamp
       WHERE id=$1
+      RETURNING *
     `,
-    values: [
-      id,
-      name,
-      degree,
-      status,
-      telephone_number ?? null,
-      email ?? null,
-      initiation_date ?? null,
-      elevation_date ?? null,
-      exaltation_date ?? null,
-      installation_date ?? null,
-      title ?? null,
-      obs ?? null,
-    ],
+    values,
   });
+  return result.rows[0] ?? null;
 }
 
 async function updatePassword(id, hash) {
@@ -199,29 +182,14 @@ async function setMemberLodges(memberId, lodges) {
   }
 }
 
-async function setGobPosition(memberId, position) {
-  await database.query({
-    text: `DELETE FROM gob_positions WHERE member_id = $1`,
-    values: [memberId],
-  });
-  if (position) {
-    await database.query({
-      text: `INSERT INTO gob_positions (member_id, position) VALUES ($1, $2)`,
-      values: [memberId, position],
-    });
-  }
-}
-
 export default {
   findById,
   findByIdFull,
   getMemberLodges,
-  getGobPosition,
   countActive,
   getAll,
-  insert,
+  create,
   update,
   setMemberLodges,
-  setGobPosition,
   updatePassword,
 };

@@ -2,7 +2,7 @@
 
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
-import { membersRepository } from "infra/repository";
+import { membersRepository, gobPositionsRepository } from "infra/repository";
 import { hashPassword } from "@/lib/password";
 
 const DEGREES = ["Aprendiz", "Companheiro", "Mestre"];
@@ -85,10 +85,12 @@ export async function createMemberAction(_prev, formData) {
     return { error: "CIM, nome e grau são obrigatórios." };
   if (!DEGREES.includes(degree)) return { error: "Grau inválido." };
 
-  const password = await hashPassword(`${normalizeFirst(name)}${id}`.toLowerCase());
+  const password = await hashPassword(
+    `${normalizeFirst(name)}${id}`.toLowerCase(),
+  );
 
   try {
-    await membersRepository.insert({
+    await membersRepository.create({
       id,
       name,
       degree,
@@ -102,7 +104,7 @@ export async function createMemberAction(_prev, formData) {
       password,
     });
     if (lodges.length > 0) await membersRepository.setMemberLodges(id, lodges);
-    await membersRepository.setGobPosition(id, gob_position);
+    await gobPositionsRepository.create(id, gob_position);
   } catch (err) {
     if (err.code === "23505" && err.constraint?.includes("position"))
       return { error: "Esse cargo já está ocupado por outro membro." };
@@ -120,7 +122,9 @@ export async function resetPasswordAction(id) {
   const member = await membersRepository.findByIdFull(id);
   if (!member) return { error: "Membro não encontrado." };
 
-  const hash = await hashPassword(`${normalizeFirst(member.name)}${id}`.toLowerCase());
+  const hash = await hashPassword(
+    `${normalizeFirst(member.name)}${id}`.toLowerCase(),
+  );
 
   try {
     await membersRepository.updatePassword(id, hash);
@@ -168,7 +172,7 @@ export async function updateMemberAction(_prev, formData) {
       installation_date,
     });
     await membersRepository.setMemberLodges(id, lodges);
-    await membersRepository.setGobPosition(id, gob_position);
+    await gobPositionsRepository.create(id, gob_position);
   } catch (err) {
     if (err.code === "23505" && err.constraint?.includes("position"))
       return { error: "Esse cargo já está ocupado por outro membro." };

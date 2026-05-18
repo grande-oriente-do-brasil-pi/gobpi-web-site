@@ -2,7 +2,11 @@ import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import { createHash } from "node:crypto";
 import { verifyPassword } from "@/lib/password";
-import { membersRepository, semiannualWordsRepository } from "infra/repository";
+import {
+  membersRepository,
+  semiannualWordsRepository,
+  gobPositionsRepository,
+} from "infra/repository";
 
 function hashWord(word) {
   return createHash("sha256").update(word.trim().toLowerCase()).digest("hex");
@@ -30,7 +34,7 @@ export const authOptions = {
             membersRepository.findById(cim),
             semiannualWordsRepository.getTwoMostRecent(),
             membersRepository.getMemberLodges(cim),
-            membersRepository.getGobPosition(cim),
+            gobPositionsRepository.getGobPosition(cim),
           ]);
         } catch {
           throw new Error("Erro ao conectar ao servidor. Tente novamente.");

@@ -1,8 +1,26 @@
 import database from "../database.js";
 
+const UPDATABLE_FIELDS = [
+  "name",
+  "cnpj",
+  "rite",
+  "slug",
+  "status",
+  "founding_date",
+  "region",
+  "state",
+  "city",
+  "email",
+  "phone",
+  "meeting_day",
+  "meeting_frequency",
+  "about",
+  "address",
+];
+
 async function getAll() {
   const result = await database.query(`
-    SELECT id, name, rite, slug, status, founding_date, region, state, city,email, phone,
+    SELECT id, name, cnpj, rite, slug, status, founding_date::text, region, state, city, email, phone,
            meeting_day, meeting_frequency, about, address
     FROM lodges
     ORDER BY id ASC
@@ -13,7 +31,7 @@ async function getAll() {
 async function findBySlug(slug) {
   const result = await database.query({
     text: `
-      SELECT id, name, rite, slug, status, founding_date, region, state, city, email, phone,
+      SELECT id, name, cnpj, rite, slug, status, founding_date::text, region, state, city, email, phone,
              meeting_day, meeting_frequency, about, address
       FROM lodges
       WHERE slug = $1
@@ -36,48 +54,76 @@ async function findById(id) {
   return result.rows[0] ?? null;
 }
 
-async function insert({
-  id, name, cnpj, rite, slug, status, founding_date, region, state, city,
-  email, phone, meeting_day, meeting_frequency, about, address,
+async function create({
+  id,
+  name,
+  cnpj,
+  rite,
+  slug,
+  status,
+  founding_date,
+  region,
+  state,
+  city,
+  email,
+  phone,
+  meeting_day,
+  meeting_frequency,
+  about,
+  address,
 }) {
-  await database.query({
+  const result = await database.query({
     text: `
       INSERT INTO lodges (id, name, cnpj, rite, slug, status, founding_date, region, state, city,
                           email, phone, meeting_day, meeting_frequency, about, address)
       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16)
+      RETURNING *
     `,
     values: [
-      id, name, cnpj, rite, slug, status ?? "active",
-      founding_date ?? null, region ?? null, state ?? null, city ?? null,
-      email ?? null, phone ?? null, meeting_day ?? null, meeting_frequency ?? null,
+      id,
+      name,
+      cnpj,
+      rite,
+      slug,
+      status ?? "active",
+      founding_date ?? null,
+      region ?? null,
+      state ?? null,
+      city ?? null,
+      email ?? null,
+      phone ?? null,
+      meeting_day ?? null,
+      meeting_frequency ?? null,
       about ?? null,
-      address ?? { zip_code: null, street_name: null, street_number: null, neighborhood: null },
+      address ?? {
+        zip_code: null,
+        street_name: null,
+        street_number: null,
+        neighborhood: null,
+      },
     ],
   });
+
+  return result.rows[0];
 }
 
-async function update(
-  id,
-  { name, cnpj, rite, slug, status, founding_date, region, state, city,
-    email, phone, meeting_day, meeting_frequency, about, address },
-) {
-  await database.query({
+async function update(id, fields) {
+  const entries = UPDATABLE_FIELDS.filter((f) => f in fields);
+  if (entries.length === 0) return findById(id);
+
+  const setClauses = entries.map((f, i) => `${f}=$${i + 2}`).join(", ");
+  const values = [id, ...entries.map((f) => fields[f])];
+
+  const result = await database.query({
     text: `
       UPDATE lodges
-      SET name=$2, cnpj=$3, rite=$4, slug=$5, status=$6, founding_date=$7,
-          region=$8, state=$9, city=$10, email=$11, phone=$12,
-          meeting_day=$13, meeting_frequency=$14, about=$15, address=$16,
-          updated_at=current_timestamp
+      SET ${setClauses}, updated_at=current_timestamp
       WHERE id=$1
+      RETURNING *
     `,
-    values: [
-      id, name, cnpj, rite, slug, status,
-      founding_date ?? null, region ?? null, state ?? null, city ?? null,
-      email ?? null, phone ?? null, meeting_day ?? null, meeting_frequency ?? null,
-      about ?? null,
-      address ?? { zip_code: null, street_name: null, street_number: null, neighborhood: null },
-    ],
+    values,
   });
+  return result.rows[0] ?? null;
 }
 
 async function countActive() {
@@ -94,4 +140,12 @@ async function countDistinctCities() {
   return parseInt(result.rows[0].count, 10);
 }
 
-export default { getAll, findBySlug, findById, insert, update, countActive, countDistinctCities };
+export default {
+  getAll,
+  findBySlug,
+  findById,
+  create,
+  update,
+  countActive,
+  countDistinctCities,
+};

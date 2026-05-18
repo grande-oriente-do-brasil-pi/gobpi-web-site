@@ -52,7 +52,7 @@ export async function POST(request) {
   const hashedPassword = password ? await hashPassword(password) : null;
 
   try {
-    await membersRepository.insert({
+    await membersRepository.create({
       id,
       name,
       degree,

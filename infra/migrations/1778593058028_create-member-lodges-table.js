@@ -19,8 +19,8 @@ exports.up = (pgm) => {
     },
     position: { type: "varchar(255)" },
     is_primary: { type: "boolean", notNull: true, default: "false" },
-    joined_at: { type: "date" },
-    left_at: { type: "date" },
+    joined_at: { type: "timestamp" },
+    left_at: { type: "timestamp" },
     created_at: {
       type: "timestamp",
       notNull: true,

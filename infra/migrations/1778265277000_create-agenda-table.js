@@ -12,7 +12,7 @@ exports.up = (pgm) => {
       references: "lodges(id)",
       onDelete: "SET NULL",
     },
-    event_date: { type: "date", notNull: true },
+    event_date: { type: "timestamp", notNull: true },
     event_time: { type: "time" },
     location: { type: "varchar(255)" },
     type: {
@@ -23,7 +23,7 @@ exports.up = (pgm) => {
     status: {
       type: "varchar(20)",
       notNull: true,
-      default: "'upcoming'",
+      default: "upcoming",
     },
     created_at: {
       type: "timestamp",

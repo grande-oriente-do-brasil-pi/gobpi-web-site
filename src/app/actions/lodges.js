@@ -85,7 +85,7 @@ export async function createLodgeAction(_prev, formData) {
   const slug = slugify(data.name);
 
   try {
-    await lodgesRepository.insert({ ...data, slug });
+    await lodgesRepository.create({ ...data, slug });
   } catch (err) {
     if (err.code === "23505" && err.constraint?.includes("cnpj"))
       return { error: "CNPJ já cadastrado." };
