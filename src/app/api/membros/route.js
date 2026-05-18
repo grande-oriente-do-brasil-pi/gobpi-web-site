@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { membersRepository } from "infra/repository";
+import { hashPassword } from "@/lib/password";
 
-const SECRET = process.env.MIGRATIONS_SECRET;
+const SECRET = process.env.NEXTAUTH_SECRET;
 
 function isAuthorized(request) {
   if (!SECRET) return false;
@@ -27,14 +28,45 @@ export async function POST(request) {
     return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
   }
 
-  const { id, name, degree, status, telephone_number, email, password,
-    initiation_date, elevation_date, exaltation_date, installation_date } = body;
+  const {
+    id,
+    name,
+    degree,
+    status,
+    telephone_number,
+    email,
+    password,
+    initiation_date,
+    elevation_date,
+    exaltation_date,
+    installation_date,
+    title,
+    obs,
+  } = body;
   if (!id || !name || !degree)
-    return NextResponse.json({ error: "id, name e degree são obrigatórios" }, { status: 400 });
+    return NextResponse.json(
+      { error: "id, name e degree são obrigatórios" },
+      { status: 400 },
+    );
+
+  const hashedPassword = password ? await hashPassword(password) : null;
 
   try {
-    await membersRepository.insert({ id, name, degree, status, telephone_number, email, password,
-      initiation_date, elevation_date, exaltation_date, installation_date });
+    await membersRepository.insert({
+      id,
+      name,
+      degree,
+      status,
+      telephone_number,
+      email,
+      password: hashedPassword,
+      initiation_date,
+      elevation_date,
+      exaltation_date,
+      installation_date,
+      title,
+      obs,
+    });
     return NextResponse.json({ success: true }, { status: 201 });
   } catch (err) {
     if (err.code === "23505")

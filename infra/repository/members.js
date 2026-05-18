@@ -87,12 +87,14 @@ async function insert({
   elevation_date,
   exaltation_date,
   installation_date,
+  title,
+  obs,
 }) {
   await database.query({
     text: `
       INSERT INTO members (id, name, degree, status, telephone_number, email, password,
-        initiation_date, elevation_date, exaltation_date, installation_date)
-      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)
+        initiation_date, elevation_date, exaltation_date, installation_date, title, obs)
+      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)
     `,
     values: [
       id,
@@ -106,6 +108,8 @@ async function insert({
       elevation_date ?? null,
       exaltation_date ?? null,
       installation_date ?? null,
+      title ?? null,
+      obs ?? null,
     ],
   });
 }
@@ -122,12 +126,14 @@ async function update(
     elevation_date,
     exaltation_date,
     installation_date,
+    title,
+    obs,
   },
 ) {
   await database.query({
     text: `
       UPDATE members
-      SET name=$2, degree=$3, status=$4, telephone_number=$5, email=$6,
+      SET name=$2, degree=$3, status=$4, telephone_number=$5, email=$6, title=$11, obs=$12,
           initiation_date=$7, elevation_date=$8, exaltation_date=$9, installation_date=$10,
           updated_at=current_timestamp
       WHERE id=$1
@@ -143,6 +149,8 @@ async function update(
       elevation_date ?? null,
       exaltation_date ?? null,
       installation_date ?? null,
+      title ?? null,
+      obs ?? null,
     ],
   });
 }

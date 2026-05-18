@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { membersRepository } from "infra/repository";
 
-const SECRET = process.env.MIGRATIONS_SECRET;
+const SECRET = process.env.NEXTAUTH_SECRET;
 
 function isAuthorized(request) {
   if (!SECRET) return false;
@@ -46,6 +46,8 @@ export async function PUT(request, { params }) {
     elevation_date,
     exaltation_date,
     installation_date,
+    title,
+    obs,
   } = body;
   if (!name || !degree)
     return NextResponse.json(
@@ -57,13 +59,15 @@ export async function PUT(request, { params }) {
     await membersRepository.update(id, {
       name,
       degree,
-      status: status ?? "active",
+      status,
       telephone_number,
       email,
       initiation_date,
       elevation_date,
       exaltation_date,
       installation_date,
+      title,
+      obs,
     });
     return NextResponse.json({ success: true });
   } catch (err) {
