@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import bcrypt from "bcryptjs";
+import { hashPassword } from "../../src/lib/password.js";
 import { createRequire } from "node:module";
 import database from "../database.js";
 
@@ -115,7 +115,7 @@ async function seedMembers() {
   let skipped = 0;
 
   for (const member of members) {
-    const passwordHash = await bcrypt.hash(
+    const passwordHash = hashPassword(
       `${normalizeFirst(member.name)}${member.id}`.toLowerCase(),
       12,
     );
