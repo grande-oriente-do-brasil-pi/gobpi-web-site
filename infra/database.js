@@ -1,14 +1,13 @@
 import { Client, Pool } from "pg";
 
 function getDatabaseConfig() {
-  if (process.env.NODE_ENV === "production" && process.env.DATABASE_URL) {
+  if (process.env.DATABASE_URL) {
     return {
       connectionString: process.env.DATABASE_URL,
       ssl: { rejectUnauthorized: false },
     };
   }
   return {
-    connectionString: process.env.DATABASE_URL,
     host: process.env.POSTGRES_HOST || "localhost",
     port: process.env.POSTGRES_PORT || 5432,
     user: process.env.POSTGRES_USER || "local_user",

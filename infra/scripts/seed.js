@@ -1,12 +1,9 @@
-const { Client } = require("pg");
-const crypto = require("node:crypto");
-const bcrypt = require("bcryptjs");
+import crypto from "node:crypto";
+import bcrypt from "bcryptjs";
+import { createRequire } from "node:module";
+import database from "../database.js";
 
-function pepperPassword(password) {
-  const pepper = process.env.PASSWORD_PEPPER;
-  if (!pepper) throw new Error("PASSWORD_PEPPER não configurado no .env");
-  return crypto.createHmac("sha256", pepper).update(password).digest("hex");
-}
+const require = createRequire(import.meta.url);
 
 function normalizeFirst(name) {
   return name
@@ -14,24 +11,6 @@ function normalizeFirst(name) {
     .normalize("NFD")
     .replace(/[̀-ͯ]/g, "")
     .replace(/[^a-zA-Z0-9]/g, "");
-}
-
-const client = new Client({
-  host: process.env.POSTGRES_HOST || "localhost",
-  port: process.env.POSTGRES_PORT || 5432,
-  user: process.env.POSTGRES_USER || "local_user",
-  database: process.env.POSTGRES_DB || "local_db",
-  password: process.env.POSTGRES_PASSWORD || "local",
-});
-
-function toSlug(name) {
-  return name
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .replace(/[^a-z0-9\s-]/g, "")
-    .trim()
-    .replace(/\s+/g, "-");
 }
 
 function hashWord(word) {
@@ -50,7 +29,7 @@ async function seedLodges() {
 
   for (const lodge of lodges) {
     try {
-      await client.query({
+      await database.query({
         text: `
           INSERT INTO lodges (id, name, cnpj, rite, slug, status, founding_date, region, state, city, email, meeting_day, meeting_frequency, address)
           VALUES ($1, $2, $3, $4, $5, 'active', $6, $7, $8, $9, $10, $11, $12, $13::jsonb)
@@ -103,7 +82,7 @@ async function seedSemiannualWords() {
 
   for (const { word, semester } of words) {
     try {
-      await client.query({
+      await database.query({
         text: `
           INSERT INTO semiannual_words (word_hash, semester)
           VALUES ($1, $2)
@@ -142,7 +121,7 @@ async function seedMembers() {
     );
 
     try {
-      await client.query({
+      await database.query({
         text: `
           INSERT INTO members (id, name, status, degree, password, telephone_number, email, initiation_date, elevation_date, exaltation_date, installation_date, title, obs)
           VALUES ($1, $2, 'active', $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
@@ -191,7 +170,7 @@ async function seedMemberLodges() {
 
   for (const member of members) {
     try {
-      await client.query({
+      await database.query({
         text: `
           INSERT INTO member_lodges (member_id, lodge_id, is_primary, position)
           VALUES ($1, $2, $3, $4)
@@ -240,7 +219,7 @@ async function seedGobPositions() {
 
   for (const position of positions) {
     try {
-      await client.query({
+      await database.query({
         text: `
           INSERT INTO gob_positions (member_id, position)
           VALUES ($1, $2)
@@ -301,7 +280,7 @@ async function seedAgenda() {
 
   for (const ev of events) {
     try {
-      await client.query({
+      await database.query({
         text: `
           INSERT INTO agenda (id, title, event_date, event_time, location, type, status)
           VALUES ($1, $2, $3, $4, $5, $6, 'upcoming')
@@ -364,7 +343,7 @@ async function seedExGreatMasters() {
   for (const exGreatMaster of exGreatMasters) {
     const photo_url = `${process.env.R2_SITE_IMAGES_URL}/ex-grao-mestres/${exGreatMaster.name.toLowerCase().replace(/\s+/g, "_")}.png`;
     try {
-      await client.query({
+      await database.query({
         text: `
           INSERT INTO ex_great_masters (id, name, start_year, end_year, photo_url)
           VALUES ($1, $2, $3, $4, $5)
@@ -456,7 +435,7 @@ async function seedParamasonicEntities() {
 
   for (const entity of entities) {
     try {
-      await client.query({
+      await database.query({
         text: `
           INSERT INTO paramasonic_entities (id, number, name, type, city)
           VALUES ($1, $2, $3, $4, $5)
@@ -579,7 +558,7 @@ async function seedNews() {
 
   for (const noticia of news) {
     try {
-      await client.query({
+      await database.query({
         text: `
           INSERT INTO news
             (id, title, summary, content, category, keywords,
@@ -666,7 +645,7 @@ async function seedNews() {
 
   for (const draft of drafts) {
     try {
-      await client.query({
+      await database.query({
         text: `
           INSERT INTO news
             (id, title, summary, content, category, keywords,
@@ -705,7 +684,6 @@ async function seedNews() {
 }
 
 async function main() {
-  await client.connect();
   console.log("\n🌱 Iniciando seed do banco de dados (ambiente local)...\n");
 
   try {
@@ -722,8 +700,6 @@ async function main() {
   } catch (err) {
     console.error("\n❌ Erro durante o seed:", err.message);
     process.exit(1);
-  } finally {
-    await client.end();
   }
 }
 
