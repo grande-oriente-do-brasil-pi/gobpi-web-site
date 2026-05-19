@@ -1,6 +1,5 @@
 "use server";
 
-import { createHash } from "node:crypto";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import {
@@ -8,10 +7,7 @@ import {
   semiannualWordsRepository,
   gobPositionsRepository,
 } from "infra/repository";
-
-function hashWord(word) {
-  return createHash("sha256").update(word.trim().toLowerCase()).digest("hex");
-}
+import { hashPassword } from "src/lib/password.js";
 
 export async function loginAction(prevState, formData) {
   const cim = formData.get("cim")?.toString().trim();
@@ -45,7 +41,10 @@ export async function loginAction(prevState, formData) {
     return { error: "Cadastro inativo. Contate o GOB-PI." };
   }
 
-  const inputHash = hashWord(palavra);
+  const inputHash = hashPassword(palavra);
+  console.log("Input hash:", inputHash);
+  console.log(palavra);
+  console.log("Valid words:", validWords);
   const wordMatches = validWords.some((w) => w.word_hash === inputHash);
 
   if (!wordMatches) {

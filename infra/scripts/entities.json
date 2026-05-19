@@ -1,0 +1,51 @@
+[
+  {
+    "id": "1",
+    "name": "Capítulo Guardiões do Piauí",
+    "number": "370",
+    "type": "demolay",
+    "city": "Teresina"
+  },
+  {
+    "id": "2",
+    "name": "Capítulo Luis Ribeiro Gonçalves Neto",
+    "number": "371",
+    "type": "demolay",
+    "city": "Teresina"
+  },
+  {
+    "id": "3",
+    "name": "Pioneiras do Amor",
+    "number": "#01",
+    "type": "filhas-de-jo",
+    "city": "Simões"
+  },
+  {
+    "id": "4",
+    "name": "Estrelas do Oriente",
+    "number": "#02",
+    "type": "filhas-de-jo",
+    "city": "Picos"
+  },
+  {
+    "id": "5",
+    "name": "Filhas de Antares",
+    "number": "#03",
+    "type": "filhas-de-jo",
+    "city": "Teresina"
+  },
+  {
+    "id": "6",
+    "name": "Lírios do Delta",
+    "number": "#04",
+    "type": "filhas-de-jo",
+    "city": "Parnaíba"
+  },
+  {
+    "id": "7",
+    "name": "Flávia Nara",
+    "number": "#07",
+    "type": "filhas-de-jo",
+    "city": "Bom Jesus"
+  }
+]

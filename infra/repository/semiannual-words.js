@@ -10,7 +10,7 @@ async function getTwoMostRecent() {
   return result.rows;
 }
 
-async function createWord({ word_hash, semester }) {
+async function create({ word_hash, semester }) {
   const result = await database.query({
     text: `
       INSERT INTO semiannual_words (word_hash, semester)
@@ -23,4 +23,4 @@ async function createWord({ word_hash, semester }) {
   return result.rows[0];
 }
 
-export default { getTwoMostRecent, createWord };
+export default { getTwoMostRecent, create };

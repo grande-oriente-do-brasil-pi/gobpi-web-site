@@ -1,4 +1,4 @@
-import database from "infra/database";
+import database from "../database.js";
 
 async function getGobPosition(memberId) {
   const result = await database.query({

@@ -1,16 +1,11 @@
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
-import { createHash } from "node:crypto";
 import { verifyPassword } from "@/lib/password";
 import {
   membersRepository,
   semiannualWordsRepository,
   gobPositionsRepository,
 } from "infra/repository";
-
-function hashWord(word) {
-  return createHash("sha256").update(word.trim().toLowerCase()).digest("hex");
-}
 
 export const authOptions = {
   providers: [
@@ -48,10 +43,11 @@ export const authOptions = {
         const passwordOk = await verifyPassword(password, member.password);
         if (!passwordOk) throw new Error("Senha incorreta.");
 
-        const inputHash = hashWord(palavra);
-        if (!validWords.some((w) => w.word_hash === inputHash)) {
+        const wordChecks = await Promise.all(
+          validWords.map((w) => verifyPassword(palavra, w.word_hash)),
+        );
+        if (!wordChecks.some(Boolean))
           throw new Error("Palavra semestral incorreta.");
-        }
 
         return {
           id: member.id,

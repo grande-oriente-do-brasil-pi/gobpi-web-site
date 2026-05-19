@@ -11,7 +11,7 @@ describe("Semiannual Words Repository", () => {
       word_hash: "testhash123",
       semester: "2024-1",
     };
-    const createdWord = await semiannualWordsRepository.createWord(wordData);
+    const createdWord = await semiannualWordsRepository.create(wordData);
 
     expect(createdWord).toMatchObject({
       id: expect.any(Number),
@@ -21,7 +21,7 @@ describe("Semiannual Words Repository", () => {
   });
 
   it("should retrieve the two most recent semiannual words", async () => {
-    await semiannualWordsRepository.createWord({
+    await semiannualWordsRepository.create({
       word_hash: "testhash456",
       semester: "2024-2",
     });
