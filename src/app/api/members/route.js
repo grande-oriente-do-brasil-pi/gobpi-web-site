@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
-import { membersRepository } from "infra/repository";
-import { hashPassword } from "@/lib/password";
+import memberService from "src/services/members";
+import { createMemberSchema } from "src/lib/schemas/members.js";
+import { z } from "zod";
 
-const SECRET = process.env.NEXTAUTH_SECRET;
+const SECRET = process.env.API_KEY;
 
 function isAuthorized(request) {
   if (!SECRET) return false;
@@ -13,7 +14,7 @@ export async function GET(request) {
   if (!isAuthorized(request))
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-  const members = await membersRepository.getAll();
+  const members = await memberService.getAllMembers();
   return NextResponse.json(members);
 }
 
@@ -28,45 +29,25 @@ export async function POST(request) {
     return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
   }
 
-  const {
-    id,
-    name,
-    degree,
-    status,
-    telephone_number,
-    email,
-    password,
-    initiation_date,
-    elevation_date,
-    exaltation_date,
-    installation_date,
-    title,
-    obs,
-  } = body;
-  if (!id || !name || !degree)
+  const parsed = createMemberSchema.safeParse(body);
+
+  if (!parsed.success) {
+    const parsedError = z.treeifyError(parsed.error);
+    const a = Object.keys(parsedError);
+    console.log(a);
     return NextResponse.json(
-      { error: "id, name e degree são obrigatórios" },
+      {
+        errors: Object.keys(parsedError.properties).map((key) => ({
+          key: key,
+          message: parsedError.properties[key].errors[0],
+        })),
+      },
       { status: 400 },
     );
-
-  const hashedPassword = password ? await hashPassword(password) : null;
+  }
 
   try {
-    await membersRepository.create({
-      id,
-      name,
-      degree,
-      status,
-      telephone_number,
-      email,
-      password: hashedPassword,
-      initiation_date,
-      elevation_date,
-      exaltation_date,
-      installation_date,
-      title,
-      obs,
-    });
+    await memberService.createMember(parsed.data);
     return NextResponse.json({ success: true }, { status: 201 });
   } catch (err) {
     if (err.code === "23505")

@@ -40,7 +40,8 @@
     "pg": "^8.20.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "sanitize-html": "^2.17.3"
+    "sanitize-html": "^2.17.3",
+    "zod": "^4.4.3"
   },
   "devDependencies": {
     "autoprefixer": "^10",
