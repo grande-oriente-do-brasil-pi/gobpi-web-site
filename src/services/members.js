@@ -20,6 +20,10 @@ async function getMemberById(id) {
 }
 
 async function updateMember(id, memberData) {
+  const existingMember = await membersRepository.findById(id);
+  if (!existingMember) {
+    throw new Error("Membro não encontrado");
+  }
   if (memberData.password) {
     memberData.password = await hashPassword(memberData.password);
   }

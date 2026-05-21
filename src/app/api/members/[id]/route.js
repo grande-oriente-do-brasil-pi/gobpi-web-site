@@ -58,6 +58,9 @@ export async function PUT(request, { params }) {
     await memberService.updateMember(id, parsed.data);
     return NextResponse.json({ success: true });
   } catch (err) {
+    if (err.message === "Membro não encontrado") {
+      return NextResponse.json({ error: err.message }, { status: 404 });
+    }
     console.error(err);
     return NextResponse.json({ error: "Erro interno" }, { status: 500 });
   }

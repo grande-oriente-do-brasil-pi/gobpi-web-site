@@ -212,6 +212,21 @@ describe("Members Route", () => {
       expect(response.status).toBe(400);
     });
 
+    it("should return 404 if member not found", async () => {
+      const response = await fetch(`${memberURL}/nonexistent-id`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${process.env.API_KEY}`,
+        },
+        body: JSON.stringify({
+          name: "Updated Name",
+          degree: "Mestre Maçom",
+        }),
+      });
+      expect(response.status).toBe(404);
+    });
+
     it("should return 400 if any fields have bad format", async () => {
       const response = await fetch(`${memberURL}/${memberId}`, {
         method: "PUT",
