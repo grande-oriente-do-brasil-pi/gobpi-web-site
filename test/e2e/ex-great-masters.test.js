@@ -1,3 +1,9 @@
+import { truncateTables } from "../utils.js";
+
+beforeAll(async () => {
+  await truncateTables("ex_great_masters");
+});
+
 describe("Ex Great Masters route", () => {
   const exGreatMastersURL = `${process.env.LOCALHOST_URL}/api/ex-great-masters`;
 

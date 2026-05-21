@@ -1,8 +1,8 @@
-import { truncateDatabase } from "../../utils";
+import { truncateTables } from "../../utils";
 import { eventsRepository } from "infra/repository";
 
 beforeAll(async () => {
-  await truncateDatabase("agenda");
+  await truncateTables("agenda");
 });
 
 describe("Events Repository", () => {

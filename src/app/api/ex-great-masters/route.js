@@ -33,8 +33,7 @@ export async function POST(request) {
 
   if (!parsed.success) {
     const parsedError = z.treeifyError(parsed.error);
-    const a = Object.keys(parsedError);
-    console.log(a);
+
     return NextResponse.json(
       {
         errors: Object.keys(parsedError.properties).map((key) => ({

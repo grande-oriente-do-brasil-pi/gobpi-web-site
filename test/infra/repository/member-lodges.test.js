@@ -1,8 +1,8 @@
-import { truncateDatabase, createMember, createLodge } from "test/utils";
+import { truncateTables, createMember, createLodge } from "test/utils";
 import { memberLodgesRepository } from "infra/repository";
 
 beforeAll(async () => {
-  await truncateDatabase("member_lodges, members, lodges");
+  await truncateTables("member_lodges, members, lodges");
 });
 
 describe("Member Lodges Repository", () => {

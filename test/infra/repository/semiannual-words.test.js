@@ -1,9 +1,9 @@
-import { truncateDatabase } from "test/utils";
+import { truncateTables } from "test/utils";
 import { semiannualWordsRepository } from "infra/repository";
 
 describe("Semiannual Words Repository", () => {
   beforeAll(async () => {
-    await truncateDatabase("semiannual_words");
+    await truncateTables("semiannual_words");
   });
 
   it("should create a new semiannual word", async () => {

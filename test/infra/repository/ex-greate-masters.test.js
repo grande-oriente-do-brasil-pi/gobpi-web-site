@@ -1,9 +1,9 @@
-import { truncateDatabase } from "../../utils";
+import { truncateTables } from "../../utils";
 import { exGreatMastersRepository } from "infra/repository";
 
 describe("Ex Great Masters Repository", () => {
   beforeAll(async () => {
-    await truncateDatabase("ex_great_masters");
+    await truncateTables("ex_great_masters");
   });
 
   it("should create and retrieve ex great masters", async () => {

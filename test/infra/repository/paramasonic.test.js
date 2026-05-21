@@ -1,5 +1,5 @@
 import { paramasonicRepository } from "infra/repository";
-import { truncateDatabase } from "test/utils";
+import { truncateTables } from "test/utils";
 
 describe("Paramasonic Repository", () => {
   const paramasonicData = {
@@ -11,7 +11,7 @@ describe("Paramasonic Repository", () => {
   let createdEntity;
 
   beforeAll(async () => {
-    await truncateDatabase("paramasonic_entities");
+    await truncateTables("paramasonic_entities");
     createdEntity = await paramasonicRepository.create(paramasonicData);
   });
 

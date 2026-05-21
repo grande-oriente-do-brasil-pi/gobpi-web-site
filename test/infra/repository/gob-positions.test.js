@@ -1,12 +1,12 @@
 import { gobPositionsRepository } from "infra/repository";
-import { truncateDatabase, createLodge, createMember } from "test/utils";
+import { truncateTables, createLodge, createMember } from "test/utils";
 
 describe("Gob Positions Repository", () => {
   let lodge;
   let member;
 
   beforeAll(async () => {
-    await truncateDatabase("gob_positions, members, lodges");
+    await truncateTables("gob_positions, members, lodges");
     lodge = await createLodge({ id: 1234 });
     member = await createMember({ id: 1234, lodge_id: lodge.id });
   });

@@ -1,6 +1,6 @@
 import { membersRepository } from "infra/repository";
 import {
-  truncateDatabase,
+  truncateTables,
   createLodge,
   createMemberLodge,
   createMember,
@@ -8,7 +8,7 @@ import {
 
 describe("Members Repository", () => {
   beforeAll(async () => {
-    await truncateDatabase("members");
+    await truncateTables("members");
   });
 
   const memberData = {

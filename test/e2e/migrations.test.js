@@ -1,4 +1,4 @@
-import { dropDatabase } from "../../utils.js";
+import { dropDatabase } from "../utils.js";
 
 beforeAll(async () => {
   await dropDatabase();

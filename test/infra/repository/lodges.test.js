@@ -1,9 +1,9 @@
-import { truncateDatabase } from "test/utils";
+import { truncateTables } from "test/utils";
 import { lodgesRepository } from "infra/repository";
 
 describe("Lodges Repository", () => {
   beforeAll(async () => {
-    await truncateDatabase("lodges");
+    await truncateTables("lodges");
   });
 
   const lodgeData = {
