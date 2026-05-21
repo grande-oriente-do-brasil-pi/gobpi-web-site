@@ -1,0 +1,121 @@
+[
+  {
+    "id": "1",
+    "name": "Luiz Nódgi Nogueira",
+    "condition": "Eleito",
+    "start_year": 1970,
+    "end_year": 1975
+  },
+  {
+    "id": "2",
+    "name": "Itamar de Sousa Brito",
+    "condition": "Eleito",
+    "start_year": 1975,
+    "end_year": 1979
+  },
+  {
+    "id": "3",
+    "name": "Augusto José Fonseca de Castro",
+    "condition": "Eleito",
+    "start_year": 1979,
+    "end_year": 1982
+  },
+  {
+    "id": "4",
+    "name": "Manoel Wilson das Neves",
+    "condition": "em Exercício",
+    "start_year": 1982,
+    "end_year": 1983
+  },
+  {
+    "id": "5",
+    "name": "Bernardo de Sampaio Ferreira",
+    "condition": "Eleito",
+    "start_year": 1983,
+    "end_year": 1987
+  },
+  {
+    "id": "6",
+    "name": "Luiz Nódgi Nogueira Filho",
+    "condition": "Eleito",
+    "start_year": 1987,
+    "end_year": 1991
+  },
+  {
+    "id": "7",
+    "name": "Olésio Coutinho Filho",
+    "condition": "em Exercício",
+    "start_year": 1987,
+    "end_year": 1988
+  },
+  {
+    "id": "8",
+    "name": "Joaquim Rodrigo Maia Ferreira de Carvalho",
+    "condition": "Eleito",
+    "start_year": 1991,
+    "end_year": 1995
+  },
+  {
+    "id": "9",
+    "name": "José Leite Gondim Cavalcanti",
+    "condition": "Eleito",
+    "start_year": 1995,
+    "end_year": 1998
+  },
+  {
+    "id": "10",
+    "name": "Raimundo Bernardo Filho",
+    "condition": "em Exercício",
+    "start_year": 1998,
+    "end_year": 1999
+  },
+  {
+    "id": "11",
+    "name": "José Leite Gondim Cavalcanti",
+    "condition": "Eleito",
+    "start_year": 1999,
+    "end_year": 2003
+  },
+  {
+    "id": "12",
+    "name": "Antônio Odeon Batista",
+    "condition": "Eleito",
+    "start_year": 2003,
+    "end_year": 2007
+  },
+  {
+    "id": "13",
+    "name": "Roberto Carvalho Veloso",
+    "condition": "em Exercício",
+    "start_year": 2006,
+    "end_year": 2007
+  },
+  {
+    "id": "14",
+    "name": "Francisco José de Sousa",
+    "condition": "Eleito",
+    "start_year": 2007,
+    "end_year": 2011
+  },
+  {
+    "id": "15",
+    "name": "José Antônio Dias Soares e Silva",
+    "condition": "Eleito",
+    "start_year": 2015,
+    "end_year": 2019
+  },
+  {
+    "id": "16",
+    "name": "Noé Rodrigues de Holanda",
+    "condition": "Eleito",
+    "start_year": 2019,
+    "end_year": 2023
+  },
+  {
+    "id": "17",
+    "name": "Francisco Valdeci de Sousa Cavalcante",
+    "condition": "Eleito",
+    "start_year": 2023,
+    "end_year": 2027
+  }
+]

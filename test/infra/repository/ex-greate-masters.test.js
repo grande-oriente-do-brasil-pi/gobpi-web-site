@@ -8,7 +8,6 @@ describe("Ex Great Masters Repository", () => {
 
   it("should create and retrieve ex great masters", async () => {
     const exGreatMasterData = {
-      id: "test-egm-1",
       name: "Test Ex Great Master",
       start_year: 2020,
       end_year: 2024,
@@ -23,7 +22,7 @@ describe("Ex Great Masters Repository", () => {
     const retrievedEGMs = await exGreatMastersRepository.getAll();
     expect(Array.isArray(retrievedEGMs)).toBe(true);
     expect(retrievedEGMs.length).toBe(1);
-    expect(retrievedEGMs[0]).toHaveProperty("id", "test-egm-1");
+    expect(retrievedEGMs[0]).toHaveProperty("id");
     expect(retrievedEGMs[0]).toHaveProperty("name", "Test Ex Great Master");
     expect(retrievedEGMs[0].start_year).toEqual(2020);
     expect(retrievedEGMs[0].end_year).toEqual(2024);

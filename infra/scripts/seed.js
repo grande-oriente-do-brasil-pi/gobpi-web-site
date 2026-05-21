@@ -6,6 +6,7 @@ import membersLodges from "./member-lodges.json" with { type: "json" };
 import positions from "./gob-positions.json" with { type: "json" };
 import entities from "./entities.json" with { type: "json" };
 import news from "./news.json" with { type: "json" };
+import exGreatMasters from "./ex-great-masters.json" with { type: "json" };
 import {
   newsRepository,
   lodgesRepository,
@@ -48,27 +49,6 @@ const events = [
     event_time: "20:00",
     location: "Templo Maçônico, Parnaíba",
     type: "visit",
-  },
-];
-
-const exGreatMasters = [
-  {
-    id: "1",
-    name: "Antônio Dias",
-    start_year: 2015,
-    end_year: 2019,
-  },
-  {
-    id: "2",
-    name: "Noé",
-    start_year: 2019,
-    end_year: 2023,
-  },
-  {
-    id: "3",
-    name: "Francisco Valdeci de Sousa Cavalcante",
-    start_year: 2023,
-    end_year: 2027,
   },
 ];
 
