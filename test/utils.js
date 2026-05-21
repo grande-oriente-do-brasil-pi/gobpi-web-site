@@ -121,3 +121,49 @@ export async function createMemberAPI(options = {}) {
 
   return data;
 }
+
+export async function createLodgeAPI(options = {}) {
+  const defaultData = {
+    id: Math.floor(Math.random() * 900000),
+    name: "Any Lodge Name",
+    cnpj: String(Math.floor(Math.random() * 90000000000000) + 10000000000000),
+    rite: "Rito de York",
+    status: "active",
+    founding_date: "2024-01-01",
+    region: "capital",
+    state: "PI",
+    city: "any_city",
+    email: "any_email@gmail.com",
+    phone: "any_phone_number",
+    meeting_day: "segunda-feira",
+    meeting_frequency: "semanal",
+    about: "any_about",
+    address: {
+      zip_code: "any_zip_code",
+      street_name: "any_street_name",
+      street_number: "any_street_number",
+      neighborhood: "any_neighborhood",
+    },
+  };
+
+  defaultData.slug = `any-lodge-name-${defaultData.id}`;
+  const lodgeData = { ...defaultData, ...options };
+  const result = await fetch(`${process.env.LOCALHOST_URL}/api/lodges`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${process.env.API_KEY}`,
+    },
+    body: JSON.stringify(lodgeData),
+  });
+
+  const data = await result.json();
+
+  if (!result.ok) {
+    throw new Error(
+      `createLodgeAPI failed ${result.status}: ${JSON.stringify(data)}`,
+    );
+  }
+
+  return data;
+}

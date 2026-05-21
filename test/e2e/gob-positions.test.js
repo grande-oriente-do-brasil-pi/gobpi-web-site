@@ -108,7 +108,6 @@ describe("Gob Positions route", () => {
       });
       expect(response.status).toBe(200);
       const data = await response.json();
-      console.log(data);
       expect(data).toBe("Grão-Mestre Estadual Adjunto");
     });
   });
