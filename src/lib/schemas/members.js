@@ -37,4 +37,6 @@ const createMemberSchema = z.object({
     .optional(),
 });
 
-export { createMemberSchema };
+const updateMemberSchema = createMemberSchema.omit({ id: true }).partial();
+
+export { createMemberSchema, updateMemberSchema };

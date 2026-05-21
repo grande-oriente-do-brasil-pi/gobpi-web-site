@@ -22,7 +22,8 @@
     "migration:down": "node-pg-migrate down --migrations-dir=infra/migrations --envPath=.env.development",
     "wait-for-db": "node infra/scripts/wait-for-db-to-be-ready.js",
     "seed": "node -r dotenv/config infra/scripts/seed.js dotenv_config_path=.env.development",
-    "test": "jest --runInBand --forceExit"
+    "test": "jest --runInBand --forceExit",
+    "test:watch": "jest --watch --runInBand --forceExit"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1045.0",

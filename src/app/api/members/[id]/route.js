@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
-import { membersRepository } from "infra/repository";
+import memberService from "src/services/members";
+import { updateMemberSchema } from "src/lib/schemas/members.js";
+import { z } from "zod";
 
-const SECRET = process.env.NEXTAUTH_SECRET;
+const SECRET = process.env.API_KEY;
 
 function isAuthorized(request) {
   if (!SECRET) return false;
@@ -13,7 +15,7 @@ export async function GET(request, { params }) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const { id } = await params;
-  const member = await membersRepository.findById(id);
+  const member = await memberService.getMemberById(id);
   if (!member)
     return NextResponse.json(
       { error: "Membro não encontrado" },
@@ -36,39 +38,25 @@ export async function PUT(request, { params }) {
     return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
   }
 
-  const {
-    name,
-    degree,
-    status,
-    telephone_number,
-    email,
-    initiation_date,
-    elevation_date,
-    exaltation_date,
-    installation_date,
-    title,
-    obs,
-  } = body;
-  if (!name || !degree)
+  const parsed = updateMemberSchema.safeParse(body);
+
+  if (!parsed.success) {
+    const parsedError = z.treeifyError(parsed.error);
+    const a = Object.keys(parsedError);
+    console.log(a);
     return NextResponse.json(
-      { error: "name e degree são obrigatórios" },
+      {
+        errors: Object.keys(parsedError.properties).map((key) => ({
+          key: key,
+          message: parsedError.properties[key].errors[0],
+        })),
+      },
       { status: 400 },
     );
+  }
 
   try {
-    await membersRepository.update(id, {
-      name,
-      degree,
-      status,
-      telephone_number,
-      email,
-      initiation_date,
-      elevation_date,
-      exaltation_date,
-      installation_date,
-      title,
-      obs,
-    });
+    await memberService.updateMember(id, parsed.data);
     return NextResponse.json({ success: true });
   } catch (err) {
     console.error(err);

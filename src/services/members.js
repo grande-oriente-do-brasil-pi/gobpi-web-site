@@ -14,7 +14,21 @@ async function createMember(memberData) {
   });
 }
 
+async function getMemberById(id) {
+  const result = await membersRepository.findById(id);
+  return result;
+}
+
+async function updateMember(id, memberData) {
+  if (memberData.password) {
+    memberData.password = await hashPassword(memberData.password);
+  }
+  return await membersRepository.update(id, memberData);
+}
+
 export default {
   getAllMembers,
   createMember,
+  getMemberById,
+  updateMember,
 };
