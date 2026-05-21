@@ -1,12 +1,14 @@
 describe("Members Route", () => {
+  const memberURL = `${process.env.LOCALHOST_URL}/api/members`;
+
   describe("GET /api/members", () => {
     it("should return 401 if not authorized", async () => {
-      const response = await fetch(`${process.env.LOCALHOST_URL}/api/members`);
+      const response = await fetch(memberURL);
       expect(response.status).toBe(401);
     });
 
     it("should return a list of members if authorized", async () => {
-      const response = await fetch(`${process.env.LOCALHOST_URL}/api/members`, {
+      const response = await fetch(memberURL, {
         headers: { Authorization: `Bearer ${process.env.API_KEY}` },
       });
       expect(response.status).toBe(200);
@@ -18,7 +20,7 @@ describe("Members Route", () => {
   describe("POST /api/members", () => {
     let newMember;
     it("should return 401 if not authorized", async () => {
-      const response = await fetch(`${process.env.LOCALHOST_URL}/api/members`, {
+      const response = await fetch(memberURL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id: "123", name: "Test Member", degree: "1" }),
@@ -27,7 +29,7 @@ describe("Members Route", () => {
     });
 
     it("should return 400 if JSON is invalid", async () => {
-      const response = await fetch(`${process.env.LOCALHOST_URL}/api/members`, {
+      const response = await fetch(memberURL, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -39,7 +41,7 @@ describe("Members Route", () => {
     });
 
     it("should return 400 if required fields are missing or bad format", async () => {
-      const response = await fetch(`${process.env.LOCALHOST_URL}/api/members`, {
+      const response = await fetch(memberURL, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -105,7 +107,7 @@ describe("Members Route", () => {
         name: "Test Member",
         degree: "Aprendiz Maçom",
       };
-      const response = await fetch(`${process.env.LOCALHOST_URL}/api/members`, {
+      const response = await fetch(memberURL, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -119,7 +121,7 @@ describe("Members Route", () => {
     });
 
     it("should return 409 if CIM already exists", async () => {
-      const response = await fetch(`${process.env.LOCALHOST_URL}/api/members`, {
+      const response = await fetch(memberURL, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -135,25 +137,20 @@ describe("Members Route", () => {
 
   describe("GET /api/members/[id]", () => {
     it("should return 401 if not authorized", async () => {
-      const response = await fetch(
-        `${process.env.LOCALHOST_URL}/api/members/test-id`,
-      );
+      const response = await fetch(`${memberURL}/test-id`);
       expect(response.status).toBe(401);
     });
 
     it("should return 404 if member not found", async () => {
-      const response = await fetch(
-        `${process.env.LOCALHOST_URL}/api/members/nonexistent-id`,
-        {
-          headers: { Authorization: `Bearer ${process.env.API_KEY}` },
-        },
-      );
+      const response = await fetch(`${memberURL}/nonexistent-id`, {
+        headers: { Authorization: `Bearer ${process.env.API_KEY}` },
+      });
       expect(response.status).toBe(404);
     });
 
     it("should return member data if authorized and member exists", async () => {
       const memberId = `test-id-${Date.now()}`;
-      await fetch(`${process.env.LOCALHOST_URL}/api/members`, {
+      await fetch(memberURL, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -165,12 +162,9 @@ describe("Members Route", () => {
           degree: "Aprendiz Maçom",
         }),
       });
-      const response = await fetch(
-        `${process.env.LOCALHOST_URL}/api/members/${memberId}`,
-        {
-          headers: { Authorization: `Bearer ${process.env.API_KEY}` },
-        },
-      );
+      const response = await fetch(`${memberURL}/${memberId}`, {
+        headers: { Authorization: `Bearer ${process.env.API_KEY}` },
+      });
       expect(response.status).toBe(200);
       const member = await response.json();
       expect(member).toHaveProperty("id", memberId);
@@ -180,7 +174,7 @@ describe("Members Route", () => {
   describe("PUT /api/members/[id]", () => {
     const memberId = `test-id-${Date.now()}`;
     beforeAll(async () => {
-      await fetch(`${process.env.LOCALHOST_URL}/api/members`, {
+      await fetch(memberURL, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -195,54 +189,45 @@ describe("Members Route", () => {
     });
 
     it("should return 401 if not authorized", async () => {
-      const response = await fetch(
-        `${process.env.LOCALHOST_URL}/api/members/${memberId}`,
-        {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            name: "Updated Name",
-            degree: "Mestre Maçom",
-          }),
-        },
-      );
+      const response = await fetch(`${memberURL}/${memberId}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: "Updated Name",
+          degree: "Mestre Maçom",
+        }),
+      });
       expect(response.status).toBe(401);
     });
 
     it("should return 400 if json is invalid", async () => {
-      const response = await fetch(
-        `${process.env.LOCALHOST_URL}/api/members/${memberId}`,
-        {
-          method: "PUT",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${process.env.API_KEY}`,
-          },
-          body: "invalid json",
+      const response = await fetch(`${memberURL}/${memberId}`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${process.env.API_KEY}`,
         },
-      );
+        body: "invalid json",
+      });
       expect(response.status).toBe(400);
     });
 
     it("should return 400 if any fields have bad format", async () => {
-      const response = await fetch(
-        `${process.env.LOCALHOST_URL}/api/members/${memberId}`,
-        {
-          method: "PUT",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${process.env.API_KEY}`,
-          },
-          body: JSON.stringify({
-            email: "test",
-            initiation_date: "invalid-date",
-            elevation_date: "invalid-date",
-            exaltation_date: "invalid-date",
-            installation_date: "invalid-date",
-            password: "123",
-          }),
+      const response = await fetch(`${memberURL}/${memberId}`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${process.env.API_KEY}`,
         },
-      );
+        body: JSON.stringify({
+          email: "test",
+          initiation_date: "invalid-date",
+          elevation_date: "invalid-date",
+          exaltation_date: "invalid-date",
+          installation_date: "invalid-date",
+          password: "123",
+        }),
+      });
 
       const jsonResponse = await response.json();
 
@@ -279,20 +264,17 @@ describe("Members Route", () => {
     });
 
     it("should update member data if authorized and all fields are valid", async () => {
-      const response = await fetch(
-        `${process.env.LOCALHOST_URL}/api/members/${memberId}`,
-        {
-          method: "PUT",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${process.env.API_KEY}`,
-          },
-          body: JSON.stringify({
-            name: "Updated Name",
-            degree: "Mestre Maçom",
-          }),
+      const response = await fetch(`${memberURL}/${memberId}`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${process.env.API_KEY}`,
         },
-      );
+        body: JSON.stringify({
+          name: "Updated Name",
+          degree: "Mestre Maçom",
+        }),
+      });
       expect(response.status).toBe(200);
       const updatedMember = await response.json();
       expect(updatedMember).toHaveProperty("success", true);

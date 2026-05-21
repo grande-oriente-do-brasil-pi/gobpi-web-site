@@ -6,6 +6,10 @@ export async function truncateDatabase(tables) {
   await database.query(`TRUNCATE TABLE ${tables} CASCADE`);
 }
 
+export async function dropDatabase() {
+  return database.query(`DROP SCHEMA public CASCADE; CREATE SCHEMA public;`);
+}
+
 export async function createMember(options = {}) {
   const defaultData = {
     id: Math.floor(Math.random() * 900000),

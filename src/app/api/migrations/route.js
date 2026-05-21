@@ -3,12 +3,12 @@ import { runner } from "node-pg-migrate";
 import { join } from "node:path";
 import database from "infra/database.js";
 
-const NEXTAUTH_SECRET = process.env.NEXTAUTH_SECRET;
+const API_KEY = process.env.API_KEY;
 
 function isAuthorized(request) {
-  if (!NEXTAUTH_SECRET) return false;
+  if (!API_KEY) return false;
   const auth = request.headers.get("authorization");
-  return auth === `Bearer ${NEXTAUTH_SECRET}`;
+  return auth === `Bearer ${API_KEY}`;
 }
 
 const migrationOptions = {
