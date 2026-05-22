@@ -1,5 +1,7 @@
 import database from "../database.js";
 
+const UPDATABLE_FIELDS = ["is_primary", "position", "joined_at", "left_at"];
+
 async function findLodgeMembers(lodgeId) {
   const result = await database.query({
     text: `SELECT m.name, ml.position
@@ -45,6 +47,56 @@ async function findAllEstadualDeputies() {
   return result.rows ?? null;
 }
 
+async function findMembers({
+  limit = 20,
+  offset = 0,
+  member_id = null,
+  lodge_id = null,
+  position = null,
+  is_primary = null,
+  left_at = null,
+} = {}) {
+  const conditions = [];
+  const values = [];
+
+  if (member_id) {
+    values.push(member_id);
+    conditions.push(`member_id = $${values.length}`);
+  }
+  if (lodge_id) {
+    values.push(lodge_id);
+    conditions.push(`lodge_id = $${values.length}`);
+  }
+  if (position) {
+    values.push(position);
+    conditions.push(`position = $${values.length}`);
+  }
+  if (is_primary !== null) {
+    values.push(is_primary);
+    conditions.push(`is_primary = $${values.length}`);
+  }
+  if (left_at !== null) {
+    values.push(left_at);
+    conditions.push(`left_at = $${values.length}`);
+  }
+
+  values.push(limit, offset);
+
+  const where =
+    conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
+
+  const result = await database.query({
+    text: `
+      SELECT id, member_id, lodge_id, position, is_primary, joined_at, left_at
+      FROM member_lodges
+      ${where}
+      LIMIT $${values.length - 1} OFFSET $${values.length}
+    `,
+    values,
+  });
+  return result.rows;
+}
+
 async function create({
   member_id,
   lodge_id,
@@ -64,9 +116,56 @@ async function create({
   return result.rows[0];
 }
 
+async function update(member_id, lodge_id, fields) {
+  const entries = UPDATABLE_FIELDS.filter((f) => f in fields);
+  if (entries.length === 0) return findById(id);
+
+  const setClauses = entries.map((f, i) => `${f}=$${i + 3}`).join(", ");
+  const values = [member_id, lodge_id, ...entries.map((f) => fields[f])];
+
+  const result = await database.query({
+    text: `
+      UPDATE member_lodges
+      SET ${setClauses}, updated_at=current_timestamp
+      WHERE member_id=$1 AND lodge_id=$2
+      RETURNING *
+    `,
+    values,
+  });
+  return result.rows[0] ?? null;
+}
+
+async function deleteMemberLodge(memberId, lodgeId) {
+  const result = await database.query({
+    text: `
+      DELETE FROM member_lodges
+      WHERE member_id = $1 AND lodge_id = $2
+      RETURNING *
+    `,
+    values: [memberId, lodgeId],
+  });
+  return result.rows[0];
+}
+
+async function getById(memberId, lodgeId) {
+  const result = await database.query({
+    text: `
+      SELECT id, member_id, lodge_id, position, is_primary, joined_at, left_at
+      FROM member_lodges
+      WHERE member_id = $1 AND lodge_id = $2
+    `,
+    values: [memberId, lodgeId],
+  });
+  return result.rows[0] ?? null;
+}
+
 export default {
+  update,
+  create,
+  getById,
+  findMembers,
   findLodgeMembers,
   findLodgeDirectory,
+  deleteMemberLodge,
   findAllEstadualDeputies,
-  create,
 };

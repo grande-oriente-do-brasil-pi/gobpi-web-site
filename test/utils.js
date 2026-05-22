@@ -202,3 +202,34 @@ export async function createEventAPI(options = {}) {
 
   return data;
 }
+
+export async function createMemberLodgeAPI(options = {}) {
+  const defaultData = {
+    member_id: Math.floor(Math.random() * 900000).toString(),
+    lodge_id: Math.floor(Math.random() * 900000),
+    is_primary: false,
+    position: null,
+    joined_at: "2024-01-01",
+    left_at: null,
+  };
+
+  const memberLodgeData = { ...defaultData, ...options };
+  const result = await fetch(`${process.env.LOCALHOST_URL}/api/member-lodges`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${process.env.API_KEY}`,
+    },
+    body: JSON.stringify(memberLodgeData),
+  });
+
+  const data = await result.json();
+
+  if (!result.ok) {
+    throw new Error(
+      `createMemberLodgeAPI failed ${result.status}: ${JSON.stringify(data)}`,
+    );
+  }
+
+  return data;
+}
