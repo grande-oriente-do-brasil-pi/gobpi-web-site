@@ -167,3 +167,38 @@ export async function createLodgeAPI(options = {}) {
 
   return data;
 }
+
+export async function createEventAPI(options = {}) {
+  const defaultData = {
+    id: Math.floor(Math.random() * 900000),
+    title: "Event to Update",
+    description: "This event will be updated.",
+    event_date: new Date(new Date().getTime() + 48 * 60 * 60 * 1000)
+      .toISOString()
+      .slice(0, 10),
+    event_time: "18:00:00",
+    location: "Test Location",
+    type: "Eventos",
+    status: "upcoming",
+  };
+
+  const eventData = { ...defaultData, ...options };
+  const result = await fetch(`${process.env.LOCALHOST_URL}/api/events`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${process.env.API_KEY}`,
+    },
+    body: JSON.stringify(eventData),
+  });
+
+  const data = await result.json();
+
+  if (!result.ok) {
+    throw new Error(
+      `createEventAPI failed ${result.status}: ${JSON.stringify(data)}`,
+    );
+  }
+
+  return data;
+}
