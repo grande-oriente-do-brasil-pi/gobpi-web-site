@@ -21,6 +21,8 @@ import {
 } from "infra/repository";
 import { getGobNews } from "@/lib/gobNews";
 
+export const revalidate = 3600; // regenera em background a cada 1h
+
 function calcYears() {
   const now = new Date();
   let years = now.getFullYear() - 1970;
