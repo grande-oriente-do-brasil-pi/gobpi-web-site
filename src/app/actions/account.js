@@ -12,23 +12,34 @@ export async function updateProfileAction(_prev, formData) {
   const name = formData.get("name")?.toString().trim();
   const email = formData.get("email")?.toString().trim() || null;
   const telephone_number = formData.get("telephone_number")?.toString().trim() || null;
+  const degree = formData.get("degree")?.toString().trim() || null;
+  const title = formData.get("title")?.toString().trim() || null;
+  const obs = formData.get("obs")?.toString().trim() || null;
+  const initiation_date = formData.get("initiation_date")?.toString() || null;
+  const elevation_date = formData.get("elevation_date")?.toString() || null;
+  const exaltation_date = formData.get("exaltation_date")?.toString() || null;
+  const installation_date = formData.get("installation_date")?.toString() || null;
 
   if (!name) return { error: "O nome é obrigatório." };
 
   const member = await membersRepository.findByIdFull(session.user.cim);
   if (!member) return { error: "Membro não encontrado." };
 
+  const isAdmin = !!session.user.gobPosition;
+
   try {
     await membersRepository.update(session.user.cim, {
       name,
       email,
       telephone_number,
-      degree: member.degree,
+      obs,
       status: member.status,
-      initiation_date: member.initiation_date,
-      elevation_date: member.elevation_date,
-      exaltation_date: member.exaltation_date,
-      installation_date: member.installation_date,
+      title: isAdmin ? title : member.title,
+      degree:            isAdmin ? (degree || member.degree)         : member.degree,
+      initiation_date:   isAdmin ? initiation_date                   : member.initiation_date,
+      elevation_date:    isAdmin ? elevation_date                    : member.elevation_date,
+      exaltation_date:   isAdmin ? exaltation_date                   : member.exaltation_date,
+      installation_date: isAdmin ? installation_date                 : member.installation_date,
     });
   } catch (err) {
     console.error(err);

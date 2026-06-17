@@ -18,7 +18,7 @@ export default async function MaconsPage() {
   return (
     <>
       <div className="bg-gradient-to-br from-primary to-primary-dark py-12">
-        <div className="max-w-5xl mx-auto px-4">
+        <div className="max-w-7xl mx-auto px-4">
           <p className="text-gold text-xs font-semibold uppercase tracking-[0.2em] mb-2">
             Gestão
           </p>
@@ -27,7 +27,7 @@ export default async function MaconsPage() {
       </div>
 
       <section className="py-10 bg-white min-h-[60vh]">
-        <div className="max-w-5xl mx-auto px-4">
+        <div className="max-w-7xl mx-auto px-4">
           <div className="flex items-center justify-between mb-8">
             <Link
               href="/portal"

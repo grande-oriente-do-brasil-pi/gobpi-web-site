@@ -15,16 +15,28 @@ const RITES = [
   "Rito Schröder",
 ];
 const DAYS = [
-  "Segunda",
-  "Terça",
-  "Quarta",
-  "Quinta",
-  "Sexta",
-  "Sábado",
-  "Domingo",
+  { value: "segunda-feira", label: "Segunda-feira" },
+  { value: "terça-feira",   label: "Terça-feira" },
+  { value: "quarta-feira",  label: "Quarta-feira" },
+  { value: "quinta-feira",  label: "Quinta-feira" },
+  { value: "sexta-feira",   label: "Sexta-feira" },
+  { value: "sábado",        label: "Sábado" },
 ];
-const FREQUENCIES = ["Semanal", "Quinzenal", "Mensal", "Bimestral"];
-const STATES = ["PI"];
+const FREQUENCIES = [
+  { value: "semanal",    label: "Semanal" },
+  { value: "quinzenal",  label: "Quinzenal" },
+  { value: "mensal",     label: "Mensal" },
+];
+const REGIONS = [
+  { value: "capital", label: "Capital" },
+  { value: "sul",     label: "Sul" },
+  { value: "norte",   label: "Norte" },
+];
+const STATES = [
+  "AC","AL","AP","AM","BA","CE","DF","ES","GO","MA","MT","MS",
+  "MG","PA","PB","PR","PE","PI","RJ","RN","RS","RO","RR","SC",
+  "SP","SE","TO",
+];
 
 function Field({ label, required, children }) {
   return (
@@ -119,6 +131,7 @@ export default function LodgeForm({ lodge }) {
             >
               <option value="active">Ativa</option>
               <option value="inactive">Inativa</option>
+              <option value="suspended">Suspensa</option>
             </select>
           </Field>
         </div>
@@ -188,9 +201,7 @@ export default function LodgeForm({ lodge }) {
             >
               <option value="">Selecione...</option>
               {STATES.map((s) => (
-                <option key={s} value={s}>
-                  {s}
-                </option>
+                <option key={s} value={s}>{s}</option>
               ))}
             </select>
           </Field>
@@ -203,13 +214,16 @@ export default function LodgeForm({ lodge }) {
             />
           </Field>
           <Field label="Região">
-            <input
+            <select
               name="region"
-              type="text"
               defaultValue={lodge?.region ?? ""}
-              placeholder="Ex: Norte"
               className={INPUT}
-            />
+            >
+              <option value="">Selecione...</option>
+              {REGIONS.map((r) => (
+                <option key={r.value} value={r.value}>{r.label}</option>
+              ))}
+            </select>
           </Field>
         </div>
 
@@ -269,9 +283,7 @@ export default function LodgeForm({ lodge }) {
             >
               <option value="">Selecione...</option>
               {DAYS.map((d) => (
-                <option key={d} value={d}>
-                  {d}
-                </option>
+                <option key={d.value} value={d.value}>{d.label}</option>
               ))}
             </select>
           </Field>
@@ -283,9 +295,7 @@ export default function LodgeForm({ lodge }) {
             >
               <option value="">Selecione...</option>
               {FREQUENCIES.map((f) => (
-                <option key={f} value={f}>
-                  {f}
-                </option>
+                <option key={f.value} value={f.value}>{f.label}</option>
               ))}
             </select>
           </Field>

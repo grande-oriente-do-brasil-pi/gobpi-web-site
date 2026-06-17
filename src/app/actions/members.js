@@ -5,7 +5,7 @@ import { authOptions } from "@/lib/auth";
 import { membersRepository, gobPositionsRepository } from "infra/repository";
 import { hashPassword } from "@/lib/password";
 
-const DEGREES = ["Aprendiz", "Companheiro", "Mestre"];
+const DEGREES = ["Aprendiz Maçom", "Companheiro Maçom", "Mestre Maçom", "Mestre Instalado"];
 
 function normalizeFirst(name) {
   return name
@@ -34,6 +34,8 @@ function parseFormData(formData) {
   const installation_date =
     formData.get("installation_date")?.toString() || null;
   const gob_position = formData.get("gob_position")?.toString().trim() || null;
+  const title = formData.get("title")?.toString().trim() || null;
+  const obs = formData.get("obs")?.toString().trim() || null;
 
   // lodges: submitted as lodge_ids[] (multiple), lodge_primary (single value), lodge_position_[id]
   const lodge_ids = formData.getAll("lodge_ids").map((v) => v.toString());
@@ -57,6 +59,8 @@ function parseFormData(formData) {
     exaltation_date,
     installation_date,
     gob_position,
+    title,
+    obs,
     lodges,
   };
 }
@@ -78,6 +82,8 @@ export async function createMemberAction(_prev, formData) {
     exaltation_date,
     installation_date,
     gob_position,
+    title,
+    obs,
     lodges,
   } = parseFormData(formData);
 
@@ -101,6 +107,8 @@ export async function createMemberAction(_prev, formData) {
       elevation_date,
       exaltation_date,
       installation_date,
+      title,
+      obs,
       password,
     });
     if (lodges.length > 0) await membersRepository.setMemberLodges(id, lodges);
@@ -152,6 +160,8 @@ export async function updateMemberAction(_prev, formData) {
     exaltation_date,
     installation_date,
     gob_position,
+    title,
+    obs,
     lodges,
   } = parseFormData(formData);
 
@@ -170,6 +180,8 @@ export async function updateMemberAction(_prev, formData) {
       elevation_date,
       exaltation_date,
       installation_date,
+      title,
+      obs,
     });
     await membersRepository.setMemberLodges(id, lodges);
     await gobPositionsRepository.create(id, gob_position);

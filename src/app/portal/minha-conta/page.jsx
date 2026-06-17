@@ -12,7 +12,10 @@ export default async function MinhaContaPage() {
   const session = await getServerSession(authOptions);
   if (!session?.user?.cim) redirect("/login");
 
-  const member = await membersRepository.findByIdFull(session.user.cim).catch(() => null);
+  const [member, lodges] = await Promise.all([
+    membersRepository.findByIdFull(session.user.cim).catch(() => null),
+    membersRepository.getMemberLodges(session.user.cim).catch(() => []),
+  ]);
   if (!member) redirect("/portal");
 
   return (
@@ -35,7 +38,7 @@ export default async function MinhaContaPage() {
           >
             <ArrowLeft size={14} /> Voltar ao portal
           </Link>
-          <AccountForm member={member} />
+          <AccountForm member={member} lodges={lodges} gobPosition={session.user.gobPosition ?? null} />
         </div>
       </section>
     </>

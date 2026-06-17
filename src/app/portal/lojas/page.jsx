@@ -3,7 +3,8 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { authOptions } from "@/lib/auth";
 import { lodgesRepository } from "infra/repository";
-import { ArrowLeft, Building2, PlusCircle, Pencil } from "lucide-react";
+import { ArrowLeft, Building2, PlusCircle } from "lucide-react";
+import LojasFilter from "@/components/portal/LojasFilter";
 
 export const metadata = { title: "Lojas" };
 
@@ -46,50 +47,7 @@ export default async function LojasPage() {
               <p>Nenhuma loja cadastrada.</p>
             </div>
           ) : (
-            <div className="overflow-x-auto rounded-xl border border-gray-100 shadow-sm">
-              <table className="w-full text-sm">
-                <thead className="bg-gray-50 text-xs uppercase tracking-wide text-gray-500 border-b border-gray-100">
-                  <tr>
-                    <th className="px-5 py-3 text-left">ID</th>
-                    <th className="px-5 py-3 text-left">Nome</th>
-                    <th className="px-5 py-3 text-left">Rito</th>
-                    <th className="px-5 py-3 text-left">Status</th>
-                    <th className="px-5 py-3 text-left">Cidade</th>
-                    <th className="px-5 py-3 text-left">Estado</th>
-                    <th className="px-5 py-3 text-left">Dia / Freq.</th>
-                    <th className="px-5 py-3" />
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-50">
-                  {lodges.map((l) => (
-                    <tr key={l.id} className="hover:bg-gray-50 transition-colors">
-                      <td className="px-5 py-3 font-mono text-gray-500">{l.id}</td>
-                      <td className="px-5 py-3 font-medium text-primary">{l.name}</td>
-                      <td className="px-5 py-3 text-gray-600">{l.rite}</td>
-                      <td className="px-5 py-3">
-                        <span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${l.status === "active" ? "bg-green-50 text-green-700" : "bg-red-50 text-red-600"}`}>
-                          {l.status === "active" ? "Ativa" : "Inativa"}
-                        </span>
-                      </td>
-                      <td className="px-5 py-3 text-gray-500">{l.city ?? "—"}</td>
-                      <td className="px-5 py-3 text-gray-500">{l.state ?? "—"}</td>
-                      <td className="px-5 py-3 text-xs text-gray-500">
-                        {l.meeting_day ?? "—"}
-                        {l.meeting_frequency && <span className="text-gray-400 ml-1">/ {l.meeting_frequency}</span>}
-                      </td>
-                      <td className="px-5 py-3">
-                        <Link
-                          href={`/portal/lojas/${l.id}`}
-                          className="inline-flex items-center gap-1 text-xs text-gold hover:text-gold-dark font-semibold transition-colors"
-                        >
-                          <Pencil size={12} /> Editar
-                        </Link>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <LojasFilter lodges={lodges} />
           )}
         </div>
       </section>
