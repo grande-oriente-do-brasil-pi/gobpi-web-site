@@ -51,7 +51,7 @@ export default async function LodgePage({ params }) {
   let lodgeNews = [];
   try {
     lodgeNews = await newsRepository.getPublished({
-      lodge_id: lodge.id,
+      lodgeId: lodge.id,
       limit: 5,
     });
   } catch {
@@ -275,7 +275,7 @@ export default async function LodgePage({ params }) {
                           : ""
                       }
                       category={n.category}
-                      href={`/noticias/${n.slug}`}
+                      href={`/noticias/${n.id}`}
                       coverUrl={n.cover_url}
                       featured={i === 0 && lodgeNews.length > 2}
                     />

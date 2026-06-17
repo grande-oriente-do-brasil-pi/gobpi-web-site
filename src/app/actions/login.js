@@ -42,9 +42,6 @@ export async function loginAction(prevState, formData) {
   }
 
   const inputHash = hashPassword(palavra);
-  console.log("Input hash:", inputHash);
-  console.log(palavra);
-  console.log("Valid words:", validWords);
   const wordMatches = validWords.some((w) => w.word_hash === inputHash);
 
   if (!wordMatches) {

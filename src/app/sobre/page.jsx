@@ -3,6 +3,8 @@ import { ArrowRight } from "lucide-react";
 import { exGreatMastersRepository } from "infra/repository";
 import MemberAvatar from "@/components/MemberAvatar";
 
+export const dynamic = "force-dynamic";
+
 export const metadata = {
   title: "O GOB-PI",
   description:

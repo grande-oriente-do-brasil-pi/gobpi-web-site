@@ -7,8 +7,6 @@ import { Search, MapPin, BookOpen, Calendar } from "lucide-react";
 export default function LodgeSearch({ lodges }) {
   const [query, setQuery] = useState("");
 
-  console.log(lodges);
-
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return lodges;
