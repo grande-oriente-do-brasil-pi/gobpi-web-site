@@ -118,7 +118,7 @@ export default async function RevisaoDetalhe({ params }) {
             <p className="text-sm font-semibold text-gray-500 mb-4">
               Ação de revisão
             </p>
-            <ReviewActions newsId={noticia.id} />
+            <ReviewActions news={noticia} />
           </div>
         </div>
       </section>

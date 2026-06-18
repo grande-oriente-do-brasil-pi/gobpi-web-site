@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { CheckCircle, XCircle, Loader2, AlertTriangle } from "lucide-react";
+import { CheckCircle, XCircle, Loader2, AlertTriangle, Pencil } from "lucide-react";
 import { publishNewsAction, denyNewsAction } from "@/app/actions/news";
+import NewsForm from "./NewsForm";
 
 const DENIAL_REASONS = [
   "Imagens inapropriadas",
@@ -14,18 +15,19 @@ const DENIAL_REASONS = [
   "Outro",
 ];
 
-export default function ReviewActions({ newsId }) {
+export default function ReviewActions({ news }) {
   const router = useRouter();
   const [loading, setLoading] = useState(null);
   const [error, setError] = useState(null);
   const [showDenyForm, setShowDenyForm] = useState(false);
+  const [showEditForm, setShowEditForm] = useState(false);
   const [reason, setReason] = useState("");
 
   async function handlePublish() {
     setLoading("publish");
     setError(null);
     try {
-      const result = await publishNewsAction(newsId);
+      const result = await publishNewsAction(news.id);
       if (result?.error) {
         setError(result.error);
       } else {
@@ -44,7 +46,7 @@ export default function ReviewActions({ newsId }) {
     setLoading("deny");
     setError(null);
     try {
-      const result = await denyNewsAction(newsId, reason);
+      const result = await denyNewsAction(news.id, reason);
       if (result?.error) {
         setError(result.error);
       } else {
@@ -56,6 +58,19 @@ export default function ReviewActions({ newsId }) {
     } finally {
       setLoading(null);
     }
+  }
+
+  if (showEditForm) {
+    return (
+      <NewsForm
+        news={news}
+        initialOpen
+        onSaved={() => {
+          setShowEditForm(false);
+          router.refresh();
+        }}
+      />
+    );
   }
 
   return (
@@ -78,6 +93,15 @@ export default function ReviewActions({ newsId }) {
             <CheckCircle size={15} />
           )}
           Publicar
+        </button>
+
+        <button
+          onClick={() => setShowEditForm(true)}
+          disabled={!!loading}
+          className="flex items-center gap-2 px-6 py-2.5 bg-white border border-gray-200 text-gray-600 rounded-xl text-sm font-semibold hover:border-gold hover:text-gold disabled:opacity-60 transition-colors"
+        >
+          <Pencil size={15} />
+          Editar
         </button>
 
         <button

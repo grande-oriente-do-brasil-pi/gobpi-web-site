@@ -31,14 +31,14 @@ function Divider() {
   return <div className="w-px h-5 bg-gray-200 mx-1" />;
 }
 
-export default function RichTextEditor({ onChange, placeholder = "Escreva o conteúdo aqui…" }) {
+export default function RichTextEditor({ content = "", onChange, placeholder = "Escreva o conteúdo aqui…" }) {
   const editor = useEditor({
     extensions: [
       StarterKit.configure({ heading: { levels: [2, 3] } }),
       Underline,
     ],
     immediatelyRender: false,
-    content: "",
+    content,
     editorProps: {
       attributes: {
         class: "focus:outline-none min-h-[220px] px-4 py-3 text-sm text-primary leading-relaxed",

@@ -7,9 +7,10 @@ import {
   useEffect,
   useTransition,
 } from "react";
-import { createNewsAction } from "@/app/actions/news";
+import { createNewsAction, updateNewsAction } from "@/app/actions/news";
 import {
   PenLine,
+  Save,
   X,
   CheckCircle,
   AlertCircle,
@@ -65,6 +66,8 @@ export default function NewsForm({
   memberLodges = [],
   hasGobPosition = false,
   initialOpen = false,
+  news = null,
+  onSaved,
 }) {
   const [formKey, setFormKey] = useState(0);
   return (
@@ -74,6 +77,8 @@ export default function NewsForm({
       memberLodges={memberLodges}
       hasGobPosition={hasGobPosition}
       initialOpen={initialOpen}
+      news={news}
+      onSaved={onSaved}
     />
   );
 }
@@ -83,20 +88,35 @@ function NewsFormInner({
   memberLodges,
   hasGobPosition,
   initialOpen = false,
+  news,
+  onSaved,
 }) {
+  const isEdit = !!news;
   const [open, setOpen] = useState(initialOpen);
-  const [state, formAction] = useActionState(createNewsAction, null);
+  const [state, formAction] = useActionState(
+    isEdit ? updateNewsAction : createNewsAction,
+    null,
+  );
   const [submitting, startTransition] = useTransition();
-  const [summaryLen, setSummaryLen] = useState(0);
+  const [summaryLen, setSummaryLen] = useState(news?.summary?.length ?? 0);
   const [previews, setPreviews] = useState([]);
   const [coverName, setCoverName] = useState("");
   const [compressing, setCompressing] = useState(false);
-  const [editorContent, setEditorContent] = useState("");
+  const [editorContent, setEditorContent] = useState(news?.content ?? "");
   const objectUrlsRef = useRef([]);
   const compressedFilesRef = useRef([]);
   const SUMMARY_MAX = 160;
 
   const pending = submitting || compressing;
+
+  useEffect(() => {
+    if (state?.success && isEdit) onSaved?.();
+  }, [state?.success, isEdit, onSaved]);
+
+  function handleClose() {
+    if (isEdit) onSaved?.();
+    else setOpen(false);
+  }
 
   useEffect(() => {
     return () => objectUrlsRef.current.forEach((u) => URL.revokeObjectURL(u));
@@ -138,7 +158,7 @@ function NewsFormInner({
     startTransition(() => formAction(formData));
   }
 
-  if (state?.success) {
+  if (state?.success && !isEdit) {
     return (
       <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
         <div className="bg-white rounded-2xl shadow-2xl p-8 text-center max-w-sm w-full mx-4">
@@ -179,11 +199,11 @@ function NewsFormInner({
     >
       <div className="flex items-center justify-between">
         <h3 className="font-serif font-bold text-primary text-lg">
-          Nova Notícia
+          {isEdit ? "Editar Notícia" : "Nova Notícia"}
         </h3>
         <button
           type="button"
-          onClick={() => setOpen(false)}
+          onClick={handleClose}
           className="text-gray-400 hover:text-gray-600 transition-colors"
         >
           <X size={18} />
@@ -197,6 +217,8 @@ function NewsFormInner({
         </div>
       )}
 
+      {isEdit && <input type="hidden" name="id" value={news.id} />}
+
       <div>
         <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">
           Título <span className="text-red-400">*</span>
@@ -205,27 +227,39 @@ function NewsFormInner({
           name="title"
           type="text"
           required
+          defaultValue={news?.title ?? ""}
           placeholder="Título da notícia"
           className="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm text-primary focus:outline-none focus:ring-2 focus:ring-gold/30 focus:border-gold transition-colors bg-white"
         />
       </div>
 
-      <div>
-        <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">
-          Publicar como
-        </label>
-        <select
-          name="lodge_id"
-          className="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm text-primary focus:outline-none focus:ring-2 focus:ring-gold/30 focus:border-gold transition-colors bg-white"
-        >
-          {hasGobPosition && <option value="">GOB-PI</option>}
-          {memberLodges.map((l) => (
-            <option key={l.id} value={l.id}>
-              {l.name}
-            </option>
-          ))}
-        </select>
-      </div>
+      {isEdit ? (
+        <div>
+          <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">
+            Publicado como
+          </label>
+          <p className="text-sm text-gray-500 bg-white border border-gray-200 rounded-lg px-4 py-2.5">
+            {news.lodge_name ?? "GOB-PI"}
+          </p>
+        </div>
+      ) : (
+        <div>
+          <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">
+            Publicar como
+          </label>
+          <select
+            name="lodge_id"
+            className="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm text-primary focus:outline-none focus:ring-2 focus:ring-gold/30 focus:border-gold transition-colors bg-white"
+          >
+            {hasGobPosition && <option value="">GOB-PI</option>}
+            {memberLodges.map((l) => (
+              <option key={l.id} value={l.id}>
+                {l.name}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
 
       <div>
         <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">
@@ -233,6 +267,7 @@ function NewsFormInner({
         </label>
         <select
           name="category"
+          defaultValue={news?.category ?? ""}
           className="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm text-primary focus:outline-none focus:ring-2 focus:ring-gold/30 focus:border-gold transition-colors bg-white"
         >
           <option value="">Sem categoria</option>
@@ -259,6 +294,7 @@ function NewsFormInner({
           name="summary"
           rows={2}
           maxLength={SUMMARY_MAX}
+          defaultValue={news?.summary ?? ""}
           placeholder="Breve descrição da notícia (aparece nos cards)"
           onChange={(e) => setSummaryLen(e.target.value.length)}
           className="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm text-primary focus:outline-none focus:ring-2 focus:ring-gold/30 focus:border-gold transition-colors bg-white resize-y"
@@ -270,12 +306,14 @@ function NewsFormInner({
           Conteúdo
         </label>
         <RichTextEditor
+          content={news?.content ?? ""}
           onChange={setEditorContent}
           placeholder="Escreva o conteúdo da notícia aqui…"
         />
       </div>
 
       {/* Upload de fotos */}
+      {!isEdit && (
       <div>
         <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">
           Fotos
@@ -362,6 +400,7 @@ function NewsFormInner({
           </>
         )}
       </div>
+      )}
 
       <div>
         <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">
@@ -373,6 +412,7 @@ function NewsFormInner({
         <input
           name="keywords"
           type="text"
+          defaultValue={news?.keywords?.join(", ") ?? ""}
           placeholder="maçonaria, GOB-PI, loja"
           className="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm text-primary focus:outline-none focus:ring-2 focus:ring-gold/30 focus:border-gold transition-colors bg-white"
         />
@@ -381,7 +421,7 @@ function NewsFormInner({
       <div className="flex items-center justify-end gap-3 pt-2 border-t border-gray-200">
         <button
           type="button"
-          onClick={() => setOpen(false)}
+          onClick={handleClose}
           className="px-4 py-2.5 text-sm text-gray-500 hover:text-primary transition-colors"
         >
           Cancelar
@@ -393,10 +433,18 @@ function NewsFormInner({
         >
           {pending ? (
             <Loader2 size={14} className="animate-spin" />
+          ) : isEdit ? (
+            <Save size={14} />
           ) : (
             <PenLine size={14} />
           )}
-          {compressing ? "Comprimindo…" : submitting ? "Enviando…" : "Publicar"}
+          {compressing
+            ? "Comprimindo…"
+            : submitting
+              ? "Enviando…"
+              : isEdit
+                ? "Salvar alterações"
+                : "Publicar"}
         </button>
       </div>
     </form>

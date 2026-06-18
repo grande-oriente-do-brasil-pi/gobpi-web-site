@@ -115,6 +115,47 @@ export async function createNewsAction(_prevState, formData) {
   return { success: true };
 }
 
+export async function updateNewsAction(_prevState, formData) {
+  const session = await getServerSession(authOptions);
+  if (!session?.user?.gobPosition)
+    return { error: "Sem permissão para editar notícias." };
+
+  const id = formData.get("id")?.toString();
+  const title = formData.get("title")?.toString().trim();
+  const summary = formData.get("summary")?.toString().trim() || null;
+  const rawContent = formData.get("content")?.toString().trim() || null;
+  const category = formData.get("category")?.toString() || null;
+  const keywordsRaw = formData.get("keywords")?.toString().trim();
+
+  if (!id) return { error: "Notícia inválida." };
+  if (!title) return { error: "O título é obrigatório." };
+
+  const content = rawContent
+    ? sanitizeHtml(rawContent, SANITIZE_OPTIONS)
+    : null;
+  const keywords = keywordsRaw
+    ? keywordsRaw
+        .split(",")
+        .map((k) => k.trim())
+        .filter(Boolean)
+    : [];
+
+  try {
+    await newsRepository.update(id, {
+      title,
+      summary,
+      content,
+      category,
+      keywords,
+    });
+  } catch (err) {
+    console.error(err);
+    return { error: "Erro ao atualizar a notícia. Tente novamente." };
+  }
+
+  return { success: true };
+}
+
 export async function publishNewsAction(id) {
   const session = await getServerSession(authOptions);
   if (!session?.user?.gobPosition)

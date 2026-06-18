@@ -145,6 +145,27 @@ async function create({
   return result.rows[0];
 }
 
+const UPDATABLE_FIELDS = ["title", "summary", "content", "category", "keywords"];
+
+async function update(id, fields) {
+  const entries = UPDATABLE_FIELDS.filter((f) => f in fields);
+  if (entries.length === 0) return findById(id, "draft");
+
+  const setClauses = entries.map((f, i) => `${f}=$${i + 2}`).join(", ");
+  const values = [id, ...entries.map((f) => fields[f])];
+
+  const result = await database.query({
+    text: `
+      UPDATE news
+      SET ${setClauses}, updated_at = current_timestamp
+      WHERE id = $1
+      RETURNING *
+    `,
+    values,
+  });
+  return result.rows[0] ?? null;
+}
+
 async function getDrafts() {
   const result = await database.query({
     text: `
@@ -172,5 +193,6 @@ export default {
   getLodgesWithNews,
   create,
   getDrafts,
+  update,
   updateStatus,
 };
