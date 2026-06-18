@@ -64,7 +64,7 @@ describe("Events Route", () => {
           }),
           expect.objectContaining({
             key: "type",
-            message: "Tipo é obrigatório. Use: Sessões Magnas ou Eventos",
+            message: "Tipo é obrigatório. Use: visit ou institutional",
           }),
           expect.objectContaining({
             key: "status",
@@ -90,7 +90,7 @@ describe("Events Route", () => {
             .slice(0, 10),
           event_time: "18:00:00",
           location: "Test Location",
-          type: "Eventos",
+          type: "institutional",
           status: "upcoming",
         }),
       });

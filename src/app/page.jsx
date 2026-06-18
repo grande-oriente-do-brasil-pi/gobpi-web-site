@@ -21,7 +21,7 @@ import {
 } from "infra/repository";
 import { getGobNews } from "@/lib/gobNews";
 
-export const revalidate = 3600; // regenera em background a cada 1h
+export const revalidate = 3600;
 
 function calcYears() {
   const now = new Date();
@@ -328,7 +328,7 @@ export default async function HomePage() {
               )}
 
               <Link
-                href="/administracao"
+                href="/agenda"
                 className="mt-6 flex items-center justify-center gap-2 text-sm font-semibold text-gold hover:text-gold-dark transition-colors"
               >
                 <CalendarDays size={14} /> Ver agenda completa

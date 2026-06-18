@@ -24,7 +24,7 @@ describe("Member Lodges Repository", () => {
       lodge_id: lodge.id,
       is_primary: true,
       position: "Venerável Mestre",
-      joined_at: new Date("2024-01-01T03:00:00.000Z"),
+      joined_at: "2024-01-01",
       left_at: null,
     });
   });
@@ -202,7 +202,7 @@ describe("Member Lodges Repository", () => {
       lodge_id: lodge.id,
       is_primary: true,
       position: "Tesoureiro",
-      joined_at: new Date("2024-01-01T03:00:00.000Z"),
+      joined_at: "2024-01-01",
       left_at: null,
     });
   });

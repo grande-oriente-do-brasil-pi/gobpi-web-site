@@ -1,4 +1,4 @@
-import { S3Client, ListObjectsV2Command } from "@aws-sdk/client-s3";
+import { S3Client, ListObjectsV2Command, PutObjectCommand } from "@aws-sdk/client-s3";
 
 const client = new S3Client({
   region: "auto",
@@ -11,6 +11,17 @@ const client = new S3Client({
 
 const PUBLIC_URL = process.env.R2_BOLETINS_PUBLIC_URL;
 const BUCKET = process.env.R2_BOLETINS_BUCKET;
+
+export async function putBoletin(key, buffer) {
+  await client.send(
+    new PutObjectCommand({
+      Bucket: BUCKET,
+      Key: key,
+      Body: buffer,
+      ContentType: "application/pdf",
+    }),
+  );
+}
 
 export async function listBoletins() {
   const command = new ListObjectsV2Command({ Bucket: BUCKET });

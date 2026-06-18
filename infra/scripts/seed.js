@@ -48,7 +48,7 @@ const events = [
     event_date: "2026-09-05",
     event_time: "20:00",
     location: "Templo Maçônico, Parnaíba",
-    type: "visit",
+    type: "visita",
   },
 ];
 

@@ -11,8 +11,8 @@ const createEventsSchema = z.object({
     }),
   event_time: z.string().optional().nullable(),
   location: z.string().optional().nullable(),
-  type: z.enum(["Sessões Magnas", "Eventos"], {
-    error: "Tipo é obrigatório. Use: Sessões Magnas ou Eventos",
+  type: z.enum(["visit", "institutional"], {
+    error: "Tipo é obrigatório. Use: visit ou institutional",
   }),
   status: z.enum(["upcoming", "done"], {
     error: "Status é obrigatório. Use: upcoming ou done",

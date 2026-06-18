@@ -14,8 +14,11 @@ import {
   UserCog,
   Building2,
   PlusCircle,
+  Upload,
+  CalendarDays,
 } from "lucide-react";
 import NewsForm from "./NewsForm";
+import BoletinUpload from "./BoletinUpload";
 
 function formatBytes(bytes) {
   if (bytes < 1024) return `${bytes} B`;
@@ -60,7 +63,12 @@ export default function PortalContent({
     },
     {
       section: "Documentos",
-      items: [{ key: "boletins", label: "Boletins", icon: FileText }],
+      items: [
+        { key: "boletins", label: "Boletins", icon: FileText },
+        ...(hasGobPosition
+          ? [{ key: "upload-boletim", label: "Upload de Boletim", icon: Upload }]
+          : []),
+      ],
     },
     {
       section: "Conta",
@@ -95,6 +103,22 @@ export default function PortalContent({
                   { key: "nova-loja", label: "Nova Loja", icon: PlusCircle },
                 ],
               },
+              {
+                label: "Agenda",
+                isGroup: true,
+                children: [
+                  {
+                    key: "agenda",
+                    label: "Ver Agenda",
+                    icon: CalendarDays,
+                  },
+                  {
+                    key: "novo-evento",
+                    label: "Novo Evento",
+                    icon: PlusCircle,
+                  },
+                ],
+              },
             ],
           },
         ]
@@ -120,6 +144,14 @@ export default function PortalContent({
     }
     if (key === "nova-loja") {
       router.push("/portal/lojas/novo");
+      return;
+    }
+    if (key === "agenda") {
+      router.push("/portal/agenda");
+      return;
+    }
+    if (key === "novo-evento") {
+      router.push("/portal/agenda/novo");
       return;
     }
     if (key === "minha-conta") {
@@ -196,6 +228,8 @@ export default function PortalContent({
             initialOpen
           />
         )}
+
+        {active === "upload-boletim" && <BoletinUpload />}
 
         {active === "boletins" && (
           <div>

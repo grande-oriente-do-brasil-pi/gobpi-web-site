@@ -178,7 +178,7 @@ export async function createEventAPI(options = {}) {
       .slice(0, 10),
     event_time: "18:00:00",
     location: "Test Location",
-    type: "Eventos",
+    type: "institutional",
     status: "upcoming",
   };
 
