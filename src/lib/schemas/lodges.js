@@ -1,5 +1,15 @@
 import { z } from "zod";
 
+const RITES = [
+  "Rito de York",
+  "Rito Moderno",
+  "Rito Brasileiro",
+  "Rito Escocês Antigo e Aceito",
+  "Rito Escocês Retificado",
+  "Rito Adonhiramita",
+  "Rito Schröder",
+];
+
 const createLodgeSchema = z.object({
   id: z
     .number({ error: "ID é obrigatório e numérico" })
@@ -9,21 +19,9 @@ const createLodgeSchema = z.object({
     .string({ error: "Nome é obrigatório" })
     .min(1, { error: "Nome é obrigatório" }),
   cnpj: z.string({ error: "CNPJ é obrigatório" }).min(14).max(18),
-  rite: z.enum(
-    [
-      "Rito de York",
-      "Rito Moderno",
-      "Rito Brasileiro",
-      "Rito Escocês Antigo e Aceito",
-      "Rito Escocês Retificado",
-      "Rito Adonhiramita",
-      "Rito Schröder",
-    ],
-    {
-      error:
-        "Rito é obrigatório. Use: Rito de York, Rito Moderno, Rito Brasileiro, Rito Escocês Antigo e Aceito, Rito Escocês Retificado, Rito Adonhiramita ou Rito Schröder",
-    },
-  ),
+  rite: z.enum(RITES, {
+    error: `Rito é obrigatório. Use: ${RITES.slice(0, -1).join(", ")} ou ${RITES.at(-1)}`,
+  }),
   slug: z.string().optional(),
   status: z
     .enum(["active", "inactive", "suspended"], {
@@ -83,4 +81,4 @@ const createLodgeSchema = z.object({
 
 const updateLodgeSchema = createLodgeSchema.omit({ id: true }).partial();
 
-export { createLodgeSchema, updateLodgeSchema };
+export { createLodgeSchema, updateLodgeSchema, RITES };

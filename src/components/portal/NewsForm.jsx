@@ -17,6 +17,7 @@ import {
   ImagePlus,
 } from "lucide-react";
 import RichTextEditor from "./RichTextEditor";
+import { formatBytes } from "@/lib/formatBytes";
 
 const CATEGORIAS = process.env.NEXT_PUBLIC_NEWS_CATEGORIES?.split(",") || [];
 const MAX_PX = 1920;
@@ -58,11 +59,6 @@ async function compressImage(file) {
 
     img.src = url;
   });
-}
-
-function formatBytes(bytes) {
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
 export default function NewsForm({

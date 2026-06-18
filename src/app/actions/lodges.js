@@ -3,30 +3,9 @@
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { lodgesRepository } from "infra/repository";
-
-const RITES = [
-  "Rito York",
-  "Rito Moderno",
-  "Rito Brasileiro",
-  "Rito Escocês Antigo e Aceito",
-  "Rito Escocês Retificado",
-  "Rito Adonhiramita",
-  "Rito Schröder",
-];
-
-function requireGob(session) {
-  if (!session?.user?.gobPosition) return "Sem permissão.";
-  return null;
-}
-
-function slugify(str) {
-  return str
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/(^-|-$)/g, "");
-}
+import { RITES } from "@/lib/schemas/lodges";
+import { requireGob } from "@/lib/authz";
+import { slugify } from "@/lib/slugify";
 
 function parseFormData(formData) {
   const id = formData.get("id")?.toString().trim();

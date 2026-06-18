@@ -118,7 +118,7 @@ async function create({
 
 async function update(member_id, lodge_id, fields) {
   const entries = UPDATABLE_FIELDS.filter((f) => f in fields);
-  if (entries.length === 0) return findById(id);
+  if (entries.length === 0) return getById(member_id, lodge_id);
 
   const setClauses = entries.map((f, i) => `${f}=$${i + 3}`).join(", ");
   const values = [member_id, lodge_id, ...entries.map((f) => fields[f])];

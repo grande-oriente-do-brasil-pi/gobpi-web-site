@@ -4,6 +4,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { membersRepository, gobPositionsRepository } from "infra/repository";
 import { hashPassword } from "@/lib/password";
+import { requireGob } from "@/lib/authz";
 
 const DEGREES = ["Aprendiz Maçom", "Companheiro Maçom", "Mestre Maçom", "Mestre Instalado"];
 
@@ -13,11 +14,6 @@ function normalizeFirst(name) {
     .normalize("NFD")
     .replace(/[̀-ͯ]/g, "")
     .replace(/[^a-zA-Z0-9]/g, "");
-}
-
-function requireGob(session) {
-  if (!session?.user?.gobPosition) return "Sem permissão.";
-  return null;
 }
 
 function parseFormData(formData) {

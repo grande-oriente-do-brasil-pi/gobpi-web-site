@@ -6,6 +6,7 @@ import sanitizeHtml from "sanitize-html";
 import { authOptions } from "@/lib/auth";
 import { newsRepository } from "infra/repository";
 import { uploadNewsImages } from "@/lib/r2Upload";
+import { slugify } from "@/lib/slugify";
 
 const SANITIZE_OPTIONS = {
   allowedTags: [
@@ -25,17 +26,6 @@ const SANITIZE_OPTIONS = {
   ],
   allowedAttributes: {},
 };
-
-function slugify(str) {
-  return str
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .replace(/[^a-z0-9\s-]/g, "")
-    .trim()
-    .replace(/\s+/g, "-")
-    .slice(0, 80);
-}
 
 function hasPublishPermission(user) {
   if (user.gobPosition) return true;
@@ -80,7 +70,7 @@ export async function createNewsAction(_prevState, formData) {
     : [];
 
   const id = randomUUID();
-  const slug = `${slugify(title)}-${Date.now().toString(36)}`;
+  const slug = `${slugify(title, { maxLength: 80 })}-${Date.now().toString(36)}`;
   const published_at = new Date().toISOString();
 
   let cover_url = null;

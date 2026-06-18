@@ -12,7 +12,7 @@ async function createGobPosition(gobPositionData) {
 }
 
 async function deleteGobPosition(id) {
-  return await gobPositionsRepository.delete(id);
+  return await gobPositionsRepository.deletePosition(id);
 }
 
 export default {

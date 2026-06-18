@@ -19,12 +19,7 @@ import {
 } from "lucide-react";
 import NewsForm from "./NewsForm";
 import BoletinUpload from "./BoletinUpload";
-
-function formatBytes(bytes) {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-}
+import { formatBytes } from "@/lib/formatBytes";
 
 export default function PortalContent({
   memberLodges,
