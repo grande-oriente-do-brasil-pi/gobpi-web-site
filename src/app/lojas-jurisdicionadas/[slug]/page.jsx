@@ -7,6 +7,9 @@ import {
   memberLodgesRepository,
 } from "infra/repository";
 import NewsCard from "@/components/NewsCard";
+import { sanitizeContent } from "@/lib/sanitizeHtml";
+
+export const revalidate = 60;
 
 const presentationOrder = [
   "Venerável Mestre",
@@ -29,10 +32,11 @@ export async function generateMetadata({ params }) {
     // ignore
   }
   if (!lodge) return { title: "Loja não encontrada" };
+  const aboutText = lodge.about?.replace(/<[^>]+>/g, " ").trim();
   return {
     title: lodge.name,
     description:
-      lodge.description ||
+      aboutText ||
       `Loja ${lodge.name} - ${lodge.address?.city}, PI. Filiada ao GOB-PI.`,
   };
 }
@@ -181,10 +185,13 @@ export default async function LodgePage({ params }) {
                 <h2 className="section-title mb-0">Sobre a Loja</h2>
               </div>
               <div className="w-12 h-1 bg-gold mb-6" />
-              {lodge.description ? (
-                <p className="text-gray-600 leading-relaxed">
-                  {lodge.description}
-                </p>
+              {lodge.about ? (
+                <div
+                  className="prose prose-lg max-w-none text-gray-600 prose-headings:font-serif prose-headings:text-primary prose-a:text-gold"
+                  dangerouslySetInnerHTML={{
+                    __html: sanitizeContent(lodge.about),
+                  }}
+                />
               ) : (
                 <p className="text-gray-400 italic text-sm">
                   As informações sobre esta loja serão preenchidas em breve.

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, Building2, User, Calendar, Tag } from "lucide-react";
 import { newsRepository } from "infra/repository";
 import { listNewsPhotos } from "@/lib/newsPhotos";
+import { sanitizeContent } from "@/lib/sanitizeHtml";
 import PhotoGallery from "@/components/PhotoGallery";
 
 export async function generateMetadata({ params }) {
@@ -112,7 +113,9 @@ export default async function NoticiaPage({ params }) {
           {noticia.content ? (
             <div
               className="prose prose-lg max-w-none prose-headings:font-serif prose-headings:text-primary prose-a:text-gold"
-              dangerouslySetInnerHTML={{ __html: noticia.content }}
+              dangerouslySetInnerHTML={{
+                __html: sanitizeContent(noticia.content),
+              }}
             />
           ) : (
             <p className="text-gray-400 italic text-center py-12">

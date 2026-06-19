@@ -1,6 +1,7 @@
 "use server";
 
 import { getServerSession } from "next-auth";
+import { revalidatePath } from "next/cache";
 import { authOptions } from "@/lib/auth";
 import { lodgesRepository } from "infra/repository";
 import { RITES } from "@/lib/schemas/lodges";
@@ -74,6 +75,8 @@ export async function createLodgeAction(_prev, formData) {
     console.error(err);
     return { error: "Erro ao salvar a loja." };
   }
+  revalidatePath("/lojas-jurisdicionadas");
+  revalidatePath(`/lojas-jurisdicionadas/${slug}`);
   return { success: true };
 }
 
@@ -100,5 +103,7 @@ export async function updateLodgeAction(_prev, formData) {
     console.error(err);
     return { error: "Erro ao atualizar a loja." };
   }
+  revalidatePath("/lojas-jurisdicionadas");
+  revalidatePath(`/lojas-jurisdicionadas/${slug}`);
   return { success: true };
 }

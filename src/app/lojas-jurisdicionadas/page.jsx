@@ -1,6 +1,8 @@
 import { lodgesRepository } from "infra/repository";
 import LodgeSearch from "@/components/LodgeSearch";
 
+export const revalidate = 60;
+
 export const metadata = {
   title: "Lojas Jurisdicionadas",
   description:
