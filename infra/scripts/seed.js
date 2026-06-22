@@ -66,6 +66,7 @@ async function seedLodges() {
   let skipped = 0;
 
   for (const lodge of lodges) {
+    console.log(`   Inserindo loja ${lodge.id} - ${lodge.name}...`);
     try {
       await lodgesRepository.create(lodge);
       inserted++;
@@ -93,6 +94,9 @@ async function seedSemiannualWords() {
   let skipped = 0;
 
   for (const { word, semester } of words) {
+    console.log(
+      `   Inserindo palavra "${word}" para o semestre ${semester}...`,
+    );
     try {
       await semiannualWordsRepository.create({
         word_hash: await hashPassword(word),
@@ -127,6 +131,8 @@ async function seedMembers() {
       `${normalizeFirst(member.name)}${member.id}`.toLowerCase(),
     );
 
+    console.log(`   Inserindo membro ${member.id} - ${member.name}...`);
+
     try {
       await membersRepository.create(member);
       inserted++;
@@ -155,6 +161,9 @@ async function seedMemberLodges() {
   let skipped = 0;
 
   for (const member of membersLodges) {
+    console.log(
+      `   Inserindo vínculo membro ${member.member_id} - loja ${member.lodge_id}...`,
+    );
     try {
       await memberLodgesRepository.create(member);
       inserted++;
@@ -182,6 +191,9 @@ async function seedGobPositions() {
   let skipped = 0;
 
   for (const position of positions) {
+    console.log(
+      `   Inserindo cargo "${position.position}" para membro CIM ${position.member_id}...`,
+    );
     try {
       await gobPositionsRepository.create(
         position.member_id,
@@ -329,6 +341,7 @@ async function main() {
     await seedParamasonicEntities();
     await seedNews();
     console.log("\n✅ Seed concluído com sucesso!\n");
+    console.log("Atualizado em: 22/06/2026");
   } catch (err) {
     console.error("\n❌ Erro durante o seed:", err.message);
     process.exit(1);
