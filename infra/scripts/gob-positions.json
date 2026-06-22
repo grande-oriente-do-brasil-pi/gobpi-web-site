@@ -1,75 +1,93 @@
 [
   {
     "member_id": "193149",
-    "position": "Grão-mestre Estadual"
+    "position": "Grão-Mestre Estadual",
+    "photo_url": "gob/grao-mestre.png"
   },
   {
     "member_id": "274790",
-    "position": "Grão-mestre Estadual Adjunto"
+    "position": "Grão-Mestre Estadual Adjunto",
+    "photo_url": "gob/grao-mestre-adjunto.png"
   },
   {
     "member_id": "237622",
-    "position": "Secretário - Chefe de Gabinete"
+    "position": "Secretário - Chefe de Gabinete",
+    "photo_url": "gob/secretario-chefe-gabinete.png"
   },
   {
     "member_id": "194108",
-    "position": "Secretário - Guarda dos Selos"
+    "position": "Secretário - Guarda dos Selos",
+    "photo_url": "gob/secretario-guarda-selos.png"
   },
   {
     "member_id": "135756",
-    "position": "Secretário - Administração e Patrimônio"
+    "position": "Secretário - Administração e Patrimônio",
+    "photo_url": "gob/secretario-administracao-patrimonio.png"
   },
   {
     "member_id": "182510",
-    "position": "Secretário - Finanças"
+    "position": "Secretário - Finanças",
+    "photo_url": "gob/secretario-finanças.png"
   },
   {
     "member_id": "291675",
-    "position": "Secretário - Orientação Ritualística"
+    "position": "Secretário - Orientação Ritualística",
+    "photo_url": "gob/secretario-orientacao-ritualistica.png"
   },
   {
     "member_id": "217043",
-    "position": "Secretário - Orientação Ritualística Adjunto – Adonhiramita"
+    "position": "Secretário - Orientação Ritualística Adjunto – Adonhiramita",
+    "photo_url": "gob/secretario-ritualistica-adon.png"
   },
   {
     "member_id": "312217",
-    "position": "Secretário - Orientação Ritualística Adjunto – Brasileiro"
+    "position": "Secretário - Orientação Ritualística Adjunto – Brasileiro",
+    "photo_url": "gob/secretario-ritualistica-br.png"
   },
   {
     "member_id": "316387",
-    "position": "Secretário - Entidades Paramaçônicas"
+    "position": "Secretário - Entidades Paramaçônicas",
+    "photo_url": "gob/secretario-entidades-paramaconicas.png"
   },
   {
     "member_id": "304531",
-    "position": "Secretário - Interior, Transporte e Hospedagem"
+    "position": "Secretário - Interior, Transporte e Hospedagem",
+    "photo_url": "gob/secretario-interior.png"
   },
   {
     "member_id": "297994",
-    "position": "Secretário - Comunicação e Informática"
+    "position": "Secretário - Comunicação e Informática",
+    "photo_url": "gob/secretario-comunicacao-informatica.png"
   },
   {
     "member_id": "288871",
-    "position": "Secretário - Planejamento"
+    "position": "Secretário - Planejamento",
+    "photo_url": "gob/secretario-planejamento.png"
   },
   {
     "member_id": "263201",
-    "position": "Secretário - Convênios e Contratos"
+    "position": "Secretário - Convênios e Contratos",
+    "photo_url": "gob/secretario-convenios-contratos.png"
   },
   {
     "member_id": "147227",
-    "position": "Secretário - Relações Institucionais e Governamentais"
+    "position": "Secretário - Relações Institucionais e Governamentais",
+    "photo_url": "gob/secretario-relacoes-institucionais-governamentais.png"
   },
   {
     "member_id": "189068",
-    "position": "Diretor do Museu do GOB-PI"
+    "position": "Diretor do Museu do GOB-PI",
+    "photo_url": "gob/diretor-museu.png"
   },
   {
     "member_id": "202844",
-    "position": "Assessor Especial do Grão-Mestrado"
+    "position": "Assessor Especial do Grão-Mestrado",
+    "photo_url": "gob/assessor-especial-1.png"
   },
   {
     "member_id": "103838",
-    "position": "Assessor Especial do Grão-Mestrado"
+    "position": "Assessor Especial do Grão-Mestrado",
+    "photo_url": "gob/assessor-especial-2.png"
   },
   {
     "member_id": "206359",

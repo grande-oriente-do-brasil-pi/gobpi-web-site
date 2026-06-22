@@ -198,6 +198,7 @@ async function seedGobPositions() {
       await gobPositionsRepository.create(
         position.member_id,
         position.position,
+        position.photo_url,
       );
       inserted++;
     } catch (err) {

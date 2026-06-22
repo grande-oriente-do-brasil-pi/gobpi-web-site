@@ -1,5 +1,6 @@
 import MemberAvatar from "@/components/MemberAvatar";
 import { img } from "@/lib/images";
+import { gobPositionsRepository } from "infra/repository";
 
 export const metadata = {
   title: "Poder Executivo",
@@ -7,114 +8,103 @@ export const metadata = {
     "Conheça a estrutura administrativa e os dirigentes do Grande Oriente do Brasil - Piauí.",
 };
 
-const diretoria = [
-  {
-    cargo: "Grão-Mestre Estadual",
-    nome: "FRANCISCO VALDECI DE SOUSA CAVALCANTE",
-    email: "graomestre@goepi.org.br",
-    imagem: img("gob/grao-mestre.png"),
-  },
+const CONSELHO_PRESIDENTE = "SALOMÃO CURY RAD-OKA";
+
+const DIRETORIA_CARGOS = [
+  { cargo: "Grão-Mestre Estadual", email: "graomestre@goepi.org.br" },
   {
     cargo: "Grão-Mestre Estadual Adjunto",
-    nome: "SALOMÃO CURY RAD-OKA",
     email: "graomestreadjunto@goepi.org.br",
-    imagem: img("gob/grao-mestre-adjunto.png"),
   },
-  {
-    cargo: "Secretário - Chefe de Gabinete",
-    nome: "DALTON ARAÚJO DE SAMPAIO",
-    email: "gabinete@goepi.org.br",
-    imagem: img("gob/secretario-chefe-gabinete.png"),
-  },
-  {
-    cargo: "Secretário - Guarda dos Selos",
-    nome: "PAULO FERREIRA DOS SANTOS",
-    email: "selos@goepi.org.br",
-    imagem: img("gob/secretario-guarda-selos.png"),
-  },
+  { cargo: "Secretário - Chefe de Gabinete", email: "gabinete@goepi.org.br" },
+  { cargo: "Secretário - Guarda dos Selos", email: "selos@goepi.org.br" },
   {
     cargo: "Secretário - Administração e Patrimônio",
-    nome: "FRANCISCO PEREIRA DA SILVA ",
     email: "administracao@goepi.org.br",
-    imagem: img("gob/secretario-administracao-patrimonio.png"),
   },
-  {
-    cargo: "Secretário - Finanças",
-    nome: "LUIZ GONSAGA MARQUES DE MELO ",
-    email: "financas@goepi.org.br",
-    imagem: img("gob/secretario-financas.png"),
-  },
+  { cargo: "Secretário - Finanças", email: "financas@goepi.org.br" },
   {
     cargo: "Secretário - Orientação Ritualística",
-    nome: "ANTONINO RODRIGUES NETO",
     email: "ritualistica@goepi.org.br",
-    imagem: img("gob/secretario-ritualistica.png"),
   },
   {
     cargo: "Secretário - Orientação Ritualística Adjunto – Adonhiramita",
-    nome: "JOAQUIM BARROSO FILHO",
     email: "ritualistica@goepi.org.br",
-    imagem: img("gob/secretario-ritualistica-adon.png"),
   },
   {
     cargo: "Secretário - Orientação Ritualística Adjunto – Brasileiro",
-    nome: "WASLLEY LEANDRO MOURA FREITAS",
     email: "ritualistica@goepi.org.br",
-    imagem: img("gob/secretario-ritualistica-br.png"),
   },
   {
     cargo: "Secretário - Entidades Paramaçônicas",
-    nome: "SERGIO MOURA DE OLIVEIRA",
     email: "paramaconicas@goepi.org.br",
-    imagem: img("gob/secretario-entidades.png"),
   },
   {
     cargo: "Secretário - do Interior, Transporte e Hospedagem",
-    nome: "JEAN SYDNEY PEREIRA MACEDO DE ALMEIDA",
     email: "interior@goepi.org.br",
-    imagem: img("gob/secretario-interior.png"),
   },
   {
     cargo: "Secretário - Comunicação e Informática",
-    nome: "DANNILO NEIVA DE CARVALHO",
     email: "comunicacao@goepi.org.br",
-    imagem: img("gob/secretario-comunicacao-informatica.png"),
   },
-  {
-    cargo: "Secretário - Planejamento",
-    nome: "WALTERWILSON CARVALHO LEITE",
-    email: "planejamento@goepi.org.br",
-    imagem: img("gob/secretario-planejamento.png"),
-  },
+  { cargo: "Secretário - Planejamento", email: "planejamento@goepi.org.br" },
   {
     cargo: "Diretor de Convênios e Contratos",
-    nome: "DANIEL GONÇALVES GUIMARÃES",
     email: "convenios@goepi.org.br",
-    imagem: img("gob/diretor-convenios.png"),
   },
-  {
-    cargo: "Secretário - Relações Institucionais e Governamentais",
-    nome: "HERMÓGENES ALVES DE OLIVEIRA NETO",
-    imagem: img("gob/secretario-relacoes-institucionais-governamentais.png"),
-  },
-  {
-    cargo: "Diretor do Museu do GOB-PI",
-    nome: "PERICLES LUIZ CANDEIRA BARROS",
-    imagem: img("gob/diretor-museu.png"),
-  },
-  {
-    cargo: "Assessor Especial do Grão-Mestrado",
-    nome: "GABRIEL DIAS LUZ",
-    imagem: img("gob/assessor-especial.png"),
-  },
-  {
-    cargo: "Assessor Especial do Grão-Mestrado ",
-    nome: "JOAQUIM RODRIGO MAIA FERREIRA DE CARVALHO",
-    imagem: img("gob/assessor-especial.png"),
-  },
+  { cargo: "Secretário - Relações Institucionais e Governamentais" },
+  { cargo: "Diretor do Museu do GOB-PI" },
+  { cargo: "Assessor Especial do Grão-Mestrado" },
 ];
 
-export default function PoderExecutivoPage() {
+const CONSELHEIRO_POSITION = "Membro do Ilustre Conselho";
+
+export default async function PoderExecutivoPage() {
+  let diretoriaRows = [];
+  try {
+    diretoriaRows = await gobPositionsRepository.findMembersByPositions(
+      DIRETORIA_CARGOS.map((c) => c.cargo),
+    );
+  } catch {
+    // DB indisponível
+  }
+
+  let conselheiros = [];
+  try {
+    const rows = await gobPositionsRepository.findMembersByPositions([
+      CONSELHEIRO_POSITION,
+    ]);
+    conselheiros = rows.map((r) => r.name);
+  } catch {
+    // DB indisponível
+  }
+
+  const diretoria = DIRETORIA_CARGOS.flatMap(({ cargo, email }) =>
+    diretoriaRows
+      .filter((row) => row.position === cargo)
+      .map((row) => ({
+        cargo,
+        email,
+        imagem: row.photo_url ? img(row.photo_url) : undefined,
+        nome: row.name,
+      })),
+  );
+
+  const graoMestre = diretoria.find(
+    (membro) => membro.cargo === "Grão-Mestre Estadual",
+  );
+  const demaisDiretores = diretoria.filter(
+    (membro) => membro.cargo !== "Grão-Mestre Estadual",
+  );
+
+  const meio = Math.ceil(conselheiros.length / 2);
+  const colunaEsquerda = conselheiros.slice(0, meio);
+  const colunaDireita = conselheiros.slice(meio);
+  const linhasConselho = Array.from(
+    { length: Math.max(colunaEsquerda.length, colunaDireita.length) },
+    (_, i) => [colunaEsquerda[i] ?? "", colunaDireita[i] ?? ""],
+  );
+
   return (
     <>
       <div className="bg-gradient-to-br from-primary to-primary-dark py-20 text-center relative overflow-hidden">
@@ -158,29 +148,35 @@ export default function PoderExecutivoPage() {
             </p>
           </div>
 
-          <div id="grande-mestre" className="max-w-sm mx-auto mb-10">
-            <div className="card p-8 text-center border-2 border-gold">
-              <div className="w-24 h-24 bg-primary rounded-full overflow-hidden mx-auto mb-4 border-2 border-gold">
-                <MemberAvatar
-                  src={diretoria[0].imagem}
-                  alt={diretoria[0].nome}
-                  className="w-full h-full object-cover"
-                />
+          {graoMestre && (
+            <div id="grande-mestre" className="max-w-sm mx-auto mb-10">
+              <div className="card p-8 text-center border-2 border-gold">
+                <div className="w-24 h-24 bg-primary rounded-full overflow-hidden mx-auto mb-4 border-2 border-gold">
+                  <MemberAvatar
+                    src={graoMestre.imagem}
+                    alt={graoMestre.nome}
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <span className="text-xs text-gold font-semibold uppercase tracking-widest mb-2 block">
+                  {graoMestre.cargo}
+                </span>
+                <p className="text-gray-600 text-sm">
+                  {graoMestre.nome.toUpperCase()}
+                </p>
+                {graoMestre.email && (
+                  <p className="text-gray-400 text-xs mt-auto pt-4 border-t border-gray-100">
+                    {graoMestre.email}
+                  </p>
+                )}
               </div>
-              <span className="text-xs text-gold font-semibold uppercase tracking-widest mb-2 block">
-                {diretoria[0].cargo}
-              </span>
-              <p className="text-gray-600 text-sm">{diretoria[0].nome}</p>
-              <p className="text-gray-400 text-xs mt-auto pt-4 border-t border-gray-100">
-                {diretoria[0].email}
-              </p>
             </div>
-          </div>
+          )}
 
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {diretoria.slice(1).map((membro) => (
+            {demaisDiretores.map((membro, i) => (
               <div
-                key={membro.cargo}
+                key={`${membro.cargo}-${i}`}
                 className="card p-6 text-center flex flex-col"
               >
                 <div className="w-20 h-20 bg-primary rounded-full overflow-hidden mx-auto mb-4 border-2 border-gold">
@@ -193,10 +189,14 @@ export default function PoderExecutivoPage() {
                 <p className="text-xs text-gold font-semibold uppercase tracking-wide mb-1">
                   {membro.cargo}
                 </p>
-                <p className="text-gray-600 text-sm">{membro.nome}</p>
-                <p className="text-gray-400 text-xs mt-auto pt-4 border-t border-gray-100">
-                  {membro.email}
+                <p className="text-gray-600 text-sm">
+                  {membro.nome.toUpperCase()}
                 </p>
+                {membro.email && (
+                  <p className="text-gray-400 text-xs mt-auto pt-4 border-t border-gray-100">
+                    {membro.email}
+                  </p>
+                )}
               </div>
             ))}
           </div>
@@ -223,55 +223,22 @@ export default function PoderExecutivoPage() {
                     colSpan={2}
                     className="py-4 px-6 text-center font-serif font-bold text-gold tracking-wide"
                   >
-                    SALOMÃO CURY RAD-OKA - Presidente
+                    {CONSELHO_PRESIDENTE} - Presidente
                   </th>
                 </tr>
               </thead>
               <tbody>
-                {[
-                  ["ADÃO RIBEIRO DUARTE", "JOSÉ VALENTIM PEREIRA DA ROCHA"],
-                  [
-                    "ANTONIO CARLOS BATISTA FILHO",
-                    "LAURISMAR PEREIRA DE OLIVEIRA",
-                  ],
-                  ["ANTONIO WANDERLEY LEAL BRITO", "LUCÍDIO BESERRA PRIMO"],
-                  ["ARIDERSON ALVES MOURA", "LUÍS CARLOS MEIRELES DA TRINDADE"],
-                  ["BENTO LUIZ RIBEIRO", "LUIZ JOAQUIM FONSECA MARINHO FILHO"],
-                  ["CARLOS LUSTOSA FILHO", "MAURÍCIO PEREIRA LIMA"],
-                  [
-                    "DOMINGOS JOSÉ DE CARVALHO",
-                    "MAXWELL WESTERSON MATOS FRANCO",
-                  ],
-                  [
-                    "FRANCISCO DAS CHAGAS DE SOUSA",
-                    "PAULO DARCY DOS SANTOS FONTENELLE DE ARAÚJO",
-                  ],
-                  ["FRANCISCO PEDRO FÉLIX", "PAULO RAIMUNDO MACHADO VALE"],
-                  ["GABRIEL CLAUDINO NETO", "PAULO ROMERO DE LIMA"],
-                  ["GILDOMAR DA SILVA LIMA", "RAIMUNDO FRANCISCO VIEIRA"],
-                  [
-                    "JAIRO OLIVEIRA CAVALCANTE",
-                    "RAIMUNDO NONATO PINHEIRO DE ALMEIDA",
-                  ],
-                  [
-                    "JAYLSON FABIANH LOPES CAMPELO",
-                    "RICARDO JOSÉ DE CASTRO BARBOSA",
-                  ],
-                  ["JOAQUIM ANTONIO DE AMORIM NETO", "ROBERTO BUSATTO"],
-                  [
-                    "JOSÉ GIOVANNI DE MORAIS FORTES C. BRANCO",
-                    "SALOMÃO ARAÚJO FILHO",
-                  ],
-                  ["JOSÉ JAMES GOMES PEREIRA", "WALTER LEAL DE MOURA"],
-                ].map(([esq, dir], i) => (
+                {linhasConselho.map(([esq, dir], i) => (
                   <tr
-                    key={esq}
+                    key={esq || dir || i}
                     className={i % 2 === 0 ? "bg-white" : "bg-gray-50"}
                   >
                     <td className="py-3 px-6 text-gray-700 border-r border-gray-100 w-1/2">
-                      {esq}
+                      {esq.toUpperCase()}
                     </td>
-                    <td className="py-3 px-6 text-gray-700 w-1/2">{dir}</td>
+                    <td className="py-3 px-6 text-gray-700 w-1/2">
+                      {dir.toUpperCase()}
+                    </td>
                   </tr>
                 ))}
               </tbody>

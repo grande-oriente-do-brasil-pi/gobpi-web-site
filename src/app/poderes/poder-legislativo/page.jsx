@@ -377,7 +377,7 @@ export default async function PoderLegislativoPage() {
                     colSpan={3}
                     className="py-4 px-6 text-center font-serif font-bold text-gold tracking-wide"
                   >
-                    Presidente: Dalton Araújo de Sampaio
+                    Presidente: Adriano Kleiton de Carvalho Barbosa
                   </th>
                 </tr>
                 <tr className="bg-primary/80 text-white text-xs uppercase tracking-wider">
