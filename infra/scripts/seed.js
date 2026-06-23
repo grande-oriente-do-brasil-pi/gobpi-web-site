@@ -19,11 +19,7 @@ import {
   semiannualWordsRepository,
 } from "../repository/index.js";
 
-const words = [
-  { word: "liberdade", semester: "2025-1" },
-  { word: "fraternidade", semester: "2025-2" },
-  { word: "igualdade", semester: "2026-1" },
-];
+const words = [{ word: "permanecer", semester: "2026-1" }];
 
 const events = [
   {

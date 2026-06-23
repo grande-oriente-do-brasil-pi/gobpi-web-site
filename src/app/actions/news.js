@@ -34,6 +34,7 @@ function hasPublishPermission(user) {
 
 function isValidLodge(lodge_id, user) {
   if (!lodge_id) return !!user.gobPosition;
+  if (user.gobPosition) return true;
   return (
     Array.isArray(user.lodges) && user.lodges.some((l) => l.id === lodge_id)
   );

@@ -40,7 +40,7 @@ const DIRETORIA_CARGOS = [
     email: "paramaconicas@goepi.org.br",
   },
   {
-    cargo: "Secretário - do Interior, Transporte e Hospedagem",
+    cargo: "Secretário - Interior, Transporte e Hospedagem",
     email: "interior@goepi.org.br",
   },
   {
@@ -179,7 +179,7 @@ export default async function PoderExecutivoPage() {
                 key={`${membro.cargo}-${i}`}
                 className="card p-6 text-center flex flex-col"
               >
-                <div className="w-20 h-20 bg-primary rounded-full overflow-hidden mx-auto mb-4 border-2 border-gold">
+                <div className="w-24 h-24 bg-primary rounded-full overflow-hidden mx-auto mb-4 border-2 border-gold">
                   <MemberAvatar
                     src={membro.imagem}
                     alt={membro.nome}

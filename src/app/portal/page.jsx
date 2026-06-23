@@ -2,6 +2,7 @@ import { getServerSession } from "next-auth";
 import { redirect } from "next/navigation";
 import { authOptions } from "@/lib/auth";
 import { listBoletins } from "@/lib/boletins";
+import { lodgesRepository } from "infra/repository";
 import SignOutButton from "@/components/portal/SignOutButton";
 import PortalContent from "@/components/portal/PortalContent";
 
@@ -27,6 +28,11 @@ export default async function PortalPage() {
     erroBoletins =
       "Não foi possível carregar os boletins. Tente novamente mais tarde.";
   }
+
+  // Quem possui cargo na GOB pode publicar notícias em nome de qualquer loja.
+  const newsLodges = gobPosition
+    ? await lodgesRepository.getAll().catch(() => [])
+    : lodges;
 
   return (
     <>
@@ -61,7 +67,7 @@ export default async function PortalPage() {
             <SignOutButton />
           </div>
           <PortalContent
-            memberLodges={hasPublishPermission ? lodges : []}
+            memberLodges={hasPublishPermission ? newsLodges : []}
             hasGobPosition={!!gobPosition}
             boletins={boletins}
             erroBoletins={erroBoletins}
