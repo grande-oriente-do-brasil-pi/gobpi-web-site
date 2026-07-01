@@ -46,7 +46,7 @@ const navLinks = [
     children: [
       {
         label: "Caixa postal GOB-PI",
-        href: "https://webmail-seguro.com.br/goepi.org.br/",
+        href: "https://mailpro.uol.com.br/gobpi.org/",
       },
       {
         label: "Caixa postal GOB",

@@ -297,20 +297,41 @@ export default function ContatoPage() {
           </div>
           <div className="grid sm:grid-cols-2 gap-4">
             {[
-              { secretaria: "Geral", email: "geral@goepi.org.br" },
-              { secretaria: "Gabinete", email: "gabinete@goepi.org.br" },
-              { secretaria: "Administração", email: "administracao@goepi.org.br" },
-              { secretaria: "Guarda dos Selos", email: "selos@goepi.org.br" },
-              { secretaria: "Finanças", email: "financas@goepi.org.br" },
-              { secretaria: "Ritualística", email: "ritualistica@goepi.org.br" },
-              { secretaria: "Previdência e Assistência", email: "previdencia@goepi.org.br" },
-              { secretaria: "Interior e Rel. Públicas", email: "interior@goepi.org.br" },
-              { secretaria: "Educação", email: "educacao@goepi.org.br" },
-              { secretaria: "Planejamento", email: "planejamento@goepi.org.br" },
-              { secretaria: "Entidades Paramaçônicas", email: "paramaconicas@goepi.org.br" },
-              { secretaria: "Convênios", email: "convenios@goepi.org.br" },
-              { secretaria: "Corpos Filosóficos e Ordens de Aperfeiçoamento", email: "corpos@goepi.org.br" },
-              { secretaria: "Comunicação e Informática", email: "comunicacao@goepi.org.br" },
+              { secretaria: "Geral", email: "geral@gobpi.org" },
+              { secretaria: "Gabinete", email: "gabinete@gobpi.org" },
+              {
+                secretaria: "Administração e Patrimônio",
+                email: "administracao@gobpi.org",
+              },
+              { secretaria: "Guarda dos Selos", email: "selos@gobpi.org" },
+              { secretaria: "Finanças", email: "financas@gobpi.org" },
+              {
+                secretaria: "Orientação Ritualística",
+                email: "ritualistica@gobpi.org",
+              },
+              {
+                secretaria: "Previdência e Assistência",
+                email: "previdencia@gobpi.org",
+              },
+              {
+                secretaria: "Interior, Transporte e Hospedagem",
+                email: "interior@gobpi.org",
+              },
+              { secretaria: "Educação", email: "educacao@gobpi.org" },
+              { secretaria: "Planejamento", email: "planejamento@gobpi.org" },
+              {
+                secretaria: "Entidades Paramaçônicas",
+                email: "paramaconicas@gobpi.org",
+              },
+              { secretaria: "Convênios", email: "convenios@gobpi.org" },
+              {
+                secretaria: "Corpos Filosóficos e Ordens de Aperfeiçoamento",
+                email: "corpos@gobpi.org",
+              },
+              {
+                secretaria: "Comunicação e Informática",
+                email: "comunicacao@gobpi.org",
+              },
             ].map(({ secretaria, email }) => (
               <a
                 key={email}

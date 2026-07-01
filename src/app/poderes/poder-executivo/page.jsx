@@ -11,46 +11,46 @@ export const metadata = {
 const CONSELHO_PRESIDENTE = "SALOMÃO CURY RAD-OKA";
 
 const DIRETORIA_CARGOS = [
-  { cargo: "Grão-Mestre Estadual", email: "graomestre@goepi.org.br" },
+  { cargo: "Grão-Mestre Estadual", email: "graomestre@gobpi.org" },
   {
     cargo: "Grão-Mestre Estadual Adjunto",
-    email: "graomestreadjunto@goepi.org.br",
+    email: "graomestreadjunto@gobpi.org",
   },
-  { cargo: "Secretário - Chefe de Gabinete", email: "gabinete@goepi.org.br" },
-  { cargo: "Secretário - Guarda dos Selos", email: "selos@goepi.org.br" },
+  { cargo: "Secretário - Chefe de Gabinete", email: "gabinete@gobpi.org" },
+  { cargo: "Secretário - Guarda dos Selos", email: "selos@gobpi.org" },
   {
     cargo: "Secretário - Administração e Patrimônio",
-    email: "administracao@goepi.org.br",
+    email: "administracao@gobpi.org",
   },
-  { cargo: "Secretário - Finanças", email: "financas@goepi.org.br" },
+  { cargo: "Secretário - Finanças", email: "financas@gobpi.org" },
   {
     cargo: "Secretário - Orientação Ritualística",
-    email: "ritualistica@goepi.org.br",
+    email: "ritualistica@gobpi.org",
   },
   {
     cargo: "Secretário - Orientação Ritualística Adjunto – Adonhiramita",
-    email: "ritualistica@goepi.org.br",
+    email: "ritualistica@gobpi.org",
   },
   {
     cargo: "Secretário - Orientação Ritualística Adjunto – Brasileiro",
-    email: "ritualistica@goepi.org.br",
+    email: "ritualistica@gobpi.org",
   },
   {
     cargo: "Secretário - Entidades Paramaçônicas",
-    email: "paramaconicas@goepi.org.br",
+    email: "paramaconicas@gobpi.org",
   },
   {
     cargo: "Secretário - Interior, Transporte e Hospedagem",
-    email: "interior@goepi.org.br",
+    email: "interior@gobpi.org",
   },
   {
     cargo: "Secretário - Comunicação e Informática",
-    email: "comunicacao@goepi.org.br",
+    email: "comunicacao@gobpi.org",
   },
-  { cargo: "Secretário - Planejamento", email: "planejamento@goepi.org.br" },
+  { cargo: "Secretário - Planejamento", email: "planejamento@gobpi.org" },
   {
     cargo: "Diretor de Convênios e Contratos",
-    email: "convenios@goepi.org.br",
+    email: "convenios@gobpi.org",
   },
   { cargo: "Secretário - Relações Institucionais e Governamentais" },
   { cargo: "Diretor do Museu do GOB-PI" },

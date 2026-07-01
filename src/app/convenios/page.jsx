@@ -61,10 +61,10 @@ export default function ConveniosPage() {
               Informações e novos convênios:
             </span>
             <a
-              href="mailto:convenios@goepi.org.br"
+              href="mailto:convenios@gobpi.org"
               className="text-gold hover:underline"
             >
-              convenios@goepi.org.br
+              convenios@gobpi.org
             </a>
             <span>(86) 3221-3633 / (86) 3226-1531</span>
           </div>

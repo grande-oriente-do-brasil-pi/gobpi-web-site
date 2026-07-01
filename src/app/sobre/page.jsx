@@ -60,22 +60,29 @@ export default async function SobrePage() {
               <div className="section-divider" />
               <div className="space-y-4 text-gray-600 leading-relaxed">
                 <p>
-                  O Grande Oriente do Brasil - Piauí (GOB-PI) foi fundado em 25
-                  de julho de 1970, tornando-se a principal potência maçônica do
-                  estado do Piauí. Ao longo de mais de 55 anos de existência,
-                  construiu uma história marcada pelo compromisso com os
-                  princípios da Liberdade, Igualdade e Fraternidade.
+                  A ideia de criação do Grande Oriente do Brasil - Piauí
+                  (GOB-PI) começou em 1948, nessa época, já existiam lojas
+                  maçônicas no estado, dentre elas, a pioneira Caridade II. O
+                  sonho de ter um Grande Oriente em nosso estado durou até 1969,
+                  quando as lojas piauienses aprovaram, em sessão especial, a
+                  criação do GOB-PI, sendo este fundado em 29/11/1969 e
+                  instalado no dia 25/07/1970, tornando-se a principal potência
+                  maçônica do estado.
                 </p>
                 <p>
                   Desde sua fundação, o GOB-PI tem atuado ativamente no
                   desenvolvimento social, moral e intelectual do povo piauiense,
-                  congregando em sua jurisdição dezenas de lojas simbólicas
-                  espalhadas por todo o estado.
+                  destacando a criação da Fundação Sinval de Castro, que tem
+                  como objetivo, juntamente com a Secretaria de Educação
+                  Estadual, garantir condições para o ensino e desenvolvimento
+                  de crianças, na Unidade Escolar Sinval de Castro funcionando
+                  em tempo integral.
                 </p>
                 <p>
-                  Em 2017, a abertura do Ano Maçônico atraiu mais de 1.200
-                  pessoas ao Eldorado Country Clube em Teresina, demonstrando a
-                  vitalidade e o crescimento da Maçonaria Piauiense.
+                  Ao longo de mais de 55 anos de existência, o Grande Oriente do
+                  Brasil Piauí construiu uma história marcada pelo compromisso
+                  com os princípios que norteiam nossa Ordem: Liberdade,
+                  Igualdade e Fraternidade.
                 </p>
               </div>
             </div>
@@ -86,25 +93,32 @@ export default async function SobrePage() {
               <div className="space-y-6">
                 {[
                   {
-                    year: "1970",
-                    event: "Fundação do GOB-PI em Teresina, Piauí",
-                  },
-                  {
-                    year: "1985",
-                    event: "Expansão para o interior do estado com novas lojas",
-                  },
-                  {
-                    year: "1999",
-                    event: "Período de grande crescimento institucional",
-                  },
-                  {
-                    year: "2017",
+                    year: "1958",
                     event:
-                      "Abertura do Ano Maçônico reúne mais de 1.200 pessoas",
+                      "Tratado de Mútuo Reconhecimento, Fraternal Amizade e Estreita Colaboração com a Grande Loja Maçônica do Estado do Piauí",
                   },
                   {
-                    year: "2025",
-                    event: "GOB-PI celebra 55 anos de tradição e fraternidade",
+                    year: "1969",
+                    event:
+                      "Aprovação da criação do GOB-PI em sessão especial das lojas piauienses e fundação do GOB-PI em 29/11/1969",
+                  },
+                  {
+                    year: "1970",
+                    event: "Instalação do GOB-PI em 25/07/1970",
+                  },
+                  {
+                    year: "1971",
+                    event:
+                      "Criação da COPAU (Comissão de Pecúlio e Assistência de Urgência)",
+                  },
+                  {
+                    year: "1998",
+                    event:
+                      "Fundação da Academia Maçônica de Letras do Piauí (AMALPI)",
+                  },
+                  {
+                    year: "2000",
+                    event: "Criação da Fundação Sinval de Castro",
                   },
                 ].map((item) => (
                   <div key={item.year} className="flex gap-4">
