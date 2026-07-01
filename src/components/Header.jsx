@@ -147,48 +147,65 @@ export default function Header() {
         </div>
       </div>
 
-      {/* Logo - rola com a página */}
-      <div className="bg-white py-4">
+      {/* Logo - segue com a página */}
+      <div className="bg-white py-3 md:py-4">
         <div className="max-w-7xl mx-auto px-4 flex justify-center">
-          <Link href="/" className="flex flex-row items-center gap-6">
+          <Link href="/" className="flex flex-col md:flex-row items-center gap-3 md:gap-6">
+
+            {/* Mobile: ambas logos lado a lado */}
+            <div className="flex md:hidden items-center gap-5">
+              <div
+                className="w-20 h-20 sm:w-24 sm:h-24 rounded-full overflow-hidden flex items-center justify-center flex-shrink-0"
+                style={{ backgroundColor: "#C7DFF7" }}
+              >
+                <img src={img("gob.jpg")} alt="Logo do GOB" className="w-[68px] h-[68px] sm:w-20 sm:h-20 object-contain" />
+              </div>
+              <div
+                className="w-20 h-20 sm:w-24 sm:h-24 rounded-full overflow-hidden flex items-center justify-center flex-shrink-0"
+                style={{ backgroundColor: "#C7DFF7" }}
+              >
+                <img src={img("gob-pi.jpg")} alt="Logo do GOB-PI" className="w-16 h-16 sm:w-20 sm:h-20 object-contain" />
+              </div>
+            </div>
+
+            {/* Desktop: logo esquerda */}
             <div
-              className="w-48 h-48 rounded-full overflow-hidden flex items-center justify-center flex-shrink-0"
+              className="hidden md:flex w-32 h-32 lg:w-48 lg:h-48 rounded-full overflow-hidden items-center justify-center flex-shrink-0"
               style={{ backgroundColor: "#C7DFF7" }}
             >
-              <img
-                src={img("gob.jpg")}
-                alt="Logo do GOB"
-                className="w-44 h-44 object-contain"
-              />
+              <img src={img("gob.jpg")} alt="Logo do GOB" className="w-28 h-28 lg:w-44 lg:h-44 object-contain" />
             </div>
+
+            {/* Texto central */}
             <div className="text-center">
-              <svg viewBox="0 0 600 120" className="w-full h-24">
+              {/* Mobile: texto simples escalável */}
+              <p className="md:hidden text-primary font-serif font-bold text-lg sm:text-xl leading-snug">
+                Grande Oriente do Brasil - Piauí
+              </p>
+              {/* Desktop: texto em arco SVG */}
+              <svg viewBox="0 0 600 120" className="hidden md:block w-full h-20 lg:h-24">
                 <defs>
                   <path id="curve" d="M 10,110 Q 300,20 590,110" />
                 </defs>
-                <text
-                  className="fill-primary font-serif font-bold"
-                  fontSize="30"
-                >
+                <text className="fill-primary font-serif font-bold" fontSize="30">
                   <textPath href="#curve" startOffset="50%" textAnchor="middle">
                     Grande Oriente do Brasil - Piauí
                   </textPath>
                 </text>
               </svg>
-              <p className="text-gray-500 text-xl leading-tight">
+              <p className="text-gray-500 text-sm sm:text-base md:text-lg lg:text-xl leading-tight mt-1 md:mt-0">
                 AMAR SALVA VIDAS!
               </p>
             </div>
+
+            {/* Desktop: logo direita */}
             <div
-              className="w-48 h-48 rounded-full overflow-hidden flex items-center justify-center flex-shrink-0"
+              className="hidden md:flex w-32 h-32 lg:w-48 lg:h-48 rounded-full overflow-hidden items-center justify-center flex-shrink-0"
               style={{ backgroundColor: "#C7DFF7" }}
             >
-              <img
-                src={img("gob-pi.jpg")}
-                alt="Logo do GOB-PI"
-                className="w-40 h-40 object-contain"
-              />
+              <img src={img("gob-pi.jpg")} alt="Logo do GOB-PI" className="w-28 h-28 lg:w-40 lg:h-40 object-contain" />
             </div>
+
           </Link>
         </div>
       </div>
