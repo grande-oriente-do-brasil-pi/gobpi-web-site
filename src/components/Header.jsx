@@ -13,7 +13,7 @@ const navLinks = [
     label: "O GOB-PI",
     href: "/sobre",
     children: [
-      { label: "História", href: "/sobre#historia" },
+      { label: "História", href: "/sobre" },
       { label: "Lojas Jurisdicionadas", href: "/lojas-jurisdicionadas" },
       { label: "Organizações Paramaçônicas", href: "/paramaconicas" },
       { label: "Convênios", href: "/convenios" },
@@ -106,6 +106,13 @@ export default function Header() {
     }
   }, [pathname]);
 
+  useEffect(() => {
+    document.body.style.overflow = menuOpen ? "hidden" : "";
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [menuOpen]);
+
   function handleSectionClick(e, href) {
     e.preventDefault();
     const [path, hash] = href.split("#");
@@ -150,21 +157,31 @@ export default function Header() {
       {/* Logo - segue com a página */}
       <div className="bg-white py-3 md:py-4">
         <div className="max-w-7xl mx-auto px-4 flex justify-center">
-          <Link href="/" className="flex flex-col md:flex-row items-center gap-3 md:gap-6">
-
+          <Link
+            href="/"
+            className="flex flex-col md:flex-row items-center gap-3 md:gap-6"
+          >
             {/* Mobile: ambas logos lado a lado */}
             <div className="flex md:hidden items-center gap-5">
               <div
                 className="w-20 h-20 sm:w-24 sm:h-24 rounded-full overflow-hidden flex items-center justify-center flex-shrink-0"
                 style={{ backgroundColor: "#C7DFF7" }}
               >
-                <img src={img("gob.jpg")} alt="Logo do GOB" className="w-[68px] h-[68px] sm:w-20 sm:h-20 object-contain" />
+                <img
+                  src={img("gob.jpg")}
+                  alt="Logo do GOB"
+                  className="w-[68px] h-[68px] sm:w-20 sm:h-20 object-contain"
+                />
               </div>
               <div
                 className="w-20 h-20 sm:w-24 sm:h-24 rounded-full overflow-hidden flex items-center justify-center flex-shrink-0"
                 style={{ backgroundColor: "#C7DFF7" }}
               >
-                <img src={img("gob-pi.jpg")} alt="Logo do GOB-PI" className="w-16 h-16 sm:w-20 sm:h-20 object-contain" />
+                <img
+                  src={img("gob-pi.jpg")}
+                  alt="Logo do GOB-PI"
+                  className="w-16 h-16 sm:w-20 sm:h-20 object-contain"
+                />
               </div>
             </div>
 
@@ -173,7 +190,11 @@ export default function Header() {
               className="hidden md:flex w-32 h-32 lg:w-48 lg:h-48 rounded-full overflow-hidden items-center justify-center flex-shrink-0"
               style={{ backgroundColor: "#C7DFF7" }}
             >
-              <img src={img("gob.jpg")} alt="Logo do GOB" className="w-28 h-28 lg:w-44 lg:h-44 object-contain" />
+              <img
+                src={img("gob.jpg")}
+                alt="Logo do GOB"
+                className="w-28 h-28 lg:w-44 lg:h-44 object-contain"
+              />
             </div>
 
             {/* Texto central */}
@@ -183,11 +204,17 @@ export default function Header() {
                 Grande Oriente do Brasil - Piauí
               </p>
               {/* Desktop: texto em arco SVG */}
-              <svg viewBox="0 0 600 120" className="hidden md:block w-full h-20 lg:h-24">
+              <svg
+                viewBox="0 0 600 120"
+                className="hidden md:block w-full h-20 lg:h-24"
+              >
                 <defs>
                   <path id="curve" d="M 10,110 Q 300,20 590,110" />
                 </defs>
-                <text className="fill-primary font-serif font-bold" fontSize="30">
+                <text
+                  className="fill-primary font-serif font-bold"
+                  fontSize="30"
+                >
                   <textPath href="#curve" startOffset="50%" textAnchor="middle">
                     Grande Oriente do Brasil - Piauí
                   </textPath>
@@ -203,9 +230,12 @@ export default function Header() {
               className="hidden md:flex w-32 h-32 lg:w-48 lg:h-48 rounded-full overflow-hidden items-center justify-center flex-shrink-0"
               style={{ backgroundColor: "#C7DFF7" }}
             >
-              <img src={img("gob-pi.jpg")} alt="Logo do GOB-PI" className="w-28 h-28 lg:w-40 lg:h-40 object-contain" />
+              <img
+                src={img("gob-pi.jpg")}
+                alt="Logo do GOB-PI"
+                className="w-28 h-28 lg:w-40 lg:h-40 object-contain"
+              />
             </div>
-
           </Link>
         </div>
       </div>
@@ -254,7 +284,7 @@ export default function Header() {
                         >
                           {child.label}
                         </a>
-                      ) : (
+                      ) : child.href.includes("#") ? (
                         <button
                           key={child.href}
                           onClick={(e) => handleSectionClick(e, child.href)}
@@ -262,6 +292,14 @@ export default function Header() {
                         >
                           {child.label}
                         </button>
+                      ) : (
+                        <Link
+                          key={child.href}
+                          href={child.href}
+                          className="block px-4 py-2 text-sm text-gray-700 hover:text-gold hover:bg-gray-50 transition-colors"
+                        >
+                          {child.label}
+                        </Link>
                       ),
                     )}
                   </div>
@@ -305,9 +343,9 @@ export default function Header() {
           </button>
         </div>
 
-        {/* Mobile menu dropdown */}
+        {/* Mobile menu - absolute dentro do header sticky: não afeta altura do header */}
         {menuOpen && (
-          <div className="lg:hidden bg-white border-t border-gray-100 shadow-lg">
+          <div className="lg:hidden absolute top-full left-0 right-0 bg-white border-t border-gray-100 shadow-lg max-h-[calc(100dvh-57px)] overflow-y-auto">
             <nav className="max-w-7xl mx-auto px-4 py-4 flex flex-col gap-1">
               {navLinks.map((link) => (
                 <div key={link.href}>
@@ -334,7 +372,7 @@ export default function Header() {
                           >
                             {child.label}
                           </a>
-                        ) : (
+                        ) : child.href.includes("#") ? (
                           <button
                             key={child.href}
                             onClick={(e) => handleSectionClick(e, child.href)}
@@ -342,6 +380,14 @@ export default function Header() {
                           >
                             {child.label}
                           </button>
+                        ) : (
+                          <Link
+                            key={child.href}
+                            href={child.href}
+                            className="block px-4 py-2 text-sm text-gray-600 hover:text-gold transition-colors"
+                          >
+                            {child.label}
+                          </Link>
                         ),
                       )}
                     </div>
