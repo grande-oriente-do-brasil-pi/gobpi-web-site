@@ -93,11 +93,6 @@ export default async function SobrePage() {
               <div className="space-y-6">
                 {[
                   {
-                    year: "1958",
-                    event:
-                      "Tratado de Mútuo Reconhecimento, Fraternal Amizade e Estreita Colaboração com a Grande Loja Maçônica do Estado do Piauí",
-                  },
-                  {
                     year: "1969",
                     event:
                       "Aprovação da criação do GOB-PI em sessão especial das lojas piauienses e fundação do GOB-PI em 29/11/1969",
@@ -119,6 +114,11 @@ export default async function SobrePage() {
                   {
                     year: "2000",
                     event: "Criação da Fundação Sinval de Castro",
+                  },
+                  {
+                    year: "2011",
+                    event:
+                      "Substituição da COPAU pela FEMAF (Fundo Estadual de Auxílio Funeral)",
                   },
                 ].map((item) => (
                   <div key={item.year} className="flex gap-4">
