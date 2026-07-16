@@ -12,7 +12,13 @@ export async function uploadBoletimAction(prevState, formData) {
   const year = formData.get("year")?.toString().trim();
   const file = formData.get("file");
 
-  if (!rawNumber || !year || !file || typeof file === "string" || file.size === 0) {
+  if (
+    !rawNumber ||
+    !year ||
+    !file ||
+    typeof file === "string" ||
+    file.size === 0
+  ) {
     return { error: "Preencha todos os campos." };
   }
   if (file.type !== "application/pdf") {
@@ -20,7 +26,7 @@ export async function uploadBoletimAction(prevState, formData) {
   }
 
   const number = rawNumber.padStart(2, "0");
-  const key = `BOL ${number} - ${year}.pdf`;
+  const key = `BOL ${year}-${number}.pdf`;
   const buffer = Buffer.from(await file.arrayBuffer());
 
   try {

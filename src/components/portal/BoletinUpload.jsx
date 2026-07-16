@@ -1,22 +1,29 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { AlertCircle, CheckCircle2, Loader2, Upload, FileText } from "lucide-react";
+import {
+  AlertCircle,
+  CheckCircle2,
+  Loader2,
+  Upload,
+  FileText,
+} from "lucide-react";
 import { uploadBoletimAction } from "@/app/actions/boletins";
 import { INPUT, Field } from "./member-fields";
 
 const currentYear = new Date().getFullYear();
 
 export default function BoletinUpload() {
-  const [state, formAction, isPending] = useActionState(uploadBoletimAction, null);
+  const [state, formAction, isPending] = useActionState(
+    uploadBoletimAction,
+    null,
+  );
   const [number, setNumber] = useState("");
   const [year, setYear] = useState(String(currentYear));
   const [fileName, setFileName] = useState("");
 
   const preview =
-    number && year
-      ? `BOL ${number.padStart(2, "0")} - ${year}.pdf`
-      : null;
+    number && year ? `BOL ${year}-${number.padStart(2, "0")}.pdf` : null;
 
   return (
     <div>
@@ -26,10 +33,17 @@ export default function BoletinUpload() {
 
       {state?.success ? (
         <div className="bg-green-50 border border-green-200 rounded-xl px-6 py-5 flex items-start gap-3">
-          <CheckCircle2 size={18} className="text-green-600 flex-shrink-0 mt-0.5" />
+          <CheckCircle2
+            size={18}
+            className="text-green-600 flex-shrink-0 mt-0.5"
+          />
           <div>
-            <p className="text-green-700 font-semibold text-sm">Boletim enviado com sucesso!</p>
-            <p className="text-green-600 text-sm mt-0.5 font-mono">{state.key}</p>
+            <p className="text-green-700 font-semibold text-sm">
+              Boletim enviado com sucesso!
+            </p>
+            <p className="text-green-600 text-sm mt-0.5 font-mono">
+              {state.key}
+            </p>
           </div>
         </div>
       ) : (
@@ -81,12 +95,19 @@ export default function BoletinUpload() {
               {fileName ? (
                 <>
                   <FileText size={24} className="text-gold mb-2" />
-                  <span className="text-sm font-medium text-primary">{fileName}</span>
-                  <span className="text-xs text-gray-400 mt-1">Clique para trocar</span>
+                  <span className="text-sm font-medium text-primary">
+                    {fileName}
+                  </span>
+                  <span className="text-xs text-gray-400 mt-1">
+                    Clique para trocar
+                  </span>
                 </>
               ) : (
                 <>
-                  <Upload size={24} className="text-gray-300 group-hover:text-gold mb-2 transition-colors" />
+                  <Upload
+                    size={24}
+                    className="text-gray-300 group-hover:text-gold mb-2 transition-colors"
+                  />
                   <span className="text-sm text-gray-400 group-hover:text-gold transition-colors">
                     Selecionar PDF
                   </span>
@@ -97,7 +118,9 @@ export default function BoletinUpload() {
 
           {preview && (
             <div className="bg-gray-50 rounded-lg px-4 py-3 border border-gray-200">
-              <p className="text-xs text-gray-400 mb-0.5">Nome do arquivo no servidor</p>
+              <p className="text-xs text-gray-400 mb-0.5">
+                Nome do arquivo no servidor
+              </p>
               <p className="text-sm font-mono text-primary">{preview}</p>
             </div>
           )}

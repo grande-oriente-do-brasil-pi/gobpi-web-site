@@ -23,13 +23,26 @@ export async function putBoletin(key, buffer) {
   );
 }
 
+function extractCompetencia(key) {
+  const match = key.match(/(\d{4})-(\d{2})/);
+  if (!match) return null;
+  return `${match[1]}-${match[2]}`;
+}
+
 export async function listBoletins() {
   const command = new ListObjectsV2Command({ Bucket: BUCKET });
   const response = await client.send(command);
 
   return (response.Contents ?? [])
     .filter((obj) => obj.Key && obj.Size > 0)
-    .sort((a, b) => b.LastModified - a.LastModified)
+    .sort((a, b) => {
+      const competenciaA = extractCompetencia(a.Key);
+      const competenciaB = extractCompetencia(b.Key);
+      if (competenciaA && competenciaB && competenciaA !== competenciaB) {
+        return competenciaB.localeCompare(competenciaA);
+      }
+      return b.LastModified - a.LastModified;
+    })
     .map((obj) => ({
       key: obj.Key,
       nome: obj.Key.replace(/\.[^.]+$/, "").replace(/_/g, " "),
