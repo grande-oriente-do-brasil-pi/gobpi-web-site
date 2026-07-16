@@ -7,42 +7,41 @@ export const metadata = {
 const tribunais = [
   {
     nome: "Tribunal de Justiça",
-    presidente: "LUCIANO MACHADO DE OLIVEIRA",
-    vicePresidente: "FRANCISCO JOÃO DAMASCENO",
+    presidente: "FERNANDO DO NASCIMENTO ROCHA",
+    vicePresidente: "",
     membros: [
-      "EDVALDO MARQUES LOPES",
-      "DIOCLECIO SOUSA DA SILVA",
+      "FRANCISCO JOÃO DAMASCENO ",
       "JOSÉ ELMAR DE MELO CARVALHO",
-      "LIRTON NOGUEIRA SANTOS",
-      "THALES HENRIQUE RODRIGUES DA SILVA",
-      "FERNANDO DO NASCIMENTO ROCHA",
-      "JOSÉ ALFREDO GAZE DE FRANÇA",
+      "MARCIO CAMARGO MATOS",
+      "MAURÍCIO MACHADO QUEIROZ RIBEIRO",
+      "SEBASTIÃO FORTUNADO DE ARAÚJO",
+      "THIAGO EDIRSANDRO ALBUQUERQUE NORMANDO",
     ],
   },
   {
     nome: "Tribunal Eleitoral",
-    presidente: "EURIPEDES BEZERRA FEITOSA FILHO",
-    vicePresidente: "RANYERE NERY GONÇALVES",
+    presidente: "RONALDO EVANGELISTA CALAND",
+    vicePresidente: "LEONARDO DE ARAÚJO ANDRADE",
     membros: [
-      "FRANCELINO FRANCO NETO",
-      "RONALDO EVANGELISTA CALAND",
-      "LEONARDO DE ARAÚJO ANDRADE",
-      "RAIMUNDO DA SILVA RAMOS",
-      "ZÉLIO JOSÉ VILA NOVA SOARES",
-      "EXPEDITO ALBANO FILHO",
+      "ADOMAR FEITOSA DOS SANTOS",
+      "FRANCISCO JOÃO DAMASCENO HÉLIO DE SANTANA FRANCO JÚNIOR",
+      "JAIRO SANTOS DE OLIVEIRA",
+      "LUCAS DE BRITO MYERS",
+      "ROBERTO RODRIGUES VALE",
     ],
   },
 ];
 
 const tribunalDeContas = [
-  "ADALBERTO EVANGELISTA DE SOUSA",
-  "FRANCISCO SOARES MARTINS",
-  "IRIVAN ALVES DE SOUSA",
-  "JOSÉ MARTINS DOS SANTOS SOBRINHO",
-  "JOSIMAR ALCÂNTARA DE OLIVEIRA",
-  "ROSEMIRO ROBINSON DA COSTA",
-  "JOAQUIM AVELINO DE BARROS NETO",
-  "FRANCISCO ANTÔNIO DA SILVA",
+  "PHILIPPE SALHA",
+  "EMANUEL DO BONFIM VELOSO",
+  "FRANCISCO SOARES CAMPELO FILHO",
+  "GIOVANE MADEIRA MARTINS MOURA",
+  "JOACY DOS SANTOS ALVES",
+  "RODRIGO JOSÉ DA SILVA",
+  "GLAVIDSON DOTHAVIO CARRACAS PASSOS",
+  "VALENTINO GADELHA CAMPOS",
+  "RANIEL CESIL DA SILVA",
 ];
 
 export default function PoderJudiciarioPage() {
@@ -166,7 +165,10 @@ export default function PoderJudiciarioPage() {
               </thead>
               <tbody>
                 {tribunalDeContas.map((m, i) => (
-                  <tr key={m} className={i % 2 === 0 ? "bg-white" : "bg-gray-50"}>
+                  <tr
+                    key={m}
+                    className={i % 2 === 0 ? "bg-white" : "bg-gray-50"}
+                  >
                     <td className="py-3 px-6 text-gray-700">{m}</td>
                   </tr>
                 ))}
@@ -200,6 +202,20 @@ export default function PoderJudiciarioPage() {
                 <tr className="bg-white">
                   <td className="py-4 px-6 text-gray-700 text-center font-medium">
                     MARCELO TEIXEIRA BONFIM
+                  </td>
+                </tr>
+              </tbody>
+              <thead>
+                <tr className="bg-primary">
+                  <th className="py-4 px-6 text-center font-serif font-bold text-gold tracking-wide">
+                    Subprocurador Estadual
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr className="bg-white">
+                  <td className="py-4 px-6 text-gray-700 text-center font-medium">
+                    FÁBIO LEAL DA SILVA VIANA
                   </td>
                 </tr>
               </tbody>
