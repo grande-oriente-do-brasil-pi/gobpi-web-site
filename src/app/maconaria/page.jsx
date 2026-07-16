@@ -250,7 +250,7 @@ export default function MaconariaPage() {
                 <p>
                   Para ingressar na Maçonaria, o candidato deve ser um homem
                   livre, de boa conduta moral, acreditar em um Ser Supremo e ter
-                  mais de 21 anos de idade.
+                  mais de 18 anos de idade.
                 </p>
                 <p>
                   O processo de admissão começa com a apresentação por um irmão
@@ -264,7 +264,7 @@ export default function MaconariaPage() {
                 {
                   step: "01",
                   title: "Requisitos Básicos",
-                  desc: "Ser homem livre, de boa conduta moral, acreditar em um Ser Supremo e ter 21+ anos.",
+                  desc: "Ser homem livre, de boa conduta moral, acreditar em um Ser Supremo e ter 18+ anos.",
                 },
                 {
                   step: "02",

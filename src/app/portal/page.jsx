@@ -32,7 +32,7 @@ export default async function PortalPage() {
   // Quem possui cargo na GOB pode publicar notícias em nome de qualquer loja.
   const newsLodges = gobPosition
     ? await lodgesRepository.getAll().catch(() => [])
-    : lodges;
+    : lodges.filter((l) => PUBLISH_POSITIONS.includes(l.position));
 
   return (
     <>

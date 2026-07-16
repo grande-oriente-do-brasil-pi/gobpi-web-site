@@ -10,14 +10,12 @@ export const metadata = {
     "Acompanhe as últimas notícias do Grande Oriente do Brasil - Piauí.",
 };
 
-const CATEGORIAS = [
-  "Todas",
-  "Institucional",
-  "Ação Social",
-  "Lojas",
-  "Educação",
-  "Eventos",
-];
+const CATEGORIAS = ["Todas"];
+
+process.env.NEXT_PUBLIC_NEWS_CATEGORIES?.split(",").forEach((cat) => {
+  if (!CATEGORIAS.includes(cat)) CATEGORIAS.push(cat);
+});
+
 const PER_PAGE = 9;
 
 export default async function NoticiasPage({ searchParams }) {

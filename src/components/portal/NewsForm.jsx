@@ -108,6 +108,9 @@ function NewsFormInner({
   const SUMMARY_MAX = 160;
 
   const pending = submitting || compressing;
+  const categorias = hasGobPosition
+    ? CATEGORIAS
+    : CATEGORIAS.filter((c) => c !== "GOB-PI");
 
   useEffect(() => {
     if (state?.success && isEdit) onSaved?.();
@@ -271,7 +274,7 @@ function NewsFormInner({
           className="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm text-primary focus:outline-none focus:ring-2 focus:ring-gold/30 focus:border-gold transition-colors bg-white"
         >
           <option value="">Sem categoria</option>
-          {CATEGORIAS.map((c) => (
+          {categorias.map((c) => (
             <option key={c} value={c}>
               {c}
             </option>

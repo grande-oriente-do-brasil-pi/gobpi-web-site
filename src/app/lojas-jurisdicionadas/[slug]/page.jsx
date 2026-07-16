@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { MapPin, Phone, Mail, Calendar, BookOpen, Clock } from "lucide-react";
+import { MapPin, Calendar, BookOpen, Clock } from "lucide-react";
 import {
   lodgesRepository,
   newsRepository,
@@ -36,8 +36,7 @@ export async function generateMetadata({ params }) {
   return {
     title: lodge.name,
     description:
-      aboutText ||
-      `Loja ${lodge.name} - ${lodge.address?.city}, PI. Filiada ao GOB-PI.`,
+      aboutText || `Loja ${lodge.name} - ${lodge.city}, PI. Filiada ao GOB-PI.`,
   };
 }
 
@@ -77,12 +76,22 @@ export default async function LodgePage({ params }) {
       })
     : null;
 
+  const streetPart = [
+    lodge.address?.street_name,
+    lodge.address?.street_number,
+  ]
+    .filter(Boolean)
+    .join(", ");
+  const neighborhoodPart = lodge.address?.neighborhood
+    ? `Bairro ${lodge.address.neighborhood}`
+    : null;
+  const localPart = [streetPart, neighborhoodPart].filter(Boolean).join(". ");
+  const addressParts = [localPart, lodge.city && `${lodge.city} - PI`].filter(
+    Boolean,
+  );
+  const addressValue = addressParts.length ? addressParts.join(", ") : null;
+
   const infoItems = [
-    lodge.address?.city && {
-      icon: MapPin,
-      label: "Cidade",
-      value: `${lodge.address.city} - PI`,
-    },
     lodge.rite && { icon: BookOpen, label: "Rito", value: lodge.rite },
     foundingYear && { icon: Calendar, label: "Fundação", value: foundingYear },
     lodge.meeting_day && {
@@ -90,12 +99,10 @@ export default async function LodgePage({ params }) {
       label: "Reuniões",
       value: `${lodge.meeting_day}${lodge.meeting_frequency ? ` · ${lodge.meeting_frequency}` : ""}`,
     },
-    lodge.phone && { icon: Phone, label: "Telefone", value: lodge.phone },
-    lodge.email && {
-      icon: Mail,
-      label: "E-mail",
-      value: lodge.email,
-      href: `mailto:${lodge.email}`,
+    addressValue && {
+      icon: MapPin,
+      label: "Endereço",
+      value: addressValue,
     },
   ].filter(Boolean);
 
@@ -119,9 +126,9 @@ export default async function LodgePage({ params }) {
           <h1 className="text-white font-serif text-4xl md:text-5xl font-bold mb-3">
             {lodge.name}
           </h1>
-          {lodge.address?.city && (
+          {lodge.city && (
             <p className="text-gray-300 text-lg flex items-center justify-center gap-2">
-              <MapPin size={16} /> {lodge.address.city} - PI
+              <MapPin size={16} /> {lodge.city} - PI
             </p>
           )}
         </div>
