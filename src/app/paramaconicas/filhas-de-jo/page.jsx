@@ -8,6 +8,8 @@ export const metadata = {
     "Conheça as Filhas de Jó filiadas ao Grande Oriente do Brasil - Piauí.",
 };
 
+export const revalidate = 60;
+
 export default async function FilhasDeJoPage() {
   let unidades = [];
   try {

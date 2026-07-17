@@ -8,6 +8,8 @@ export const metadata = {
     "Conheça a estrutura administrativa e os dirigentes do Grande Oriente do Brasil - Piauí.",
 };
 
+export const revalidate = 60;
+
 const CONSELHO_PRESIDENTE = "SALOMÃO CURY RAD-OKA";
 
 const DIRETORIA_CARGOS = [

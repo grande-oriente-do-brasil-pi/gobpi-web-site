@@ -6,6 +6,8 @@ import { listNewsPhotos } from "@/lib/newsPhotos";
 import { sanitizeContent } from "@/lib/sanitizeHtml";
 import PhotoGallery from "@/components/PhotoGallery";
 
+export const revalidate = 60;
+
 export async function generateMetadata({ params }) {
   const { id } = await params;
   const noticia = await newsRepository.findById(id).catch(() => null);

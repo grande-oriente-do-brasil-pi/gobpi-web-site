@@ -8,6 +8,8 @@ export const metadata = {
     "Conheça a Ordem DeMolay filiada ao Grande Oriente do Brasil - Piauí.",
 };
 
+export const revalidate = 60;
+
 export default async function OrdemDeMolayPage() {
   let unidades = [];
   try {
@@ -60,16 +62,19 @@ export default async function OrdemDeMolayPage() {
               leis, que convivem em harmonia com a sociedade, que auxiliam o
               próximo em suas necessidades básicas e educacionais e que, por
               meio do exemplo, sirvam como modelo a ser seguido por todos os
-              jovens. Ou, nas palavras do Primeiro Diácono na Cerimônia de
-              Iniciação:
+              jovens. Ou, nas palavras do irmão Orador na Cerimônia das Flores:
             </p>
             <blockquote className="border-l-4 border-gold pl-4 text-gray-600">
-              O grande objetivo de nossa Ordem é ensinar e praticar as virtudes
-              que nos levam a uma vida pura, reta, patriótica e reverente, como
-              a melhor preparação para a maioridade da qual nos aproximamos. Nós
-              procuramos, sinceramente, ser melhores filhos, melhores irmãos e
-              melhores amigos, para que, ao chegarmos aos anos da maioridade,
-              possamos ser melhores homens.
+              Meus Irmãos, vocês acabam de receber (receberam) permissão para
+              usarem como seu, o nome de uma das figuras de cavaleiro mais
+              heroicas do mundo. Agora vocês podem dizer “Eu sou um DeMolay”.
+              Serem considerados dignos do privilégio de entrar para o
+              companheirismo deste grande exército de jovens, tanto aqui quanto
+              no estrangeiro, que se dedicam aos ideais de Jacques DeMolay,
+              demonstra a nossa confiança de que a pureza de seus propósitos
+              guiará seu progresso para os mais elevados tipos de homens. Ser
+              aceito como DeMolay é, portanto, uma honra da qual qualquer jovem
+              pode realmente se orgulhar.
             </blockquote>
             <p>
               O Capítulo DeMolay é responsável por conceder os Graus Iniciático
@@ -98,7 +103,7 @@ export default async function OrdemDeMolayPage() {
               Mais informações sobre a Ordem DeMolay podem ser encontradas em
               seu site oficial:{" "}
               <a
-                href="https://www.demolay.org/"
+                href="https://www.demolay.org.br/"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-primary hover:underline"

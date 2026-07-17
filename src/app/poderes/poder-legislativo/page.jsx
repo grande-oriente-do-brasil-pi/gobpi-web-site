@@ -5,6 +5,8 @@ export const metadata = {
     "Conheça a Poderosa Assembleia Estadual Legislativa do Grande Oriente do Brasil - Piauí.",
 };
 
+export const revalidate = 60;
+
 export default async function PoderLegislativoPage() {
   let deputados = [];
   try {

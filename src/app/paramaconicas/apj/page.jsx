@@ -8,6 +8,8 @@ export const metadata = {
     "Conheça a Ação Paramaçônica Juvenil filiada ao Grande Oriente do Brasil - Piauí.",
 };
 
+export const revalidate = 60;
+
 export default async function APJPage() {
   let unidades = [];
   try {
