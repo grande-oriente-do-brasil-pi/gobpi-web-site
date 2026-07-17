@@ -33,10 +33,13 @@ function hasPublishPermission(user) {
 }
 
 function isValidLodge(lodge_id, user) {
+  console.log("isValidLodge", { lodge_id, user });
   if (!lodge_id) return !!user.gobPosition;
+  console.log("user.lodges", user.lodges);
   if (user.gobPosition) return true;
   return (
-    Array.isArray(user.lodges) && user.lodges.some((l) => l.id === lodge_id)
+    Array.isArray(user.lodges) &&
+    user.lodges.some((l) => l.id.toString() === lodge_id)
   );
 }
 
