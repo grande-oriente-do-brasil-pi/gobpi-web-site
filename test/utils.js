@@ -2,11 +2,29 @@ import database from "infra/database";
 import { hashPassword } from "src/lib/password";
 import { membersRepository, lodgesRepository } from "infra/repository";
 
+const LOCAL_DATABASE_NAME = process.env.POSTGRES_DB || "local_db";
+const LOCAL_HOSTS = new Set([null, "127.0.0.1", "::1"]);
+
+async function assertLocalDatabase() {
+  const result = await database.query(
+    "SELECT current_database() AS database, inet_server_addr() AS host",
+  );
+  const { database: currentDatabase, host } = result.rows[0];
+
+  if (currentDatabase !== LOCAL_DATABASE_NAME || !LOCAL_HOSTS.has(host)) {
+    throw new Error(
+      `Operação destrutiva bloqueada: conectado a "${currentDatabase}" em "${host ?? "unix socket"}", que não parece ser o banco local ("${LOCAL_DATABASE_NAME}"). Verifique DATABASE_URL/POSTGRES_* antes de rodar os testes.`,
+    );
+  }
+}
+
 export async function truncateTables(tables) {
+  await assertLocalDatabase();
   await database.query(`TRUNCATE TABLE ${tables} CASCADE`);
 }
 
 export async function dropDatabase() {
+  await assertLocalDatabase();
   return database.query(`DROP SCHEMA public CASCADE; CREATE SCHEMA public;`);
 }
 
