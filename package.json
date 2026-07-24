@@ -51,7 +51,11 @@
     "eslint": "^9",
     "eslint-config-next": "^16.2.4",
     "jest": "^30.4.2",
-    "postcss": "^8",
+    "postcss": "^8.5.23",
     "tailwindcss": "^3.4.19"
+  },
+  "overrides": {
+    "sharp": "0.35.3",
+    "postcss": "$postcss"
   }
 }
