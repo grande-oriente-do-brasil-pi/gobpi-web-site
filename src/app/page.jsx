@@ -13,13 +13,16 @@ import {
 import HeroCarousel from "@/components/HeroCarousel";
 import NewsCard from "@/components/NewsCard";
 import SectionLink from "@/components/SectionLink";
+import NoticeModal from "@/components/NoticeModal";
 import {
   eventsRepository,
   newsRepository,
   membersRepository,
   lodgesRepository,
+  noticesRepository,
 } from "infra/repository";
 import { getGobNews } from "@/lib/gobNews";
+import { sanitizeContent } from "@/lib/sanitizeHtml";
 
 export const revalidate = 3600;
 
@@ -57,18 +60,32 @@ export default async function HomePage() {
   let totalMembers = null;
   let totalLodges = null;
   let totalCities = null;
+  let activeNotices = [];
   try {
-    [upcomingEvents, latestNews, totalMembers, totalLodges, totalCities] =
-      await Promise.all([
-        eventsRepository.getUpcoming({ limit: 5 }),
-        newsRepository.getPublished({ limit: 5 }),
-        membersRepository.countActive(),
-        lodgesRepository.countActive(),
-        lodgesRepository.countDistinctCities(),
-      ]);
+    [
+      upcomingEvents,
+      latestNews,
+      totalMembers,
+      totalLodges,
+      totalCities,
+      activeNotices,
+    ] = await Promise.all([
+      eventsRepository.getUpcoming({ limit: 5 }),
+      newsRepository.getPublished({ limit: 5 }),
+      membersRepository.countActive(),
+      lodgesRepository.countActive(),
+      lodgesRepository.countDistinctCities(),
+      noticesRepository.getActive(),
+    ]);
   } catch {
     // DB indisponível em desenvolvimento sem docker
   }
+
+  const notices = activeNotices.map((n) => ({
+    id: n.id,
+    title: n.title,
+    body: sanitizeContent(n.body),
+  }));
 
   const stats = [
     {
@@ -92,6 +109,8 @@ export default async function HomePage() {
   const gobNews = await getGobNews({ limit: 5 });
   return (
     <>
+      <NoticeModal notices={notices} />
+
       {/* Hero */}
       <HeroCarousel />
 

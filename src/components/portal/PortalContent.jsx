@@ -16,6 +16,7 @@ import {
   PlusCircle,
   Upload,
   CalendarDays,
+  Megaphone,
 } from "lucide-react";
 import NewsForm from "./NewsForm";
 import BoletinUpload from "./BoletinUpload";
@@ -114,6 +115,22 @@ export default function PortalContent({
                   },
                 ],
               },
+              {
+                label: "Avisos",
+                isGroup: true,
+                children: [
+                  {
+                    key: "listar-avisos",
+                    label: "Ver Avisos",
+                    icon: Megaphone,
+                  },
+                  {
+                    key: "novo-aviso",
+                    label: "Novo Aviso",
+                    icon: PlusCircle,
+                  },
+                ],
+              },
             ],
           },
         ]
@@ -147,6 +164,14 @@ export default function PortalContent({
     }
     if (key === "novo-evento") {
       router.push("/portal/agenda/novo");
+      return;
+    }
+    if (key === "listar-avisos") {
+      router.push("/portal/avisos");
+      return;
+    }
+    if (key === "novo-aviso") {
+      router.push("/portal/avisos/novo");
       return;
     }
     if (key === "minha-conta") {
