@@ -17,6 +17,7 @@ import {
   Upload,
   CalendarDays,
   Megaphone,
+  KeyRound,
 } from "lucide-react";
 import NewsForm from "./NewsForm";
 import BoletinUpload from "./BoletinUpload";
@@ -131,6 +132,22 @@ export default function PortalContent({
                   },
                 ],
               },
+              {
+                label: "Palavra Semestral",
+                isGroup: true,
+                children: [
+                  {
+                    key: "listar-palavra-semestral",
+                    label: "Ver Palavras",
+                    icon: KeyRound,
+                  },
+                  {
+                    key: "nova-palavra-semestral",
+                    label: "Nova Palavra",
+                    icon: PlusCircle,
+                  },
+                ],
+              },
             ],
           },
         ]
@@ -172,6 +189,14 @@ export default function PortalContent({
     }
     if (key === "novo-aviso") {
       router.push("/portal/avisos/novo");
+      return;
+    }
+    if (key === "listar-palavra-semestral") {
+      router.push("/portal/palavra-semestral");
+      return;
+    }
+    if (key === "nova-palavra-semestral") {
+      router.push("/portal/palavra-semestral/nova");
       return;
     }
     if (key === "minha-conta") {

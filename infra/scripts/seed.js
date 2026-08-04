@@ -97,6 +97,8 @@ async function seedSemiannualWords() {
       await semiannualWordsRepository.create({
         word_hash: await hashPassword(word),
         semester,
+        word_prefix: word.slice(0, 2),
+        word_suffix: word.slice(-2),
       });
       inserted++;
     } catch (err) {
