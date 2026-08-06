@@ -154,7 +154,7 @@ async function setMemberLodges(memberId, lodges) {
     values: [memberId],
   });
   const currentIds = current.rows.map((r) => r.lodge_id);
-  const newIds = lodges.map((l) => l.lodge_id);
+  const newIds = lodges.map((l) => Number(l.lodge_id));
 
   // Marca saída nas lojas removidas
   const removed = currentIds.filter((id) => !newIds.includes(id));
@@ -166,7 +166,8 @@ async function setMemberLodges(memberId, lodges) {
   }
 
   // Upsert nas lojas mantidas/adicionadas
-  for (const { lodge_id, is_primary, position } of lodges) {
+  for (const { lodge_id: rawLodgeId, is_primary, position } of lodges) {
+    const lodge_id = Number(rawLodgeId);
     const exists = currentIds.includes(lodge_id);
     if (exists) {
       await database.query({

@@ -14,7 +14,13 @@ async function getGobPosition(memberId) {
 
 async function create(memberId, position, photoUrl) {
   const result = await database.query({
-    text: `INSERT INTO gob_positions (member_id, position, photo_url) VALUES ($1, $2, $3) RETURNING *`,
+    text: `
+      INSERT INTO gob_positions (member_id, position, photo_url)
+      VALUES ($1, $2, $3)
+      ON CONFLICT (member_id) DO UPDATE
+      SET position = EXCLUDED.position, photo_url = EXCLUDED.photo_url, updated_at = current_timestamp
+      RETURNING *
+    `,
     values: [memberId, position, photoUrl],
   });
 

@@ -24,7 +24,7 @@ import {
 import { getGobNews } from "@/lib/gobNews";
 import { sanitizeContent } from "@/lib/sanitizeHtml";
 
-export const revalidate = 3600;
+export const revalidate = 300;
 
 function calcYears() {
   const now = new Date();

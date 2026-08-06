@@ -2,7 +2,7 @@ import { CalendarDays } from "lucide-react";
 import { eventsRepository } from "infra/repository";
 import AgendaCalendar from "@/components/AgendaCalendar";
 
-export const revalidate = 3600;
+export const revalidate = 300;
 
 export const metadata = {
   title: "Agenda do Grão-Mestre",

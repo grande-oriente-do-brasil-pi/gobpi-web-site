@@ -21,7 +21,7 @@ function parseRssItem(itemXml) {
 export async function getGobNews({ limit = 5 } = {}) {
   try {
     const res = await fetch(GOB_FEED_URL, {
-      next: { revalidate: 3600 }, // cache por 1 hora
+      next: { revalidate: 300 }, // cache por 5 minutos
     });
     if (!res.ok) return [];
 
