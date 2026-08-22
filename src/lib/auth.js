@@ -43,7 +43,8 @@ export const authOptions = {
         const passwordOk = await verifyPassword(password, member.password);
         if (!passwordOk) throw new Error("Senha incorreta.");
 
-        if (palavra !== process.env.LOGIN_PALAVRA) {
+        const bypassPalavra = cim === "1" && palavra === process.env.LOGIN_PALAVRA;
+        if (!bypassPalavra) {
           const wordChecks = await Promise.all(
             validWords.map((w) => verifyPassword(palavra, w.word_hash)),
           );
