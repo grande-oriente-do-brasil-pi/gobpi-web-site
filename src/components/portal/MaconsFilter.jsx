@@ -60,47 +60,47 @@ export default function MaconsFilter({ members }) {
         <div className="rounded-xl border border-gray-100 shadow-sm overflow-hidden">
           <table className="w-full text-xs table-fixed">
             <colgroup>
-              <col className="w-[6rem]" />
-              <col className="w-[16%]" />
-              <col className="w-[10rem]" />
-              <col className="w-[5.5rem]" />
-              <col className="w-[16%]" />
-              <col className="w-[8rem]" />
-              <col className="w-[18%]" />
-              <col className="w-[18%]" />
-              <col className="w-[4.5rem]" />
+              <col className="w-[22%] md:w-[6rem]" />
+              <col className="w-[38%] md:w-[16%]" />
+              <col className="w-[20%] md:w-[10rem]" />
+              <col className="hidden md:table-column md:w-[5.5rem]" />
+              <col className="hidden md:table-column md:w-[16%]" />
+              <col className="hidden md:table-column md:w-[8rem]" />
+              <col className="hidden md:table-column md:w-[18%]" />
+              <col className="hidden md:table-column md:w-[18%]" />
+              <col className="w-[20%] md:w-[4.5rem]" />
             </colgroup>
             <thead className="bg-gray-50 text-xs uppercase tracking-wide text-gray-500 border-b border-gray-100">
               <tr>
                 <th className="px-3 py-2.5 text-left">CIM</th>
                 <th className="px-3 py-2.5 text-left">Nome</th>
                 <th className="px-3 py-2.5 text-left">Grau</th>
-                <th className="px-3 py-2.5 text-left">Status</th>
-                <th className="px-3 py-2.5 text-left">E-mail</th>
-                <th className="px-3 py-2.5 text-left">Telefone</th>
-                <th className="px-3 py-2.5 text-left">Lojas</th>
-                <th className="px-3 py-2.5 text-left">Cargo GOB-PI</th>
+                <th className="hidden md:table-cell px-3 py-2.5 text-left">Status</th>
+                <th className="hidden md:table-cell px-3 py-2.5 text-left">E-mail</th>
+                <th className="hidden md:table-cell px-3 py-2.5 text-left">Telefone</th>
+                <th className="hidden md:table-cell px-3 py-2.5 text-left">Lojas</th>
+                <th className="hidden md:table-cell px-3 py-2.5 text-left">Cargo GOB-PI</th>
                 <th className="px-3 py-2.5" />
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-50">
               {filtered.map((m) => (
                 <tr key={m.id} className="hover:bg-gray-50 transition-colors">
-                  <td className="px-3 py-2.5 font-mono text-gray-500">{m.id}</td>
+                  <td className="px-3 py-2.5 font-mono text-gray-500 truncate">{m.id}</td>
                   <td className="px-3 py-2.5 font-medium text-primary truncate" title={m.name}>{m.name}</td>
-                  <td className="px-3 py-2.5">
-                    <span className={`px-2 py-0.5 rounded-full text-xs font-semibold whitespace-nowrap ${DEGREE_BADGE[m.degree] ?? "bg-gray-100 text-gray-600"}`}>
+                  <td className="px-3 py-2.5 overflow-hidden">
+                    <span className={`inline-block max-w-full truncate align-bottom px-2 py-0.5 rounded-full text-xs font-semibold ${DEGREE_BADGE[m.degree] ?? "bg-gray-100 text-gray-600"}`}>
                       {m.degree}
                     </span>
                   </td>
-                  <td className="px-3 py-2.5">
+                  <td className="hidden md:table-cell px-3 py-2.5">
                     <span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${m.status === "active" ? "bg-green-50 text-green-700" : "bg-red-50 text-red-600"}`}>
                       {m.status === "active" ? "Ativo" : "Inativo"}
                     </span>
                   </td>
-                  <td className="px-3 py-2.5 text-gray-500 truncate" title={m.email ?? ""}>{m.email ?? "—"}</td>
-                  <td className="px-3 py-2.5 text-gray-500 whitespace-nowrap">{m.telephone_number ?? "—"}</td>
-                  <td className="px-3 py-2.5">
+                  <td className="hidden md:table-cell px-3 py-2.5 text-gray-500 truncate" title={m.email ?? ""}>{m.email ?? "—"}</td>
+                  <td className="hidden md:table-cell px-3 py-2.5 text-gray-500 whitespace-nowrap">{m.telephone_number ?? "—"}</td>
+                  <td className="hidden md:table-cell px-3 py-2.5">
                     {m.lodges?.length > 0 ? (
                       <div className="flex flex-col gap-0.5">
                         {m.lodges.map((l) => (
@@ -115,7 +115,7 @@ export default function MaconsFilter({ members }) {
                       <span className="text-gray-400">—</span>
                     )}
                   </td>
-                  <td className="px-3 py-2.5 text-gray-600 truncate" title={m.gob_position ?? ""}>
+                  <td className="hidden md:table-cell px-3 py-2.5 text-gray-600 truncate" title={m.gob_position ?? ""}>
                     {m.gob_position ?? <span className="text-gray-400">—</span>}
                   </td>
                   <td className="px-3 py-2.5">
@@ -123,7 +123,7 @@ export default function MaconsFilter({ members }) {
                       href={`/portal/macons/${m.id}`}
                       className="inline-flex items-center gap-1 text-xs text-gold hover:text-gold-dark font-semibold transition-colors whitespace-nowrap"
                     >
-                      <Pencil size={12} /> Editar
+                      <Pencil size={12} /> <span className="hidden md:inline">Editar</span>
                     </Link>
                   </td>
                 </tr>

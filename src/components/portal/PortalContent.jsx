@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import {
   PenLine,
@@ -9,6 +9,7 @@ import {
   Download,
   Calendar,
   ChevronRight,
+  ChevronDown,
   Users,
   UserPlus,
   UserCog,
@@ -31,6 +32,23 @@ export default function PortalContent({
 }) {
   const router = useRouter();
   const [active, setActive] = useState(null);
+  const [collapsedSections, setCollapsedSections] = useState(new Set());
+  const contentRef = useRef(null);
+
+  useEffect(() => {
+    if (!active) return;
+    if (typeof window === "undefined" || window.innerWidth >= 1024) return;
+    contentRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [active]);
+
+  function toggleSection(section) {
+    setCollapsedSections((prev) => {
+      const next = new Set(prev);
+      if (next.has(section)) next.delete(section);
+      else next.add(section);
+      return next;
+    });
+  }
 
   const navItems = [
     {
@@ -206,10 +224,88 @@ export default function PortalContent({
     setActive((prev) => (prev === key ? null : key));
   }
 
+  const sectionsWithItems = navItems.filter(({ items }) => items.length > 0);
+
   return (
-    <div className="flex gap-8 items-start">
-      {/* Sidebar */}
-      <aside className="w-52 flex-shrink-0 sticky top-24">
+    <div className="lg:flex lg:gap-8 lg:items-start">
+      {/* Mobile: menu em acordeão com atalhos em grade */}
+      <nav className="lg:hidden mb-8 space-y-3">
+        {sectionsWithItems.map(({ section, items }) => {
+          const isCollapsed = collapsedSections.has(section);
+          return (
+            <div
+              key={section}
+              className="rounded-xl border border-gray-100 bg-white overflow-hidden shadow-sm"
+            >
+              <button
+                type="button"
+                onClick={() => toggleSection(section)}
+                className="w-full flex items-center justify-between px-4 py-3 text-left"
+                aria-expanded={!isCollapsed}
+              >
+                <span className="text-gold text-[11px] font-bold uppercase tracking-[0.2em]">
+                  {section}
+                </span>
+                <ChevronDown
+                  size={16}
+                  className={`text-gray-400 transition-transform ${
+                    isCollapsed ? "" : "rotate-180"
+                  }`}
+                />
+              </button>
+              {!isCollapsed && (
+                <div className="grid grid-cols-2 gap-2 px-4 pb-4">
+                  {items.map((item) =>
+                    item.isGroup ? (
+                      <div key={item.label} className="contents">
+                        <p className="col-span-2 text-xs font-semibold text-gray-400 uppercase tracking-wide px-1 pt-1 first:pt-0">
+                          {item.label}
+                        </p>
+                        {item.children.map(({ key, label, icon: Icon }) => (
+                          <button
+                            key={key}
+                            type="button"
+                            onClick={() => handleClick(key)}
+                            className={`flex flex-col items-center justify-center gap-1.5 rounded-xl border px-3 py-4 text-center transition-colors ${
+                              active === key
+                                ? "border-gold bg-gold/10"
+                                : "border-gray-100 hover:border-gold/40 hover:bg-gray-50"
+                            }`}
+                          >
+                            <Icon size={18} className="text-gold" />
+                            <span className="text-xs font-medium text-gray-700 leading-tight">
+                              {label}
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+                    ) : (
+                      <button
+                        key={item.key}
+                        type="button"
+                        onClick={() => handleClick(item.key)}
+                        className={`flex flex-col items-center justify-center gap-1.5 rounded-xl border px-3 py-4 text-center transition-colors ${
+                          active === item.key
+                            ? "border-gold bg-gold/10"
+                            : "border-gray-100 hover:border-gold/40 hover:bg-gray-50"
+                        }`}
+                      >
+                        <item.icon size={18} className="text-gold" />
+                        <span className="text-xs font-medium text-gray-700 leading-tight">
+                          {item.label}
+                        </span>
+                      </button>
+                    ),
+                  )}
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </nav>
+
+      {/* Desktop: sidebar */}
+      <aside className="hidden lg:block w-52 flex-shrink-0 sticky top-24">
         <nav className="space-y-6">
           {navItems.map(({ section, items }) => (
             <div key={section}>
@@ -264,7 +360,7 @@ export default function PortalContent({
       </aside>
 
       {/* Content area */}
-      <div className="flex-1 min-w-0">
+      <div ref={contentRef} className="flex-1 min-w-0">
         {active === "nova-noticia" && (
           <NewsForm
             key="nova-noticia"
