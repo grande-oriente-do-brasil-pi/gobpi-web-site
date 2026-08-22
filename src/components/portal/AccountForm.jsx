@@ -1,9 +1,9 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useState, useEffect } from "react";
 import { Save, Loader2, AlertCircle, CheckCircle, Eye, EyeOff } from "lucide-react";
 import { updateProfileAction, changePasswordAction } from "@/app/actions/account";
-import { DEGREES, INPUT, Field, ReadOnlyField } from "./member-fields";
+import { DEGREES, INPUT, INPUT_ERROR, Field, ReadOnlyField } from "./member-fields";
 
 const STATUS_LABEL = { active: "Ativo", inactive: "Inativo", suspended: "Suspenso" };
 const STATUS_CLASS = {
@@ -24,6 +24,26 @@ export default function AccountForm({ member, lodges = [], gobPosition }) {
 
 function ProfileSection({ member, isAdmin }) {
   const [state, formAction, isPending] = useActionState(updateProfileAction, null);
+
+  useEffect(() => {
+    if (state?.field) {
+      const el = document.querySelector(`[name="${state.field}"]`);
+      el?.focus();
+      el?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }, [state]);
+
+  const submitted = state?.values;
+
+  function val(name, fallback = "") {
+    if (submitted && submitted[name] !== undefined)
+      return submitted[name] ?? fallback;
+    return member?.[name] ?? fallback;
+  }
+
+  function cls(name) {
+    return `${INPUT} ${state?.field === name ? INPUT_ERROR : ""}`;
+  }
 
   return (
     <section className="bg-gray-50 rounded-2xl border border-gray-200 p-6 space-y-5">
@@ -57,12 +77,12 @@ function ProfileSection({ member, isAdmin }) {
         </div>
 
         <Field label="Nome completo" required>
-          <input name="name" type="text" required defaultValue={member.name} className={INPUT} />
+          <input name="name" type="text" required defaultValue={val("name")} className={cls("name")} />
         </Field>
 
         <Field label="Grau">
           {isAdmin ? (
-            <select name="degree" defaultValue={member.degree ?? ""} className={INPUT}>
+            <select name="degree" defaultValue={val("degree")} className={cls("degree")}>
               <option value="">Selecione...</option>
               {DEGREES.map((d) => <option key={d} value={d}>{d}</option>)}
             </select>
@@ -73,7 +93,7 @@ function ProfileSection({ member, isAdmin }) {
 
         <Field label="Título / Tratamento">
           {isAdmin ? (
-            <input name="title" type="text" defaultValue={member.title ?? ""} placeholder="Ex: Ilmo. Ir." className={INPUT} />
+            <input name="title" type="text" defaultValue={val("title")} placeholder="Ex: Ilmo. Ir." className={cls("title")} />
           ) : (
             <ReadOnlyField value={member.title} />
           )}
@@ -81,10 +101,10 @@ function ProfileSection({ member, isAdmin }) {
 
         <div className="grid grid-cols-2 gap-4">
           <Field label="E-mail">
-            <input name="email" type="email" defaultValue={member.email ?? ""} placeholder="seu@email.com" className={INPUT} />
+            <input name="email" type="email" defaultValue={val("email")} placeholder="seu@email.com" className={cls("email")} />
           </Field>
           <Field label="Telefone">
-            <input name="telephone_number" type="tel" defaultValue={member.telephone_number ?? ""} placeholder="(86) 99999-9999" className={INPUT} />
+            <input name="telephone_number" type="tel" defaultValue={val("telephone_number")} placeholder="(86) 99999-9999" className={cls("telephone_number")} />
           </Field>
         </div>
 
@@ -92,16 +112,17 @@ function ProfileSection({ member, isAdmin }) {
           <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-4">Datas maçônicas</p>
           <div className="grid grid-cols-2 gap-4">
             {[
-              { name: "initiation_date",   label: "Iniciação",  value: member.initiation_date },
-              { name: "elevation_date",    label: "Elevação",   value: member.elevation_date },
-              { name: "exaltation_date",   label: "Exaltação",  value: member.exaltation_date },
-              { name: "installation_date", label: "Instalação", value: member.installation_date },
-            ].map(({ name, label, value }) => {
-              const iso = value ? String(value).slice(0, 10) : "";
+              { name: "initiation_date",   label: "Iniciação" },
+              { name: "elevation_date",    label: "Elevação" },
+              { name: "exaltation_date",   label: "Exaltação" },
+              { name: "installation_date", label: "Instalação" },
+            ].map(({ name, label }) => {
+              const raw = val(name);
+              const iso = raw ? String(raw).slice(0, 10) : "";
               return (
                 <Field key={name} label={label}>
                   {isAdmin ? (
-                    <input name={name} type="date" defaultValue={iso} className={INPUT} />
+                    <input name={name} type="date" defaultValue={iso} className={cls(name)} />
                   ) : (
                     <ReadOnlyField value={iso ? iso.split("-").reverse().join("/") : null} />
                   )}
@@ -112,7 +133,7 @@ function ProfileSection({ member, isAdmin }) {
         </div>
 
         <Field label="Observações">
-          <textarea name="obs" rows={3} defaultValue={member.obs ?? ""} placeholder="Notas ou informações adicionais..." className={`${INPUT} resize-y`} />
+          <textarea name="obs" rows={3} defaultValue={val("obs")} placeholder="Notas ou informações adicionais..." className={`${cls("obs")} resize-y`} />
         </Field>
 
         <button
@@ -159,6 +180,18 @@ function PasswordSection() {
   const [show, setShow] = useState({ current: false, new: false, confirm: false });
   const toggle = (field) => setShow((s) => ({ ...s, [field]: !s[field] }));
 
+  useEffect(() => {
+    if (state?.field) {
+      const el = document.querySelector(`[name="${state.field}"]`);
+      el?.focus();
+      el?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }, [state]);
+
+  function cls(name) {
+    return `${INPUT} pr-10 ${state?.field === name ? INPUT_ERROR : ""}`;
+  }
+
   return (
     <section className="bg-gray-50 rounded-2xl border border-gray-200 p-6 space-y-5">
       <h3 className="font-serif font-bold text-primary text-base">Alterar senha</h3>
@@ -185,7 +218,7 @@ function PasswordSection() {
               {label}
             </label>
             <div className="relative">
-              <input name={name} type={show[field] ? "text" : "password"} required className={`${INPUT} pr-10`} />
+              <input name={name} type={show[field] ? "text" : "password"} required className={cls(name)} />
               <button type="button" onClick={() => toggle(field)} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
                 {show[field] ? <EyeOff size={15} /> : <Eye size={15} />}
               </button>

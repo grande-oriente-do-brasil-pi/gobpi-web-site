@@ -1,5 +1,5 @@
 import { membersRepository, gobPositionsRepository } from "infra/repository";
-import { hashPassword } from "@/lib/password";
+import { hashPassword, verifyPassword } from "@/lib/password";
 
 function normalizeFirstName(name) {
   return name
@@ -79,6 +79,18 @@ async function resetPassword(id) {
   await membersRepository.updatePassword(id, hash);
 }
 
+// Autoatendimento: o próprio membro troca a senha informando a atual.
+async function changeOwnPassword(id, currentPassword, newPassword) {
+  const member = await membersRepository.findById(id);
+  if (!member?.password) throw new Error("Membro não encontrado");
+
+  const ok = await verifyPassword(currentPassword, member.password);
+  if (!ok) throw new Error("Senha atual incorreta");
+
+  const hash = await hashPassword(newPassword);
+  await membersRepository.updatePassword(id, hash);
+}
+
 export default {
   getAllMembers,
   getMemberById,
@@ -86,4 +98,5 @@ export default {
   createMemberWithDefaultPassword,
   updateMember,
   resetPassword,
+  changeOwnPassword,
 };
