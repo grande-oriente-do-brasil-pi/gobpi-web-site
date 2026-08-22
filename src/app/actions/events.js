@@ -3,7 +3,7 @@
 import { getServerSession } from "next-auth";
 import { revalidatePath } from "next/cache";
 import { authOptions } from "@/lib/auth";
-import { eventsRepository } from "infra/repository";
+import eventsService from "@/services/events";
 
 function parseFormData(formData) {
   return {
@@ -30,8 +30,9 @@ export async function createEventAction(_prevState, formData) {
     return { error: "Tipo é obrigatório.", field: "type", values: data };
 
   try {
-    await eventsRepository.create(data);
-  } catch {
+    await eventsService.createEvent(data);
+  } catch (err) {
+    console.error(err);
     return { error: "Erro ao criar evento.", values: data };
   }
   revalidatePath("/portal/agenda");
@@ -54,8 +55,11 @@ export async function updateEventAction(_prevState, formData) {
     return { error: "Tipo é obrigatório.", field: "type", values: data };
 
   try {
-    await eventsRepository.update(id, data);
-  } catch {
+    await eventsService.updateEvent(id, data);
+  } catch (err) {
+    if (err.message === "Evento não encontrado")
+      return { error: "Evento não encontrado.", values: data };
+    console.error(err);
     return { error: "Erro ao atualizar evento.", values: data };
   }
   revalidatePath("/portal/agenda");
@@ -66,13 +70,14 @@ export async function deleteEventAction(id) {
   const session = await getServerSession(authOptions);
   if (!session?.user?.gobPosition) return { error: "Sem permissão." };
 
-  let err = null;
   try {
-    await eventsRepository.deleteEvent(id);
-  } catch {
-    err = "Erro ao excluir evento.";
+    await eventsService.deleteEvent(id);
+  } catch (err) {
+    if (err.message === "Evento não encontrado")
+      return { error: "Evento não encontrado." };
+    console.error(err);
+    return { error: "Erro ao excluir evento." };
   }
-  if (err) return { error: err };
   revalidatePath("/portal/agenda");
   return { success: true };
 }
