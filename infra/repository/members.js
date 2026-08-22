@@ -16,7 +16,7 @@ const UPDATABLE_FIELDS = [
 
 async function findById(id) {
   const result = await database.query({
-    text: `SELECT id, name, degree, status, password FROM members WHERE id = $1 AND status = 'active'`,
+    text: `SELECT id, name, degree, status, password, must_change_password FROM members WHERE id = $1 AND status = 'active'`,
     values: [id],
   });
   return result.rows[0] ?? null;
@@ -86,6 +86,7 @@ async function create({
   telephone_number,
   email,
   password,
+  must_change_password,
   initiation_date,
   elevation_date,
   exaltation_date,
@@ -96,8 +97,8 @@ async function create({
   const result = await database.query({
     text: `
       INSERT INTO members (id, name, degree, status, telephone_number, email, password,
-        initiation_date, elevation_date, exaltation_date, installation_date, title, obs)
-      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)
+        must_change_password, initiation_date, elevation_date, exaltation_date, installation_date, title, obs)
+      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)
       RETURNING *
     `,
     values: [
@@ -108,6 +109,7 @@ async function create({
       telephone_number ?? null,
       email ?? null,
       password ?? null,
+      must_change_password ?? true,
       initiation_date ?? null,
       elevation_date ?? null,
       exaltation_date ?? null,
@@ -138,10 +140,10 @@ async function update(id, fields) {
   return result.rows[0] ?? null;
 }
 
-async function updatePassword(id, hash) {
+async function updatePassword(id, hash, mustChangePassword) {
   await database.query({
-    text: `UPDATE members SET password = $2, updated_at = current_timestamp WHERE id = $1`,
-    values: [id, hash],
+    text: `UPDATE members SET password = $2, must_change_password = $3, updated_at = current_timestamp WHERE id = $1`,
+    values: [id, hash, mustChangePassword],
   });
 }
 

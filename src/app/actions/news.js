@@ -33,9 +33,7 @@ function hasPublishPermission(user) {
 }
 
 function isValidLodge(lodge_id, user) {
-  console.log("isValidLodge", { lodge_id, user });
   if (!lodge_id) return !!user.gobPosition;
-  console.log("user.lodges", user.lodges);
   if (user.gobPosition) return true;
   return (
     Array.isArray(user.lodges) &&
@@ -60,7 +58,14 @@ export async function createNewsAction(_prevState, formData) {
   const lodge_id = formData.get("lodge_id")?.toString() || null;
   const coverName = formData.get("cover_name")?.toString() || null;
 
-  const values = { title, summary, content: rawContent, category, keywords: keywordsRaw, lodge_id };
+  const values = {
+    title,
+    summary,
+    content: rawContent,
+    category,
+    keywords: keywordsRaw,
+    lodge_id,
+  };
 
   if (!title)
     return { error: "O título é obrigatório.", field: "title", values };
@@ -135,7 +140,13 @@ export async function updateNewsAction(_prevState, formData) {
   const category = formData.get("category")?.toString() || null;
   const keywordsRaw = formData.get("keywords")?.toString().trim();
 
-  const values = { title, summary, content: rawContent, category, keywords: keywordsRaw };
+  const values = {
+    title,
+    summary,
+    content: rawContent,
+    category,
+    keywords: keywordsRaw,
+  };
 
   if (!id) return { error: "Notícia inválida." };
   if (!title)

@@ -24,12 +24,19 @@ async function getMemberById(id) {
   return safeMember;
 }
 
-async function createMember({ password, lodges, gob_position, ...memberData }) {
+async function createMember({
+  password,
+  mustChangePassword,
+  lodges,
+  gob_position,
+  ...memberData
+}) {
   const hashedPassword = password ? await hashPassword(password) : null;
 
   const member = await membersRepository.create({
     ...memberData,
     password: hashedPassword,
+    must_change_password: mustChangePassword ?? false,
   });
 
   if (lodges?.length > 0) {
@@ -46,7 +53,7 @@ async function createMember({ password, lodges, gob_position, ...memberData }) {
 // partir do primeiro nome + CIM, para ser comunicada verbalmente na loja.
 async function createMemberWithDefaultPassword(memberData) {
   const password = defaultPassword(memberData.name, memberData.id);
-  return createMember({ ...memberData, password });
+  return createMember({ ...memberData, password, mustChangePassword: true });
 }
 
 async function updateMember(id, { password, lodges, gob_position, ...memberData }) {
@@ -71,12 +78,14 @@ async function updateMember(id, { password, lodges, gob_position, ...memberData 
   return member;
 }
 
+// Reset administrativo: reaplica a senha determinística — por isso volta a
+// forçar troca no próximo login, senão o reset reabriria a mesma brecha.
 async function resetPassword(id) {
   const member = await membersRepository.findByIdFull(id);
   if (!member) throw new Error("Membro não encontrado");
 
   const hash = await hashPassword(defaultPassword(member.name, id));
-  await membersRepository.updatePassword(id, hash);
+  await membersRepository.updatePassword(id, hash, true);
 }
 
 // Autoatendimento: o próprio membro troca a senha informando a atual.
@@ -88,7 +97,7 @@ async function changeOwnPassword(id, currentPassword, newPassword) {
   if (!ok) throw new Error("Senha atual incorreta");
 
   const hash = await hashPassword(newPassword);
-  await membersRepository.updatePassword(id, hash);
+  await membersRepository.updatePassword(id, hash, false);
 }
 
 export default {

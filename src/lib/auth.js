@@ -60,16 +60,21 @@ export const authOptions = {
             position: l.position,
           })),
           gobPosition: gobPosition ?? null,
+          mustChangePassword: member.must_change_password,
         };
       },
     }),
   ],
   callbacks: {
-    jwt({ token, user }) {
+    jwt({ token, user, trigger, session }) {
       if (user) {
         token.cim = user.id;
         token.lodges = user.lodges;
         token.gobPosition = user.gobPosition;
+        token.mustChangePassword = user.mustChangePassword;
+      }
+      if (trigger === "update" && session?.mustChangePassword !== undefined) {
+        token.mustChangePassword = session.mustChangePassword;
       }
       return token;
     },
@@ -77,6 +82,7 @@ export const authOptions = {
       session.user.cim = token.cim;
       session.user.lodges = token.lodges;
       session.user.gobPosition = token.gobPosition;
+      session.user.mustChangePassword = token.mustChangePassword;
       return session;
     },
   },

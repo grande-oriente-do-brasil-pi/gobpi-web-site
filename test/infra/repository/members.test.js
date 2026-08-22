@@ -118,9 +118,10 @@ describe("Members Repository", () => {
 
   it("should update a member's password", async () => {
     const newPasswordHash = "new_hashed_password";
-    await membersRepository.updatePassword("1234", newPasswordHash);
+    await membersRepository.updatePassword("1234", newPasswordHash, false);
     const retrievedMember = await membersRepository.findById("1234");
     expect(retrievedMember.password).toBe(newPasswordHash);
+    expect(retrievedMember.must_change_password).toBe(false);
   });
 
   it("should set member's lodges", async () => {
