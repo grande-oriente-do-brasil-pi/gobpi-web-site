@@ -17,12 +17,18 @@ function parseFormData(formData) {
 }
 
 function validate(data) {
-  if (!data.title) return "Título é obrigatório.";
-  if (!data.body) return "Corpo do aviso é obrigatório.";
-  if (!data.starts_at) return "Data de início é obrigatória.";
-  if (!data.ends_at) return "Data de expiração é obrigatória.";
+  if (!data.title) return { message: "Título é obrigatório.", field: "title" };
+  if (!data.body)
+    return { message: "Corpo do aviso é obrigatório.", field: "body" };
+  if (!data.starts_at)
+    return { message: "Data de início é obrigatória.", field: "starts_at" };
+  if (!data.ends_at)
+    return { message: "Data de expiração é obrigatória.", field: "ends_at" };
   if (data.ends_at < data.starts_at)
-    return "A data de expiração não pode ser anterior à data de início.";
+    return {
+      message: "A data de expiração não pode ser anterior à data de início.",
+      field: "ends_at",
+    };
   return null;
 }
 
@@ -32,14 +38,19 @@ export async function createNoticeAction(_prevState, formData) {
 
   const data = parseFormData(formData);
   const validationError = validate(data);
-  if (validationError) return { error: validationError };
+  if (validationError)
+    return {
+      error: validationError.message,
+      field: validationError.field,
+      values: data,
+    };
 
   data.body = sanitizeContent(data.body);
 
   try {
     await noticesRepository.create(data);
   } catch {
-    return { error: "Erro ao criar aviso." };
+    return { error: "Erro ao criar aviso.", values: data };
   }
   revalidatePath("/portal/avisos");
   revalidatePath("/");
@@ -55,14 +66,19 @@ export async function updateNoticeAction(_prevState, formData) {
 
   const data = parseFormData(formData);
   const validationError = validate(data);
-  if (validationError) return { error: validationError };
+  if (validationError)
+    return {
+      error: validationError.message,
+      field: validationError.field,
+      values: data,
+    };
 
   data.body = sanitizeContent(data.body);
 
   try {
     await noticesRepository.update(id, data);
   } catch {
-    return { error: "Erro ao atualizar aviso." };
+    return { error: "Erro ao atualizar aviso.", values: data };
   }
   revalidatePath("/portal/avisos");
   revalidatePath("/");

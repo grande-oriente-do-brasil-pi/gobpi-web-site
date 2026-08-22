@@ -22,17 +22,18 @@ export async function createEventAction(_prevState, formData) {
   if (!session?.user?.gobPosition) return { error: "Sem permissão." };
 
   const data = parseFormData(formData);
-  if (!data.title) return { error: "Título é obrigatório." };
-  if (!data.event_date) return { error: "Data é obrigatória." };
-  if (!data.type) return { error: "Tipo é obrigatório." };
+  if (!data.title)
+    return { error: "Título é obrigatório.", field: "title", values: data };
+  if (!data.event_date)
+    return { error: "Data é obrigatória.", field: "event_date", values: data };
+  if (!data.type)
+    return { error: "Tipo é obrigatório.", field: "type", values: data };
 
-  let err = null;
   try {
     await eventsRepository.create(data);
   } catch {
-    err = "Erro ao criar evento.";
+    return { error: "Erro ao criar evento.", values: data };
   }
-  if (err) return { error: err };
   revalidatePath("/portal/agenda");
   return { success: true };
 }
@@ -45,17 +46,18 @@ export async function updateEventAction(_prevState, formData) {
   if (!id) return { error: "ID inválido." };
 
   const data = parseFormData(formData);
-  if (!data.title) return { error: "Título é obrigatório." };
-  if (!data.event_date) return { error: "Data é obrigatória." };
-  if (!data.type) return { error: "Tipo é obrigatório." };
+  if (!data.title)
+    return { error: "Título é obrigatório.", field: "title", values: data };
+  if (!data.event_date)
+    return { error: "Data é obrigatória.", field: "event_date", values: data };
+  if (!data.type)
+    return { error: "Tipo é obrigatório.", field: "type", values: data };
 
-  let err = null;
   try {
     await eventsRepository.update(id, data);
   } catch {
-    err = "Erro ao atualizar evento.";
+    return { error: "Erro ao atualizar evento.", values: data };
   }
-  if (err) return { error: err };
   revalidatePath("/portal/agenda");
   return { success: true };
 }

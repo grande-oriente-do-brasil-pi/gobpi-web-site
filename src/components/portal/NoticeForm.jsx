@@ -8,7 +8,7 @@ import {
   updateNoticeAction,
   deleteNoticeAction,
 } from "@/app/actions/notices";
-import { INPUT, Field } from "./member-fields";
+import { INPUT, INPUT_ERROR, Field } from "./member-fields";
 import RichTextEditor from "./RichTextEditor";
 
 function toDateInputValue(value) {
@@ -30,6 +30,26 @@ export default function NoticeForm({ notice }) {
       router.refresh();
     }
   }, [state, router]);
+
+  useEffect(() => {
+    if (state?.field) {
+      const el = document.querySelector(`[name="${state.field}"]`);
+      el?.focus();
+      el?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }, [state]);
+
+  const submitted = state?.values;
+
+  function val(name, fallback = "") {
+    if (submitted && submitted[name] !== undefined)
+      return submitted[name] ?? fallback;
+    return notice?.[name] ?? fallback;
+  }
+
+  function cls(name) {
+    return `${INPUT} ${state?.field === name ? INPUT_ERROR : ""}`;
+  }
 
   function handleSubmit(e) {
     e.preventDefault();
@@ -56,9 +76,9 @@ export default function NoticeForm({ notice }) {
             name="title"
             type="text"
             required
-            defaultValue={notice?.title ?? ""}
+            defaultValue={val("title")}
             placeholder="Ex: Convocação para Sessão Magna"
-            className={INPUT}
+            className={cls("title")}
           />
         </Field>
 
@@ -68,8 +88,10 @@ export default function NoticeForm({ notice }) {
               name="starts_at"
               type="date"
               required
-              defaultValue={toDateInputValue(notice?.starts_at)}
-              className={INPUT}
+              defaultValue={
+                submitted?.starts_at ?? toDateInputValue(notice?.starts_at)
+              }
+              className={cls("starts_at")}
             />
           </Field>
           <Field label="Expiração" required>
@@ -77,8 +99,10 @@ export default function NoticeForm({ notice }) {
               name="ends_at"
               type="date"
               required
-              defaultValue={toDateInputValue(notice?.ends_at)}
-              className={INPUT}
+              defaultValue={
+                submitted?.ends_at ?? toDateInputValue(notice?.ends_at)
+              }
+              className={cls("ends_at")}
             />
           </Field>
         </div>
@@ -87,7 +111,7 @@ export default function NoticeForm({ notice }) {
           <input
             type="checkbox"
             name="is_active"
-            defaultChecked={notice?.is_active ?? true}
+            defaultChecked={submitted?.is_active ?? notice?.is_active ?? true}
             className="rounded border-gray-300 text-primary focus:ring-gold/30"
           />
           Aviso ativo
@@ -99,11 +123,17 @@ export default function NoticeForm({ notice }) {
           Conteúdo
         </h3>
         <Field label="Corpo do aviso" required>
-          <RichTextEditor
-            content={notice?.body ?? ""}
-            onChange={setEditorContent}
-            placeholder="Escreva o aviso aqui…"
-          />
+          <div
+            className={
+              state?.field === "body" ? "rounded-lg ring-2 ring-red-200" : ""
+            }
+          >
+            <RichTextEditor
+              content={notice?.body ?? ""}
+              onChange={setEditorContent}
+              placeholder="Escreva o aviso aqui…"
+            />
+          </div>
         </Field>
       </section>
 

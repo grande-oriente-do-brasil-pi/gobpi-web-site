@@ -16,12 +16,19 @@ function parseFormData(formData) {
 }
 
 function validate(data) {
-  if (!data.semester) return "Semestre é obrigatório.";
+  if (!data.semester)
+    return { message: "Semestre é obrigatório.", field: "semester" };
   if (!SEMESTER_PATTERN.test(data.semester))
-    return "Semestre deve estar no formato AAAA-1 ou AAAA-2.";
-  if (!data.word) return "Palavra é obrigatória.";
+    return {
+      message: "Semestre deve estar no formato AAAA-1 ou AAAA-2.",
+      field: "semester",
+    };
+  if (!data.word) return { message: "Palavra é obrigatória.", field: "word" };
   if (data.word.length < 5)
-    return "A palavra deve ter pelo menos 5 caracteres.";
+    return {
+      message: "A palavra deve ter pelo menos 5 caracteres.",
+      field: "word",
+    };
   return null;
 }
 
@@ -31,7 +38,12 @@ export async function createSemiannualWordAction(_prevState, formData) {
 
   const data = parseFormData(formData);
   const validationError = validate(data);
-  if (validationError) return { error: validationError };
+  if (validationError)
+    return {
+      error: validationError.message,
+      field: validationError.field,
+      values: { semester: data.semester },
+    };
 
   try {
     await semiannualWordsRepository.create({
@@ -41,7 +53,10 @@ export async function createSemiannualWordAction(_prevState, formData) {
       word_suffix: data.word.slice(-2),
     });
   } catch {
-    return { error: "Erro ao criar palavra semestral." };
+    return {
+      error: "Erro ao criar palavra semestral.",
+      values: { semester: data.semester },
+    };
   }
   revalidatePath("/portal/palavra-semestral");
   return { success: true };

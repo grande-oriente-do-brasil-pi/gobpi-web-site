@@ -8,7 +8,7 @@ import {
   updateMemberAction,
   resetPasswordAction,
 } from "@/app/actions/members";
-import { DEGREES, GOB_POSITIONS, INPUT, Field } from "./member-fields";
+import { DEGREES, GOB_POSITIONS, INPUT, INPUT_ERROR, Field } from "./member-fields";
 
 export default function MemberForm({
   member,
@@ -35,6 +35,29 @@ export default function MemberForm({
       router.refresh();
     }
   }, [state, router]);
+
+  // Se a submissão falhar, o React reseta os campos não controlados para o
+  // defaultValue atual — reidratamos com o que foi enviado (`state.values`)
+  // para não perder o que já tinha sido preenchido.
+  useEffect(() => {
+    if (state?.field) {
+      const el = document.querySelector(`[name="${state.field}"]`);
+      el?.focus();
+      el?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }, [state]);
+
+  const submitted = state?.values;
+
+  function val(name, fallback = "") {
+    if (submitted && submitted[name] !== undefined)
+      return submitted[name] ?? fallback;
+    return member?.[name] ?? fallback;
+  }
+
+  function cls(name) {
+    return `${INPUT} ${state?.field === name ? INPUT_ERROR : ""}`;
+  }
 
   function toggleLodge(lodgeId) {
     setSelectedLodges((prev) => {
@@ -102,8 +125,8 @@ export default function MemberForm({
               type="text"
               required
               placeholder="Ex: 297994"
-              defaultValue=""
-              className={INPUT}
+              defaultValue={val("id")}
+              className={cls("id")}
             />
           </Field>
         )}
@@ -113,8 +136,8 @@ export default function MemberForm({
             name="name"
             type="text"
             required
-            defaultValue={member?.name ?? ""}
-            className={INPUT}
+            defaultValue={val("name")}
+            className={cls("name")}
           />
         </Field>
 
@@ -122,9 +145,9 @@ export default function MemberForm({
           <Field label="Grau" required>
             <select
               name="degree"
-              defaultValue={member?.degree ?? ""}
+              defaultValue={val("degree")}
               required
-              className={INPUT}
+              className={cls("degree")}
             >
               <option value="">Selecione...</option>
               {DEGREES.map((d) => (
@@ -137,7 +160,7 @@ export default function MemberForm({
           <Field label="Status">
             <select
               name="status"
-              defaultValue={member?.status ?? "active"}
+              defaultValue={val("status", "active")}
               className={INPUT}
             >
               <option value="active">Ativo</option>
@@ -151,7 +174,7 @@ export default function MemberForm({
           <input
             name="title"
             type="text"
-            defaultValue={member?.title ?? ""}
+            defaultValue={val("title")}
             placeholder="Ex: Ilmo. Ir."
             className={INPUT}
           />
@@ -162,7 +185,7 @@ export default function MemberForm({
             <input
               name="email"
               type="email"
-              defaultValue={member?.email ?? ""}
+              defaultValue={val("email")}
               placeholder="irmao@exemplo.com"
               className={INPUT}
             />
@@ -171,7 +194,7 @@ export default function MemberForm({
             <input
               name="telephone_number"
               type="tel"
-              defaultValue={member?.telephone_number ?? ""}
+              defaultValue={val("telephone_number")}
               placeholder="(86) 99999-9999"
               className={INPUT}
             />
@@ -195,9 +218,7 @@ export default function MemberForm({
               <input
                 name={name}
                 type="date"
-                defaultValue={
-                  member?.[name] ? String(member[name]).slice(0, 10) : ""
-                }
+                defaultValue={val(name) ? String(val(name)).slice(0, 10) : ""}
                 className={INPUT}
               />
             </Field>
@@ -222,8 +243,8 @@ export default function MemberForm({
         <Field label="Cargo">
           <select
             name="gob_position"
-            defaultValue={gobPosition ?? ""}
-            className={INPUT}
+            defaultValue={val("gob_position", gobPosition ?? "")}
+            className={cls("gob_position")}
           >
             <option value="">Nenhum</option>
             {GOB_POSITIONS.map((p) => (
@@ -244,7 +265,7 @@ export default function MemberForm({
           <textarea
             name="obs"
             rows={4}
-            defaultValue={member?.obs ?? ""}
+            defaultValue={val("obs")}
             placeholder="Informações adicionais sobre o membro..."
             className={`${INPUT} resize-y`}
           />

@@ -4,7 +4,7 @@ import { useActionState, useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { AlertCircle, Eye, EyeOff, Loader2, Save } from "lucide-react";
 import { createSemiannualWordAction } from "@/app/actions/semiannual-words";
-import { INPUT, Field } from "./member-fields";
+import { INPUT, INPUT_ERROR, Field } from "./member-fields";
 
 export default function SemiannualWordForm() {
   const [state, formAction] = useActionState(
@@ -21,6 +21,18 @@ export default function SemiannualWordForm() {
       router.refresh();
     }
   }, [state, router]);
+
+  useEffect(() => {
+    if (state?.field) {
+      const el = document.querySelector(`[name="${state.field}"]`);
+      el?.focus();
+      el?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }, [state]);
+
+  function cls(name) {
+    return `${INPUT} ${state?.field === name ? INPUT_ERROR : ""}`;
+  }
 
   function handleSubmit(e) {
     e.preventDefault();
@@ -47,8 +59,9 @@ export default function SemiannualWordForm() {
             type="text"
             required
             pattern="\d{4}-[12]"
+            defaultValue={state?.values?.semester ?? ""}
             placeholder="Ex: 2026-2"
-            className={INPUT}
+            className={cls("semester")}
           />
         </Field>
 
@@ -60,7 +73,7 @@ export default function SemiannualWordForm() {
               required
               minLength={5}
               placeholder="Palavra secreta do semestre"
-              className={`${INPUT} pr-10`}
+              className={`${cls("word")} pr-10`}
             />
             <button
               type="button"

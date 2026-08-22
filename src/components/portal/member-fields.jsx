@@ -28,6 +28,8 @@ export const DEGREES = [
 export const INPUT =
   "w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm text-primary focus:outline-none focus:ring-2 focus:ring-gold/30 focus:border-gold transition-colors bg-white";
 
+export const INPUT_ERROR = "border-red-400 focus:ring-red-100 focus:border-red-400";
+
 export function Field({ label, required, children }) {
   return (
     <div>

@@ -4,7 +4,7 @@ import { useActionState, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AlertCircle, Loader2, Save, Trash2 } from "lucide-react";
 import { createEventAction, updateEventAction, deleteEventAction } from "@/app/actions/events";
-import { INPUT, Field } from "./member-fields";
+import { INPUT, INPUT_ERROR, Field } from "./member-fields";
 
 const EVENT_TYPES = [
   { value: "institutional", label: "Institucional" },
@@ -24,6 +24,35 @@ export default function AgendaForm({ event }) {
     }
   }, [state, router]);
 
+  // Se a submissão falhar, o React reseta os campos não controlados para o
+  // defaultValue atual — reidratamos com o que foi enviado (`state.values`)
+  // para não perder o que já tinha sido preenchido.
+  useEffect(() => {
+    if (state?.field) {
+      const el = document.querySelector(`[name="${state.field}"]`);
+      el?.focus();
+      el?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }, [state]);
+
+  const submitted = state?.values;
+
+  function val(name, fallback = "") {
+    if (submitted && submitted[name] !== undefined)
+      return submitted[name] ?? fallback;
+    return event?.[name] ?? fallback;
+  }
+
+  function dateVal(name) {
+    if (submitted && submitted[name] !== undefined)
+      return submitted[name] ? String(submitted[name]).slice(0, 10) : "";
+    return event?.[name] ? new Date(event[name]).toISOString().slice(0, 10) : "";
+  }
+
+  function cls(name) {
+    return `${INPUT} ${state?.field === name ? INPUT_ERROR : ""}`;
+  }
+
   return (
     <form action={formAction} className="space-y-8 max-w-2xl mx-auto">
       {isEdit && <input type="hidden" name="id" value={event.id} />}
@@ -42,15 +71,15 @@ export default function AgendaForm({ event }) {
             name="title"
             type="text"
             required
-            defaultValue={event?.title ?? ""}
+            defaultValue={val("title")}
             placeholder="Ex: Sessão Magna de Instalação"
-            className={INPUT}
+            className={cls("title")}
           />
         </Field>
 
         <div className="grid grid-cols-2 gap-4">
           <Field label="Tipo" required>
-            <select name="type" defaultValue={event?.type ?? ""} required className={INPUT}>
+            <select name="type" defaultValue={val("type")} required className={cls("type")}>
               <option value="">Selecione...</option>
               {EVENT_TYPES.map(({ value, label }) => (
                 <option key={value} value={value}>{label}</option>
@@ -58,7 +87,7 @@ export default function AgendaForm({ event }) {
             </select>
           </Field>
           <Field label="Status">
-            <select name="status" defaultValue={event?.status ?? "upcoming"} className={INPUT}>
+            <select name="status" defaultValue={val("status", "upcoming")} className={INPUT}>
               <option value="upcoming">Futuro</option>
               <option value="done">Concluído</option>
             </select>
@@ -71,15 +100,15 @@ export default function AgendaForm({ event }) {
               name="event_date"
               type="date"
               required
-              defaultValue={event?.event_date ? new Date(event.event_date).toISOString().slice(0, 10) : ""}
-              className={INPUT}
+              defaultValue={dateVal("event_date")}
+              className={cls("event_date")}
             />
           </Field>
           <Field label="Horário">
             <input
               name="event_time"
               type="time"
-              defaultValue={event?.event_time ? String(event.event_time).slice(0, 5) : ""}
+              defaultValue={val("event_time") ? String(val("event_time")).slice(0, 5) : ""}
               className={INPUT}
             />
           </Field>
@@ -89,7 +118,7 @@ export default function AgendaForm({ event }) {
           <input
             name="location"
             type="text"
-            defaultValue={event?.location ?? ""}
+            defaultValue={val("location")}
             placeholder="Ex: Templo do GOB-PI, Teresina"
             className={INPUT}
           />
@@ -102,7 +131,7 @@ export default function AgendaForm({ event }) {
           <textarea
             name="description"
             rows={4}
-            defaultValue={event?.description ?? ""}
+            defaultValue={val("description")}
             placeholder="Informações adicionais sobre o evento..."
             className={`${INPUT} resize-y`}
           />

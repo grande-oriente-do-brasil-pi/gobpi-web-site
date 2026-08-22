@@ -74,33 +74,49 @@ export async function createMemberAction(_prev, formData) {
     lodges,
   } = parseFormData(formData);
 
-  if (!id || !name || !degree)
-    return { error: "CIM, nome e grau são obrigatórios." };
-  if (!DEGREES.includes(degree)) return { error: "Grau inválido." };
+  const values = {
+    id,
+    name,
+    degree,
+    status,
+    telephone_number,
+    email,
+    initiation_date,
+    elevation_date,
+    exaltation_date,
+    installation_date,
+    gob_position,
+    title,
+    obs,
+  };
+
+  if (!id || !name || !degree) {
+    const field = !id ? "id" : !name ? "name" : "degree";
+    return {
+      error: "CIM, nome e grau são obrigatórios.",
+      field,
+      values,
+    };
+  }
+  if (!DEGREES.includes(degree))
+    return { error: "Grau inválido.", field: "degree", values };
 
   try {
     await memberService.createMemberWithDefaultPassword({
-      id,
-      name,
-      degree,
-      status,
-      telephone_number,
-      email,
-      initiation_date,
-      elevation_date,
-      exaltation_date,
-      installation_date,
-      title,
-      obs,
+      ...values,
       lodges,
-      gob_position,
     });
   } catch (err) {
     if (err.code === "23505" && err.constraint?.includes("position"))
-      return { error: "Esse cargo já está ocupado por outro membro." };
-    if (err.code === "23505") return { error: "CIM já cadastrado." };
+      return {
+        error: "Esse cargo já está ocupado por outro membro.",
+        field: "gob_position",
+        values,
+      };
+    if (err.code === "23505")
+      return { error: "CIM já cadastrado.", field: "id", values };
     console.error(err);
-    return { error: "Erro ao salvar o membro." };
+    return { error: "Erro ao salvar o membro.", values };
   }
   return { success: true };
 }
@@ -142,31 +158,47 @@ export async function updateMemberAction(_prev, formData) {
     lodges,
   } = parseFormData(formData);
 
-  if (!id || !name || !degree)
-    return { error: "CIM, nome e grau são obrigatórios." };
-  if (!DEGREES.includes(degree)) return { error: "Grau inválido." };
+  const values = {
+    id,
+    name,
+    degree,
+    status,
+    telephone_number,
+    email,
+    initiation_date,
+    elevation_date,
+    exaltation_date,
+    installation_date,
+    gob_position,
+    title,
+    obs,
+  };
+
+  if (!id || !name || !degree) {
+    const field = !id ? "id" : !name ? "name" : "degree";
+    return {
+      error: "CIM, nome e grau são obrigatórios.",
+      field,
+      values,
+    };
+  }
+  if (!DEGREES.includes(degree))
+    return { error: "Grau inválido.", field: "degree", values };
 
   try {
     await memberService.updateMember(id, {
-      name,
-      degree,
-      status,
-      telephone_number,
-      email,
-      initiation_date,
-      elevation_date,
-      exaltation_date,
-      installation_date,
-      title,
-      obs,
+      ...values,
       lodges,
-      gob_position,
     });
   } catch (err) {
     if (err.code === "23505" && err.constraint?.includes("position"))
-      return { error: "Esse cargo já está ocupado por outro membro." };
+      return {
+        error: "Esse cargo já está ocupado por outro membro.",
+        field: "gob_position",
+        values,
+      };
     console.error(err);
-    return { error: "Erro ao atualizar o membro." };
+    return { error: "Erro ao atualizar o membro.", values };
   }
   return { success: true };
 }

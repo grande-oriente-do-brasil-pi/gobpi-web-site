@@ -60,8 +60,12 @@ export async function createNewsAction(_prevState, formData) {
   const lodge_id = formData.get("lodge_id")?.toString() || null;
   const coverName = formData.get("cover_name")?.toString() || null;
 
-  if (!title) return { error: "O título é obrigatório." };
-  if (!isValidLodge(lodge_id, user)) return { error: "Entidade inválida." };
+  const values = { title, summary, content: rawContent, category, keywords: keywordsRaw, lodge_id };
+
+  if (!title)
+    return { error: "O título é obrigatório.", field: "title", values };
+  if (!isValidLodge(lodge_id, user))
+    return { error: "Entidade inválida.", field: "lodge_id", values };
 
   const content = rawContent
     ? sanitizeHtml(rawContent, SANITIZE_OPTIONS)
@@ -93,7 +97,7 @@ export async function createNewsAction(_prevState, formData) {
       cover_url = coverUrl;
     } catch (err) {
       console.error("Erro no upload das fotos:", err);
-      return { error: "Falha ao enviar as fotos. Tente novamente." };
+      return { error: "Falha ao enviar as fotos. Tente novamente.", values };
     }
   }
 
@@ -113,7 +117,7 @@ export async function createNewsAction(_prevState, formData) {
     });
   } catch (err) {
     console.error(err);
-    return { error: "Erro ao salvar a notícia. Tente novamente." };
+    return { error: "Erro ao salvar a notícia. Tente novamente.", values };
   }
 
   return { success: true };
@@ -131,8 +135,11 @@ export async function updateNewsAction(_prevState, formData) {
   const category = formData.get("category")?.toString() || null;
   const keywordsRaw = formData.get("keywords")?.toString().trim();
 
+  const values = { title, summary, content: rawContent, category, keywords: keywordsRaw };
+
   if (!id) return { error: "Notícia inválida." };
-  if (!title) return { error: "O título é obrigatório." };
+  if (!title)
+    return { error: "O título é obrigatório.", field: "title", values };
 
   const content = rawContent
     ? sanitizeHtml(rawContent, SANITIZE_OPTIONS)
@@ -154,7 +161,7 @@ export async function updateNewsAction(_prevState, formData) {
     });
   } catch (err) {
     console.error(err);
-    return { error: "Erro ao atualizar a notícia. Tente novamente." };
+    return { error: "Erro ao atualizar a notícia. Tente novamente.", values };
   }
 
   return { success: true };

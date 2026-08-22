@@ -116,6 +116,30 @@ function NewsFormInner({
     if (state?.success && isEdit) onSaved?.();
   }, [state?.success, isEdit, onSaved]);
 
+  useEffect(() => {
+    if (state?.field) {
+      const el = document.querySelector(`[name="${state.field}"]`);
+      el?.focus();
+      el?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }, [state]);
+
+  const submitted = state?.values;
+
+  function val(name, fallback = "") {
+    if (submitted && submitted[name] !== undefined)
+      return submitted[name] ?? fallback;
+    return news?.[name] ?? fallback;
+  }
+
+  function cls(base) {
+    return (name) =>
+      `${base} ${state?.field === name ? "border-red-400 focus:ring-red-100 focus:border-red-400" : ""}`;
+  }
+  const fieldClass = cls(
+    "w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm text-primary focus:outline-none focus:ring-2 focus:ring-gold/30 focus:border-gold transition-colors bg-white",
+  );
+
   function handleClose() {
     if (isEdit) onSaved?.();
     else setOpen(false);
@@ -230,9 +254,9 @@ function NewsFormInner({
           name="title"
           type="text"
           required
-          defaultValue={news?.title ?? ""}
+          defaultValue={val("title")}
           placeholder="Título da notícia"
-          className="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm text-primary focus:outline-none focus:ring-2 focus:ring-gold/30 focus:border-gold transition-colors bg-white"
+          className={fieldClass("title")}
         />
       </div>
 
@@ -252,7 +276,8 @@ function NewsFormInner({
           </label>
           <select
             name="lodge_id"
-            className="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm text-primary focus:outline-none focus:ring-2 focus:ring-gold/30 focus:border-gold transition-colors bg-white"
+            defaultValue={val("lodge_id")}
+            className={fieldClass("lodge_id")}
           >
             {hasGobPosition && <option value="">GOB-PI</option>}
             {memberLodges.map((l) => (
@@ -270,8 +295,8 @@ function NewsFormInner({
         </label>
         <select
           name="category"
-          defaultValue={news?.category ?? ""}
-          className="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm text-primary focus:outline-none focus:ring-2 focus:ring-gold/30 focus:border-gold transition-colors bg-white"
+          defaultValue={val("category")}
+          className={fieldClass("category")}
         >
           <option value="">Sem categoria</option>
           {categorias.map((c) => (
@@ -297,10 +322,10 @@ function NewsFormInner({
           name="summary"
           rows={2}
           maxLength={SUMMARY_MAX}
-          defaultValue={news?.summary ?? ""}
+          defaultValue={val("summary")}
           placeholder="Breve descrição da notícia (aparece nos cards)"
           onChange={(e) => setSummaryLen(e.target.value.length)}
-          className="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm text-primary focus:outline-none focus:ring-2 focus:ring-gold/30 focus:border-gold transition-colors bg-white resize-y"
+          className={`${fieldClass("summary")} resize-y`}
         />
       </div>
 
@@ -308,11 +333,17 @@ function NewsFormInner({
         <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">
           Conteúdo
         </label>
-        <RichTextEditor
-          content={news?.content ?? ""}
-          onChange={setEditorContent}
-          placeholder="Escreva o conteúdo da notícia aqui…"
-        />
+        <div
+          className={
+            state?.field === "content" ? "rounded-lg ring-2 ring-red-200" : ""
+          }
+        >
+          <RichTextEditor
+            content={news?.content ?? ""}
+            onChange={setEditorContent}
+            placeholder="Escreva o conteúdo da notícia aqui…"
+          />
+        </div>
       </div>
 
       {/* Upload de fotos */}
@@ -415,9 +446,9 @@ function NewsFormInner({
         <input
           name="keywords"
           type="text"
-          defaultValue={news?.keywords?.join(", ") ?? ""}
+          defaultValue={submitted?.keywords ?? news?.keywords?.join(", ") ?? ""}
           placeholder="maçonaria, GOB-PI, loja"
-          className="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm text-primary focus:outline-none focus:ring-2 focus:ring-gold/30 focus:border-gold transition-colors bg-white"
+          className={fieldClass("keywords")}
         />
       </div>
 
