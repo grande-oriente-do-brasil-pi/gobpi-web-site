@@ -3,10 +3,25 @@
 import { getServerSession } from "next-auth";
 import { revalidatePath } from "next/cache";
 import { authOptions } from "@/lib/auth";
-import { lodgesRepository } from "infra/repository";
+import lodgeService from "@/services/lodges";
 import { RITES } from "@/lib/schemas/lodges";
 import { requireGob } from "@/lib/authz";
 import { slugify } from "@/lib/slugify";
+
+const FIELD_LABELS = {
+  id: "Número/ID",
+  name: "Nome",
+  cnpj: "CNPJ",
+  rite: "Rito",
+};
+
+function friendlyDbError(err) {
+  if (err.code === "23502") {
+    const field = FIELD_LABELS[err.column] ?? err.column;
+    return `O campo "${field}" é obrigatório.`;
+  }
+  return null;
+}
 
 function parseFormData(formData) {
   const id = formData.get("id")?.toString().trim();
@@ -58,22 +73,36 @@ export async function createLodgeAction(_prev, formData) {
 
   const data = parseFormData(formData);
 
-  if (!data.id || !data.name || !data.rite)
-    return { error: "ID, nome e rito são obrigatórios." };
-  if (!RITES.includes(data.rite)) return { error: "Rito inválido." };
+  if (!data.id || !data.name || !data.rite || !data.cnpj) {
+    const field = !data.id ? "id" : !data.name ? "name" : !data.rite ? "rite" : "cnpj";
+    return {
+      error: "ID, nome, rito e CNPJ são obrigatórios.",
+      field,
+      values: data,
+    };
+  }
+  if (!RITES.includes(data.rite))
+    return { error: "Rito inválido.", field: "rite", values: data };
 
   const slug = slugify(data.name);
 
   try {
-    await lodgesRepository.create({ ...data, slug });
+    await lodgeService.createLodge({ ...data, slug });
   } catch (err) {
     if (err.code === "23505" && err.constraint?.includes("cnpj"))
-      return { error: "CNPJ já cadastrado." };
+      return { error: "CNPJ já cadastrado.", field: "cnpj", values: data };
     if (err.code === "23505" && err.constraint?.includes("slug"))
-      return { error: "Já existe uma loja com nome semelhante." };
-    if (err.code === "23505") return { error: "ID já cadastrado." };
+      return {
+        error: "Já existe uma loja com nome semelhante.",
+        field: "name",
+        values: data,
+      };
+    if (err.code === "23505")
+      return { error: "ID já cadastrado.", field: "id", values: data };
+    const friendly = friendlyDbError(err);
+    if (friendly) return { error: friendly, field: err.column, values: data };
     console.error(err);
-    return { error: "Erro ao salvar a loja." };
+    return { error: "Erro ao salvar a loja.", values: data };
   }
   revalidatePath("/lojas-jurisdicionadas");
   revalidatePath(`/lojas-jurisdicionadas/${slug}`);
@@ -87,21 +116,40 @@ export async function updateLodgeAction(_prev, formData) {
 
   const data = parseFormData(formData);
 
-  if (!data.id || !data.name || !data.rite)
-    return { error: "ID, nome e rito são obrigatórios." };
-  if (!RITES.includes(data.rite)) return { error: "Rito inválido." };
+  if (!data.id || !data.name || !data.rite || !data.cnpj) {
+    const field = !data.id ? "id" : !data.name ? "name" : !data.rite ? "rite" : "cnpj";
+    return {
+      error: "ID, nome, rito e CNPJ são obrigatórios.",
+      field,
+      values: data,
+    };
+  }
+  if (!RITES.includes(data.rite))
+    return { error: "Rito inválido.", field: "rite", values: data };
 
   const slug = slugify(data.name);
 
   try {
-    await lodgesRepository.update(data.id, { ...data, slug });
+    await lodgeService.updateLodge(data.id, { ...data, slug });
   } catch (err) {
+    if (err.message === "Loja não encontrada")
+      return { error: "Loja não encontrada.", values: data };
     if (err.code === "23505" && err.constraint?.includes("cnpj"))
-      return { error: "CNPJ já cadastrado por outra loja." };
+      return {
+        error: "CNPJ já cadastrado por outra loja.",
+        field: "cnpj",
+        values: data,
+      };
     if (err.code === "23505" && err.constraint?.includes("slug"))
-      return { error: "Já existe uma loja com nome semelhante." };
+      return {
+        error: "Já existe uma loja com nome semelhante.",
+        field: "name",
+        values: data,
+      };
+    const friendly = friendlyDbError(err);
+    if (friendly) return { error: friendly, field: err.column, values: data };
     console.error(err);
-    return { error: "Erro ao atualizar a loja." };
+    return { error: "Erro ao atualizar a loja.", values: data };
   }
   revalidatePath("/lojas-jurisdicionadas");
   revalidatePath(`/lojas-jurisdicionadas/${slug}`);

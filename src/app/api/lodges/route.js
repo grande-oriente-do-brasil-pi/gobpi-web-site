@@ -29,8 +29,6 @@ export async function POST(request) {
     return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
   }
 
-  body.slug = `${body.name.toLowerCase().replace(/\s+/g, "-")}-${body.id}`;
-
   const parsed = createLodgeSchema.safeParse(body);
 
   if (!parsed.success) {
