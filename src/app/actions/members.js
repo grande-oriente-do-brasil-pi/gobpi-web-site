@@ -2,19 +2,10 @@
 
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
-import { membersRepository, gobPositionsRepository } from "infra/repository";
-import { hashPassword } from "@/lib/password";
+import memberService from "@/services/members";
 import { requireGob } from "@/lib/authz";
 
 const DEGREES = ["Aprendiz Maçom", "Companheiro Maçom", "Mestre Maçom", "Mestre Instalado"];
-
-function normalizeFirst(name) {
-  return name
-    .split(" ")[0]
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .replace(/[^a-zA-Z0-9]/g, "");
-}
 
 function parseFormData(formData) {
   const id = formData.get("id")?.toString().trim();
@@ -87,12 +78,8 @@ export async function createMemberAction(_prev, formData) {
     return { error: "CIM, nome e grau são obrigatórios." };
   if (!DEGREES.includes(degree)) return { error: "Grau inválido." };
 
-  const password = await hashPassword(
-    `${normalizeFirst(name)}${id}`.toLowerCase(),
-  );
-
   try {
-    await membersRepository.create({
+    await memberService.createMemberWithDefaultPassword({
       id,
       name,
       degree,
@@ -105,10 +92,9 @@ export async function createMemberAction(_prev, formData) {
       installation_date,
       title,
       obs,
-      password,
+      lodges,
+      gob_position,
     });
-    if (lodges.length > 0) await membersRepository.setMemberLodges(id, lodges);
-    await gobPositionsRepository.create(id, gob_position);
   } catch (err) {
     if (err.code === "23505" && err.constraint?.includes("position"))
       return { error: "Esse cargo já está ocupado por outro membro." };
@@ -123,16 +109,11 @@ export async function resetPasswordAction(id) {
   const session = await getServerSession(authOptions);
   if (!session?.user?.gobPosition) return { error: "Sem permissão." };
 
-  const member = await membersRepository.findByIdFull(id);
-  if (!member) return { error: "Membro não encontrado." };
-
-  const hash = await hashPassword(
-    `${normalizeFirst(member.name)}${id}`.toLowerCase(),
-  );
-
   try {
-    await membersRepository.updatePassword(id, hash);
+    await memberService.resetPassword(id);
   } catch (err) {
+    if (err.message === "Membro não encontrado")
+      return { error: "Membro não encontrado." };
     console.error(err);
     return { error: "Erro ao resetar a senha." };
   }
@@ -166,7 +147,7 @@ export async function updateMemberAction(_prev, formData) {
   if (!DEGREES.includes(degree)) return { error: "Grau inválido." };
 
   try {
-    await membersRepository.update(id, {
+    await memberService.updateMember(id, {
       name,
       degree,
       status,
@@ -178,9 +159,9 @@ export async function updateMemberAction(_prev, formData) {
       installation_date,
       title,
       obs,
+      lodges,
+      gob_position,
     });
-    await membersRepository.setMemberLodges(id, lodges);
-    await gobPositionsRepository.create(id, gob_position);
   } catch (err) {
     if (err.code === "23505" && err.constraint?.includes("position"))
       return { error: "Esse cargo já está ocupado por outro membro." };

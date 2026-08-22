@@ -1,38 +1,89 @@
-import { membersRepository } from "infra/repository";
+import { membersRepository, gobPositionsRepository } from "infra/repository";
 import { hashPassword } from "@/lib/password";
+
+function normalizeFirstName(name) {
+  return name
+    .split(" ")[0]
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .replace(/[^a-zA-Z0-9]/g, "");
+}
+
+function defaultPassword(name, id) {
+  return `${normalizeFirstName(name)}${id}`.toLowerCase();
+}
 
 async function getAllMembers() {
   return await membersRepository.getAll();
 }
 
-async function createMember(memberData) {
-  const { password } = memberData;
+async function getMemberById(id) {
+  const member = await membersRepository.findById(id);
+  if (!member) return null;
+  const { password, ...safeMember } = member;
+  return safeMember;
+}
+
+async function createMember({ password, lodges, gob_position, ...memberData }) {
   const hashedPassword = password ? await hashPassword(password) : null;
-  return await membersRepository.create({
+
+  const member = await membersRepository.create({
     ...memberData,
     password: hashedPassword,
   });
+
+  if (lodges?.length > 0) {
+    await membersRepository.setMemberLodges(memberData.id, lodges);
+  }
+  if (gob_position !== undefined) {
+    await gobPositionsRepository.create(memberData.id, gob_position);
+  }
+
+  return member;
 }
 
-async function getMemberById(id) {
-  const result = await membersRepository.findById(id);
-  return result;
+// Política de onboarding do portal: a senha inicial do maçom é gerada a
+// partir do primeiro nome + CIM, para ser comunicada verbalmente na loja.
+async function createMemberWithDefaultPassword(memberData) {
+  const password = defaultPassword(memberData.name, memberData.id);
+  return createMember({ ...memberData, password });
 }
 
-async function updateMember(id, memberData) {
-  const existingMember = await membersRepository.findById(id);
+async function updateMember(id, { password, lodges, gob_position, ...memberData }) {
+  const existingMember = await membersRepository.findByIdFull(id);
   if (!existingMember) {
     throw new Error("Membro não encontrado");
   }
-  if (memberData.password) {
-    memberData.password = await hashPassword(memberData.password);
+
+  if (password) {
+    memberData.password = await hashPassword(password);
   }
-  return await membersRepository.update(id, memberData);
+
+  const member = await membersRepository.update(id, memberData);
+
+  if (lodges !== undefined) {
+    await membersRepository.setMemberLodges(id, lodges);
+  }
+  if (gob_position !== undefined) {
+    await gobPositionsRepository.create(id, gob_position);
+  }
+
+  return member;
+}
+
+async function resetPassword(id) {
+  const member = await membersRepository.findByIdFull(id);
+  if (!member) throw new Error("Membro não encontrado");
+
+  const hash = await hashPassword(defaultPassword(member.name, id));
+  await membersRepository.updatePassword(id, hash);
 }
 
 export default {
   getAllMembers,
-  createMember,
   getMemberById,
+  createMember,
+  createMemberWithDefaultPassword,
   updateMember,
+  resetPassword,
 };
