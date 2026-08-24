@@ -14,6 +14,7 @@ export default function NewsCard({
   return (
     <Link
       href={href}
+      prefetch={false}
       className={`card group cursor-pointer hover:shadow-md hover:border-gold border border-transparent transition-all ${featured ? "md:col-span-2 md:flex" : ""}`}
     >
       {/* Imagem */}

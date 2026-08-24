@@ -122,6 +122,7 @@ export default function MaconsFilter({ members }) {
                   <td className="px-3 py-2.5">
                     <Link
                       href={`/portal/macons/${m.id}`}
+                      prefetch={false}
                       className="inline-flex items-center gap-1 text-xs text-gold hover:text-gold-dark font-semibold transition-colors whitespace-nowrap"
                     >
                       <Pencil size={12} /> <span className="hidden md:inline">Editar</span>

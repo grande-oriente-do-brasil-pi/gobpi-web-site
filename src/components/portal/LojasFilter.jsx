@@ -65,6 +65,7 @@ export default function LojasFilter({ lodges }) {
                   <td className="px-5 py-3">
                     <Link
                       href={`/portal/lojas/${l.id}`}
+                      prefetch={false}
                       className="inline-flex items-center gap-1 text-xs text-gold hover:text-gold-dark font-semibold transition-colors"
                     >
                       <Pencil size={12} /> Editar

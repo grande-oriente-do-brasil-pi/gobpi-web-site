@@ -94,6 +94,7 @@ export default async function AgendaPage() {
 
                     <Link
                       href={`/portal/agenda/${ev.id}`}
+                      prefetch={false}
                       className="flex items-center gap-1.5 px-3 py-1.5 border border-gray-200 rounded-lg text-xs text-gray-500 hover:border-gold hover:text-gold transition-colors flex-shrink-0"
                     >
                       <Pencil size={12} /> Editar

@@ -46,6 +46,7 @@ export default async function RevisaoPage() {
                 <Link
                   key={n.id}
                   href={`/portal/revisao/${n.id}`}
+                  prefetch={false}
                   className="flex items-center gap-4 bg-white border border-gray-100 rounded-xl px-5 py-4 shadow-sm hover:shadow-md hover:border-gold transition-all group"
                 >
                   {n.cover_url ? (

@@ -66,6 +66,7 @@ export default function LodgeSearch({ lodges }) {
             <Link
               key={lodge.id}
               href={`/lojas-jurisdicionadas/${lodge.slug}`}
+              prefetch={false}
               className="bg-white rounded-xl shadow-sm hover:shadow-md hover:border-gold border border-transparent transition-all duration-200 overflow-hidden group"
             >
               {/* Card header */}
