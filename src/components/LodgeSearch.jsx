@@ -21,7 +21,8 @@ export default function LodgeSearch({ lodges }) {
       (l) =>
         normalize(l.name).includes(q) ||
         l.id.toString().includes(q) ||
-        (l.city && normalize(l.city).includes(q)),
+        (l.city && normalize(l.city).includes(q)) ||
+        (l.meeting_day && normalize(l.meeting_day).includes(q)),
     );
   }, [query, lodges]);
 
@@ -37,7 +38,7 @@ export default function LodgeSearch({ lodges }) {
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Buscar por nome, número ou cidade..."
+          placeholder="Buscar por nome, número, cidade ou dia de reunião..."
           className="w-full border border-gray-300 rounded-xl pl-11 pr-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-gold focus:border-transparent transition shadow-sm"
         />
         {query && (
@@ -95,6 +96,15 @@ export default function LodgeSearch({ lodges }) {
                   <BookOpen size={12} className="text-gold flex-shrink-0" />
                   Rito: {lodge.rite}
                 </p>
+                {lodge.meeting_day && (
+                  <p className="flex items-center gap-2 text-xs text-gray-500">
+                    <Calendar size={12} className="text-gold flex-shrink-0" />
+                    Reúne às {lodge.meeting_day}
+                    {lodge.meeting_frequency
+                      ? ` (${lodge.meeting_frequency})`
+                      : ""}
+                  </p>
+                )}
                 {lodge.founding_date && (
                   <p className="flex items-center gap-2 text-xs text-gray-500">
                     <Calendar size={12} className="text-gold flex-shrink-0" />
