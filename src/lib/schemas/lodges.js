@@ -69,6 +69,10 @@ const createLodgeSchema = z.object({
     })
     .optional(),
   about: z.string().optional(),
+  logo_url: z
+    .string()
+    .max(255, { error: "URL da logo deve ter no máximo 255 caracteres" })
+    .optional(),
   address: z
     .object({
       zip_code: z.string().optional(),

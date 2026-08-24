@@ -1,9 +1,10 @@
 "use client";
 
-import { useActionState, useEffect } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { AlertCircle, Loader2, Save } from "lucide-react";
+import { AlertCircle, Loader2, Save, ImagePlus } from "lucide-react";
 import { createLodgeAction, updateLodgeAction } from "@/app/actions/lodges";
+import { img } from "@/lib/images";
 
 const RITES = [
   "Rito de York",
@@ -58,6 +59,7 @@ export default function LodgeForm({ lodge }) {
   const action = isEdit ? updateLodgeAction : createLodgeAction;
   const [state, formAction, isPending] = useActionState(action, null);
   const router = useRouter();
+  const [logoFileName, setLogoFileName] = useState("");
 
   useEffect(() => {
     if (state?.success) {
@@ -92,7 +94,11 @@ export default function LodgeForm({ lodge }) {
   const addr = submitted?.address ?? lodge?.address ?? {};
 
   return (
-    <form action={formAction} className="space-y-8 max-w-2xl mx-auto">
+    <form
+      action={formAction}
+      encType="multipart/form-data"
+      className="space-y-8 max-w-2xl mx-auto"
+    >
       {isEdit && <input type="hidden" name="id" value={lodge.id} />}
 
       {state?.error && (
@@ -129,6 +135,48 @@ export default function LodgeForm({ lodge }) {
             defaultValue={val("name")}
             className={cls("name")}
           />
+        </Field>
+
+        <Field label="Logo">
+          {lodge?.logo_url && !logoFileName && (
+            <div className="flex items-center gap-3 mb-2">
+              <img
+                src={img(lodge.logo_url)}
+                alt="Logo atual"
+                className="w-12 h-12 object-contain border border-gray-200 rounded-lg bg-white"
+              />
+              <span className="text-xs text-gray-400">Logo atual</span>
+            </div>
+          )}
+          <label
+            className={`flex flex-col items-center justify-center w-full border-2 border-dashed rounded-xl px-4 py-6 cursor-pointer hover:border-gold hover:bg-gold/5 transition-colors ${
+              state?.field === "logo" ? "border-red-400" : "border-gray-200"
+            }`}
+          >
+            {logoFileName ? (
+              <span className="text-sm font-medium text-primary">
+                {logoFileName}
+              </span>
+            ) : (
+              <>
+                <ImagePlus size={20} className="text-gray-300 mb-1" />
+                <span className="text-sm text-gray-400">
+                  Clique para selecionar a logo
+                </span>
+              </>
+            )}
+            <input
+              name="logo"
+              type="file"
+              accept="image/png,.png"
+              onChange={(e) => setLogoFileName(e.target.files?.[0]?.name ?? "")}
+              className="sr-only"
+            />
+          </label>
+          <p className="text-xs text-gray-400 mt-1">
+            Apenas PNG. O arquivo será renomeado automaticamente com base no
+            nome da loja.
+          </p>
         </Field>
 
         <div className="grid grid-cols-2 gap-4">

@@ -8,6 +8,7 @@ import {
 } from "infra/repository";
 import NewsCard from "@/components/NewsCard";
 import { sanitizeContent } from "@/lib/sanitizeHtml";
+import { img } from "@/lib/images";
 
 export const revalidate = 60;
 
@@ -123,6 +124,15 @@ export default async function LodgePage({ params }) {
           <p className="text-gold text-sm font-semibold uppercase tracking-[0.2em] mb-3">
             Loja nº {lodge.id} · {lodge.rite}
           </p>
+          {lodge.logo_url && (
+            <div className="w-28 h-28 rounded-full bg-white mx-auto mb-3 overflow-hidden shadow-md">
+              <img
+                src={img(lodge.logo_url)}
+                alt={`Logo da ${lodge.name}`}
+                className="w-full h-full object-cover rounded-full"
+              />
+            </div>
+          )}
           <h1 className="text-white font-serif text-4xl md:text-5xl font-bold mb-3">
             {lodge.name}
           </h1>

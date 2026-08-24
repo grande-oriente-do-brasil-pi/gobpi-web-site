@@ -7,6 +7,7 @@ import lodgeService from "@/services/lodges";
 import { RITES } from "@/lib/schemas/lodges";
 import { requireGob } from "@/lib/authz";
 import { slugify } from "@/lib/slugify";
+import { uploadSiteImage } from "@/lib/siteImagesUpload";
 
 const FIELD_LABELS = {
   id: "Número/ID",
@@ -66,6 +67,32 @@ function parseFormData(formData) {
   };
 }
 
+async function applyLogoUpload(formData, data) {
+  const logo = formData.get("logo");
+  if (!(logo instanceof File) || logo.size === 0) return null;
+
+  if (logo.type !== "image/png") {
+    return {
+      error: "A logo deve ser um arquivo PNG.",
+      field: "logo",
+      values: data,
+    };
+  }
+
+  const fileName = slugify(data.name, { separator: "_" });
+  const key = `lojas/${fileName}.png`;
+
+  try {
+    await uploadSiteImage(key, logo);
+  } catch (err) {
+    console.error(err);
+    return { error: "Erro ao enviar a logo.", values: data };
+  }
+
+  data.logo_url = key;
+  return null;
+}
+
 export async function createLodgeAction(_prev, formData) {
   const session = await getServerSession(authOptions);
   const err = requireGob(session);
@@ -74,7 +101,13 @@ export async function createLodgeAction(_prev, formData) {
   const data = parseFormData(formData);
 
   if (!data.id || !data.name || !data.rite || !data.cnpj) {
-    const field = !data.id ? "id" : !data.name ? "name" : !data.rite ? "rite" : "cnpj";
+    const field = !data.id
+      ? "id"
+      : !data.name
+        ? "name"
+        : !data.rite
+          ? "rite"
+          : "cnpj";
     return {
       error: "ID, nome, rito e CNPJ são obrigatórios.",
       field,
@@ -83,6 +116,9 @@ export async function createLodgeAction(_prev, formData) {
   }
   if (!RITES.includes(data.rite))
     return { error: "Rito inválido.", field: "rite", values: data };
+
+  const logoError = await applyLogoUpload(formData, data);
+  if (logoError) return logoError;
 
   const slug = slugify(data.name);
 
@@ -117,7 +153,13 @@ export async function updateLodgeAction(_prev, formData) {
   const data = parseFormData(formData);
 
   if (!data.id || !data.name || !data.rite || !data.cnpj) {
-    const field = !data.id ? "id" : !data.name ? "name" : !data.rite ? "rite" : "cnpj";
+    const field = !data.id
+      ? "id"
+      : !data.name
+        ? "name"
+        : !data.rite
+          ? "rite"
+          : "cnpj";
     return {
       error: "ID, nome, rito e CNPJ são obrigatórios.",
       field,
@@ -126,6 +168,9 @@ export async function updateLodgeAction(_prev, formData) {
   }
   if (!RITES.includes(data.rite))
     return { error: "Rito inválido.", field: "rite", values: data };
+
+  const logoError = await applyLogoUpload(formData, data);
+  if (logoError) return logoError;
 
   const slug = slugify(data.name);
 

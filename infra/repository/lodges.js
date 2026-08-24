@@ -16,12 +16,13 @@ const UPDATABLE_FIELDS = [
   "meeting_frequency",
   "about",
   "address",
+  "logo_url",
 ];
 
 async function getAll() {
   const result = await database.query(`
     SELECT id, name, cnpj, rite, slug, status, founding_date::text, region, state, city, email, phone,
-           meeting_day, meeting_frequency, about, address
+           meeting_day, meeting_frequency, about, address, logo_url
     FROM lodges
     ORDER BY id ASC
   `);
@@ -32,7 +33,7 @@ async function findBySlug(slug) {
   const result = await database.query({
     text: `
       SELECT id, name, cnpj, rite, slug, status, founding_date::text, region, state, city, email, phone,
-             meeting_day, meeting_frequency, about, address
+             meeting_day, meeting_frequency, about, address, logo_url
       FROM lodges
       WHERE slug = $1
     `,
@@ -45,7 +46,7 @@ async function findById(id) {
   const result = await database.query({
     text: `
       SELECT id, name, cnpj, rite, slug, status, founding_date::text, region, state, city,
-             email, phone, meeting_day, meeting_frequency, about, address
+             email, phone, meeting_day, meeting_frequency, about, address, logo_url
       FROM lodges
       WHERE id = $1
     `,
@@ -71,12 +72,13 @@ async function create({
   meeting_frequency,
   about,
   address,
+  logo_url,
 }) {
   const result = await database.query({
     text: `
       INSERT INTO lodges (id, name, cnpj, rite, slug, status, founding_date, region, state, city,
-                          email, phone, meeting_day, meeting_frequency, about, address)
-      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16)
+                          email, phone, meeting_day, meeting_frequency, about, address, logo_url)
+      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17)
       RETURNING *
     `,
     values: [
@@ -101,6 +103,7 @@ async function create({
         street_number: null,
         neighborhood: null,
       },
+      logo_url ?? null,
     ],
   });
 
