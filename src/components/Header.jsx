@@ -296,6 +296,7 @@ export default function Header() {
                         <Link
                           key={child.href}
                           href={child.href}
+                          prefetch={false}
                           className="block px-4 py-2 text-sm text-gray-700 hover:text-gold hover:bg-gray-50 transition-colors"
                         >
                           {child.label}
