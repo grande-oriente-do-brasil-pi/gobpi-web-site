@@ -4,17 +4,24 @@ import { useState, useMemo } from "react";
 import Link from "next/link";
 import { Search, MapPin, BookOpen, Calendar } from "lucide-react";
 
+function normalize(str) {
+  return str
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
+}
+
 export default function LodgeSearch({ lodges }) {
   const [query, setQuery] = useState("");
 
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
+    const q = normalize(query.trim());
     if (!q) return lodges;
     return lodges.filter(
       (l) =>
-        l.name.toLowerCase().includes(q) ||
+        normalize(l.name).includes(q) ||
         l.id.toString().includes(q) ||
-        l.city?.toLowerCase().includes(q),
+        (l.city && normalize(l.city).includes(q)),
     );
   }, [query, lodges]);
 
