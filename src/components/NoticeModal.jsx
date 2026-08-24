@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
+import { NOTICE_TITLE_CLASS, NOTICE_BODY_CLASS } from "@/lib/noticeStyles";
 
 const STORAGE_KEY = "gobpi_dismissed_notices";
 
@@ -53,7 +54,7 @@ export default function NoticeModal({ notices = [] }) {
         <Dialog.Overlay className="fixed inset-0 z-50 bg-black/50" />
         <Dialog.Content className="fixed z-50 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[calc(100%-2rem)] max-w-lg max-h-[85vh] overflow-y-auto bg-white rounded-2xl shadow-2xl p-6">
           <div className="flex items-start justify-between gap-4 mb-4">
-            <Dialog.Title className="font-serif font-bold text-primary text-xl">
+            <Dialog.Title className={NOTICE_TITLE_CLASS}>
               {current.title}
             </Dialog.Title>
             <Dialog.Close className="text-gray-400 hover:text-gray-600 transition-colors flex-shrink-0">
@@ -63,7 +64,7 @@ export default function NoticeModal({ notices = [] }) {
 
           <Dialog.Description asChild>
             <div
-              className="prose prose-sm max-w-none prose-headings:font-serif prose-headings:text-primary prose-a:text-gold"
+              className={NOTICE_BODY_CLASS}
               dangerouslySetInnerHTML={{ __html: current.body }}
             />
           </Dialog.Description>
