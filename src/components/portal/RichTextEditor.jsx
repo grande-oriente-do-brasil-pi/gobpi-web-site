@@ -1,5 +1,6 @@
 "use client";
 
+import { useRef } from "react";
 import { useEditor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Underline from "@tiptap/extension-underline";
@@ -31,7 +32,14 @@ function Divider() {
   return <div className="w-px h-5 bg-gray-200 mx-1" />;
 }
 
-export default function RichTextEditor({ content = "", onChange, placeholder = "Escreva o conteúdo aqui…" }) {
+export default function RichTextEditor({
+  content = "",
+  onChange,
+  placeholder = "Escreva o conteúdo aqui…",
+  maxLength,
+}) {
+  const prevLengthRef = useRef(content.length);
+
   const editor = useEditor({
     extensions: [
       StarterKit.configure({ heading: { levels: [2, 3] } }),
@@ -46,6 +54,15 @@ export default function RichTextEditor({ content = "", onChange, placeholder = "
     },
     onUpdate({ editor }) {
       const html = editor.isEmpty ? "" : editor.getHTML();
+      if (
+        maxLength &&
+        html.length > maxLength &&
+        html.length > prevLengthRef.current
+      ) {
+        editor.commands.undo();
+        return;
+      }
+      prevLengthRef.current = html.length;
       onChange?.(html);
     },
   });

@@ -23,6 +23,8 @@ import { formatBytes } from "@/lib/formatBytes";
 const CATEGORIAS = process.env.NEXT_PUBLIC_NEWS_CATEGORIES?.split(",") || [];
 const MAX_PX = 1920;
 const QUALITY = 0.82;
+const MAX_CONTENT_LENGTH = 18000;
+const MAX_PHOTOS = 20;
 
 async function compressImage(file) {
   return new Promise((resolve) => {
@@ -103,6 +105,8 @@ function NewsFormInner({
   const [coverName, setCoverName] = useState("");
   const [compressing, setCompressing] = useState(false);
   const [editorContent, setEditorContent] = useState(news?.content ?? "");
+  const [contentLen, setContentLen] = useState(news?.content?.length ?? 0);
+  const [photoError, setPhotoError] = useState(null);
   const objectUrlsRef = useRef([]);
   const compressedFilesRef = useRef([]);
   const SUMMARY_MAX = 160;
@@ -154,12 +158,23 @@ function NewsFormInner({
     const files = Array.from(e.target.files ?? []);
 
     if (files.length === 0) {
+      setPhotoError(null);
       setPreviews([]);
       setCoverName("");
       compressedFilesRef.current = [];
       return;
     }
 
+    if (files.length > MAX_PHOTOS) {
+      setPhotoError(`Selecione no máximo ${MAX_PHOTOS} fotos.`);
+      e.target.value = "";
+      setPreviews([]);
+      setCoverName("");
+      compressedFilesRef.current = [];
+      return;
+    }
+
+    setPhotoError(null);
     setCompressing(true);
     const compressed = await Promise.all(files.map(compressImage));
 
@@ -330,9 +345,16 @@ function NewsFormInner({
       </div>
 
       <div>
-        <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">
-          Conteúdo
-        </label>
+        <div className="flex items-center justify-between mb-1.5">
+          <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide">
+            Conteúdo
+          </label>
+          <span
+            className={`text-xs ${contentLen > MAX_CONTENT_LENGTH ? "text-red-500 font-semibold" : "text-gray-400"}`}
+          >
+            {contentLen.toLocaleString("pt-BR")}/{MAX_CONTENT_LENGTH.toLocaleString("pt-BR")}
+          </span>
+        </div>
         <div
           className={
             state?.field === "content" ? "rounded-lg ring-2 ring-red-200" : ""
@@ -340,8 +362,12 @@ function NewsFormInner({
         >
           <RichTextEditor
             content={news?.content ?? ""}
-            onChange={setEditorContent}
+            onChange={(html) => {
+              setEditorContent(html);
+              setContentLen(html.length);
+            }}
             placeholder="Escreva o conteúdo da notícia aqui…"
+            maxLength={MAX_CONTENT_LENGTH}
           />
         </div>
       </div>
@@ -392,6 +418,10 @@ function NewsFormInner({
             className="sr-only"
           />
         </label>
+
+        {photoError && (
+          <p className="text-xs text-red-500 mt-2">{photoError}</p>
+        )}
 
         {previews.length > 0 && (
           <>

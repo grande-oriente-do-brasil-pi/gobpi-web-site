@@ -8,6 +8,9 @@ import { newsRepository } from "infra/repository";
 import { uploadNewsImages } from "@/lib/r2Upload";
 import { slugify } from "@/lib/slugify";
 
+const MAX_CONTENT_LENGTH = 18000;
+const MAX_PHOTOS = 20;
+
 const SANITIZE_OPTIONS = {
   allowedTags: [
     "p",
@@ -71,6 +74,12 @@ export async function createNewsAction(_prevState, formData) {
     return { error: "O título é obrigatório.", field: "title", values };
   if (!isValidLodge(lodge_id, user))
     return { error: "Entidade inválida.", field: "lodge_id", values };
+  if (rawContent && rawContent.length > MAX_CONTENT_LENGTH)
+    return {
+      error: `O conteúdo excede o limite de ${MAX_CONTENT_LENGTH.toLocaleString("pt-BR")} caracteres.`,
+      field: "content",
+      values,
+    };
 
   const content = rawContent
     ? sanitizeHtml(rawContent, SANITIZE_OPTIONS)
@@ -90,6 +99,12 @@ export async function createNewsAction(_prevState, formData) {
   const photoFiles = formData
     .getAll("photos")
     .filter((f) => f instanceof File && f.size > 0);
+  if (photoFiles.length > MAX_PHOTOS)
+    return {
+      error: `Envie no máximo ${MAX_PHOTOS} fotos por notícia.`,
+      field: "photos",
+      values,
+    };
   if (photoFiles.length > 0) {
     try {
       const effectiveCover = coverName ?? photoFiles[0].name;
@@ -151,6 +166,12 @@ export async function updateNewsAction(_prevState, formData) {
   if (!id) return { error: "Notícia inválida." };
   if (!title)
     return { error: "O título é obrigatório.", field: "title", values };
+  if (rawContent && rawContent.length > MAX_CONTENT_LENGTH)
+    return {
+      error: `O conteúdo excede o limite de ${MAX_CONTENT_LENGTH.toLocaleString("pt-BR")} caracteres.`,
+      field: "content",
+      values,
+    };
 
   const content = rawContent
     ? sanitizeHtml(rawContent, SANITIZE_OPTIONS)
