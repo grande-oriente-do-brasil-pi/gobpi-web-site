@@ -3,15 +3,16 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Search, Pencil } from "lucide-react";
+import { normalize } from "@/lib/normalize";
 
 export default function LojasFilter({ lodges }) {
   const [query, setQuery] = useState("");
 
-  const q = query.toLowerCase().trim();
+  const q = normalize(query.trim());
   const filtered = lodges.filter((l) =>
     !q ||
-    l.name.toLowerCase().includes(q) ||
-    String(l.id).toLowerCase().includes(q)
+    normalize(l.name).includes(q) ||
+    String(l.id).includes(q)
   );
 
   return (

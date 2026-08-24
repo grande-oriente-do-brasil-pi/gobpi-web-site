@@ -3,13 +3,7 @@
 import { useState, useMemo } from "react";
 import Link from "next/link";
 import { Search, MapPin, BookOpen, Calendar } from "lucide-react";
-
-function normalize(str) {
-  return str
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase();
-}
+import { normalize } from "@/lib/normalize";
 
 export default function LodgeSearch({ lodges }) {
   const [query, setQuery] = useState("");

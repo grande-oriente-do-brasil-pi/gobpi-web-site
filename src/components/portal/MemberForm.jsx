@@ -9,6 +9,7 @@ import {
   resetPasswordAction,
 } from "@/app/actions/members";
 import { DEGREES, GOB_POSITIONS, INPUT, INPUT_ERROR, Field } from "./member-fields";
+import { normalize } from "@/lib/normalize";
 
 export default function MemberForm({
   member,
@@ -301,11 +302,12 @@ function LodgesSection({
 }) {
   const [search, setSearch] = useState("");
 
+  const q = normalize(search);
   const availableToAdd = allLodges.filter(
     (l) =>
       !selectedLodges.some((s) => s.lodge_id === l.id) &&
-      (l.name.toLowerCase().includes(search.toLowerCase()) ||
-        l.city?.toLowerCase().includes(search.toLowerCase())),
+      (normalize(l.name).includes(q) ||
+        (l.city && normalize(l.city).includes(q))),
   );
 
   return (

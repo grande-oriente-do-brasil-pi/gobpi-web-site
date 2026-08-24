@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Search, Pencil } from "lucide-react";
+import { normalize } from "@/lib/normalize";
 
 const DEGREE_BADGE = {
   Mestre: "bg-primary/10 text-primary",
@@ -16,16 +17,16 @@ export default function MaconsFilter({ members }) {
   const [query, setQuery] = useState("");
   const [degree, setDegree] = useState("");
 
-  const q = query.toLowerCase().trim();
+  const q = normalize(query.trim());
   const filtered = members.filter((m) => {
     const matchesQuery =
       !q ||
-      m.name.toLowerCase().includes(q) ||
-      m.id.toLowerCase().includes(q) ||
+      normalize(m.name).includes(q) ||
+      normalize(m.id).includes(q) ||
       m.lodges?.some(
         (l) =>
-          l.name.toLowerCase().includes(q) ||
-          String(l.id).toLowerCase().includes(q)
+          normalize(l.name).includes(q) ||
+          String(l.id).includes(q)
       );
     const matchesDegree = !degree || m.degree === degree;
     return matchesQuery && matchesDegree;

@@ -66,8 +66,8 @@ async function search(query, { limit = 12, offset = 0 } = {}) {
     text: `
       ${BASE_SELECT}
       WHERE n.status = 'published'
-        AND n.search_vector @@ plainto_tsquery('portuguese', $1)
-      ORDER BY ts_rank(n.search_vector, plainto_tsquery('portuguese', $1)) DESC
+        AND n.search_vector @@ plainto_tsquery('portuguese', unaccent($1))
+      ORDER BY ts_rank(n.search_vector, plainto_tsquery('portuguese', unaccent($1))) DESC
       LIMIT $2 OFFSET $3
     `,
     values: [query, limit, offset],

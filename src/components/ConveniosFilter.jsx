@@ -2,6 +2,7 @@
 
 import { useState, useMemo } from "react";
 import { Search, Tag, MapPin, Phone, X, SlidersHorizontal } from "lucide-react";
+import { normalize } from "@/lib/normalize";
 
 export default function ConveniosFilter({ categorias }) {
   const [query, setQuery] = useState("");
@@ -9,7 +10,7 @@ export default function ConveniosFilter({ categorias }) {
   const [sidebarAberta, setSidebarAberta] = useState(false);
 
   const resultado = useMemo(() => {
-    const q = query.trim().toLowerCase();
+    const q = normalize(query.trim());
 
     return categorias
       .filter((cat) =>
@@ -20,9 +21,9 @@ export default function ConveniosFilter({ categorias }) {
         convenios: cat.convenios.filter((c) => {
           if (!q) return true;
           return (
-            c.nome.toLowerCase().includes(q) ||
-            c.desconto.toLowerCase().includes(q) ||
-            c.endereco?.toLowerCase().includes(q)
+            normalize(c.nome).includes(q) ||
+            normalize(c.desconto).includes(q) ||
+            (c.endereco && normalize(c.endereco).includes(q))
           );
         }),
       }))
