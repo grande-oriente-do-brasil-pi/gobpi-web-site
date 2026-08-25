@@ -6,31 +6,25 @@ import {
   PenLine,
   ClipboardCheck,
   FileText,
-  Download,
-  Calendar,
   ChevronRight,
   Users,
   UserPlus,
   UserCog,
   Building2,
   PlusCircle,
-  Upload,
   CalendarDays,
   Megaphone,
   KeyRound,
   Settings2,
 } from "lucide-react";
 import NewsForm from "./NewsForm";
-import BoletinUpload from "./BoletinUpload";
-import { formatBytes } from "@/lib/formatBytes";
 import { DEGREE_OPTIONS, getDegreeRank } from "@/lib/degrees";
+import { BOLETIM_CATEGORIES } from "@/lib/boletimCategories";
 
 export default function PortalContent({
   memberLodges,
   hasGobPosition,
   memberDegree,
-  boletins,
-  erroBoletins,
 }) {
   const router = useRouter();
   const [active, setActive] = useState(null);
@@ -39,6 +33,7 @@ export default function PortalContent({
       new Set([
         "Publicações",
         "Boletins",
+        ...BOLETIM_CATEGORIES.map((cat) => cat.name),
         "Documentos Administrativos",
         "Direcionamentos Ritualísticos",
         ...DEGREE_OPTIONS.map((degree) => degree.name),
@@ -97,18 +92,27 @@ export default function PortalContent({
       children: [
         {
           label: "Boletins",
-          children: [
-            { key: "boletins", label: "Listar Boletins", icon: FileText },
-            ...(hasGobPosition
-              ? [
-                  {
-                    key: "upload-boletim",
-                    label: "Upload de Boletim",
-                    icon: Upload,
-                  },
-                ]
-              : []),
-          ],
+          children: BOLETIM_CATEGORIES.map((cat) => ({
+            label: cat.name,
+            children: [
+              {
+                key: `listar-boletins-${cat.slug}`,
+                label: "Listar Boletins",
+                icon: FileText,
+                href: `/portal/boletins/${cat.slug}`,
+              },
+              ...(hasGobPosition
+                ? [
+                    {
+                      key: `gestao-boletins-${cat.slug}`,
+                      label: "Gestão de Boletins",
+                      icon: Settings2,
+                      href: `/portal/boletins/${cat.slug}/gestao`,
+                    },
+                  ]
+                : []),
+            ],
+          })),
         },
         {
           label: "Documentos Administrativos",
@@ -353,66 +357,6 @@ export default function PortalContent({
             hasGobPosition={hasGobPosition}
             initialOpen
           />
-        )}
-
-        {active === "upload-boletim" && <BoletinUpload />}
-
-        {active === "boletins" && (
-          <div>
-            <h2 className="font-serif font-bold text-primary text-xl mb-6">
-              Boletins
-            </h2>
-            {erroBoletins ? (
-              <div className="bg-red-50 border border-red-200 rounded-xl px-6 py-4 text-red-600 text-sm">
-                {erroBoletins}
-              </div>
-            ) : boletins.length === 0 ? (
-              <div className="text-center py-16 text-gray-400">
-                <FileText size={40} className="mx-auto mb-3 opacity-30" />
-                <p>Nenhum boletim publicado ainda.</p>
-              </div>
-            ) : (
-              <div className="space-y-3">
-                {boletins.map((b) => (
-                  <a
-                    key={b.key}
-                    href={b.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center gap-4 bg-white border border-gray-100 rounded-xl px-5 py-4 shadow-sm hover:shadow-md hover:border-gold transition-all group"
-                  >
-                    <div className="w-10 h-10 bg-primary/5 rounded-lg flex items-center justify-center flex-shrink-0 group-hover:bg-gold/10 transition-colors">
-                      <FileText size={18} className="text-gold" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="font-medium text-primary text-sm leading-snug group-hover:text-gold transition-colors truncate">
-                        {b.nome}
-                      </p>
-                      <div className="flex items-center gap-3 mt-1">
-                        {b.data && (
-                          <span className="flex items-center gap-1 text-xs text-gray-400">
-                            <Calendar size={10} />
-                            {new Date(b.data).toLocaleDateString("pt-BR", {
-                              day: "2-digit",
-                              month: "long",
-                              year: "numeric",
-                            })}
-                          </span>
-                        )}
-                        <span className="text-xs text-gray-300">
-                          {formatBytes(b.tamanho)}
-                        </span>
-                      </div>
-                    </div>
-                    <Download
-                      size={16}
-                      className="text-gray-300 group-hover:text-gold transition-colors flex-shrink-0"
-                    />
-                  </a>
-                ))}
-              </div>
-            )}
-          </div>
         )}
 
         {active === null && (

@@ -3,7 +3,11 @@
 import { getServerSession } from "next-auth";
 import { revalidatePath } from "next/cache";
 import { authOptions } from "@/lib/auth";
-import { putDocumentoAdm, deleteDocumentoAdm } from "@/lib/documentosAdm";
+import {
+  putDocumentoAdm,
+  deleteDocumentoAdm,
+  resolveDocumentoAdmKey,
+} from "@/lib/documentosAdm";
 import { sanitizeFileName } from "@/lib/documentStore";
 
 // Documentos administrativos são editáveis pelos irmãos, por isso Word
@@ -20,6 +24,7 @@ export async function uploadDocumentoAdmAction(_prevState, formData) {
 
   const name = formData.get("name")?.toString().trim();
   const file = formData.get("file");
+  const resolution = formData.get("resolution")?.toString() || null;
 
   if (!name) return { error: "Informe o nome do arquivo." };
   if (!file || typeof file === "string" || file.size === 0)
@@ -29,20 +34,30 @@ export async function uploadDocumentoAdmAction(_prevState, formData) {
   if (!extension)
     return { error: "Apenas arquivos Word (.doc ou .docx) são aceitos." };
 
-  const key = sanitizeFileName(name, extension);
-  if (!key) return { error: "Nome de arquivo inválido." };
+  const desiredKey = sanitizeFileName(name, extension);
+  if (!desiredKey) return { error: "Nome de arquivo inválido." };
+
+  let finalKey;
+  try {
+    const result = await resolveDocumentoAdmKey(desiredKey, resolution);
+    if (result.conflict)
+      return { conflict: true, existingKey: result.existingKey };
+    finalKey = result.key;
+  } catch {
+    return { error: "Erro ao verificar arquivos existentes." };
+  }
 
   const buffer = Buffer.from(await file.arrayBuffer());
 
   try {
-    await putDocumentoAdm(key, buffer, file.type);
+    await putDocumentoAdm(finalKey, buffer, file.type);
   } catch {
     return { error: "Erro ao enviar o arquivo para o armazenamento." };
   }
 
   revalidatePath("/portal/documentos-adm");
   revalidatePath("/portal/documentos-adm/gestao");
-  return { success: true, key };
+  return { success: true, key: finalKey };
 }
 
 export async function deleteDocumentoAdmAction(key) {

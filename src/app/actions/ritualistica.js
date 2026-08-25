@@ -8,6 +8,7 @@ import { RITE_OPTIONS } from "@/lib/rites";
 import {
   putRitualisticaDocument,
   deleteRitualisticaDocument,
+  resolveRitualisticaKey,
 } from "@/lib/ritualistica";
 import { sanitizeFileName } from "@/lib/documentStore";
 
@@ -34,6 +35,7 @@ export async function uploadRitualisticaDocumentAction(
 
   const name = formData.get("name")?.toString().trim();
   const file = formData.get("file");
+  const resolution = formData.get("resolution")?.toString() || null;
 
   if (!name) return { error: "Informe o nome do arquivo." };
   if (!file || typeof file === "string" || file.size === 0)
@@ -44,17 +46,29 @@ export async function uploadRitualisticaDocumentAction(
   const fileName = sanitizeFileName(name, "pdf");
   if (!fileName) return { error: "Nome de arquivo inválido." };
 
+  const desiredKey = `${grauSlug}/${rite.slug}/${fileName}`;
+
+  let finalKey;
+  try {
+    const result = await resolveRitualisticaKey(desiredKey, resolution);
+    if (result.conflict)
+      return { conflict: true, existingKey: result.existingKey };
+    finalKey = result.key;
+  } catch {
+    return { error: "Erro ao verificar arquivos existentes." };
+  }
+
   const buffer = Buffer.from(await file.arrayBuffer());
 
   try {
-    await putRitualisticaDocument(grauSlug, rite.slug, fileName, buffer);
+    await putRitualisticaDocument(finalKey, buffer);
   } catch {
     return { error: "Erro ao enviar o arquivo para o armazenamento." };
   }
 
   revalidatePath(`/portal/ritualistica/${grauSlug}`);
   revalidatePath(`/portal/ritualistica/${grauSlug}/gestao`);
-  return { success: true, key: `${grauSlug}/${rite.slug}/${fileName}` };
+  return { success: true, key: finalKey };
 }
 
 export async function deleteRitualisticaDocumentAction(grauSlug, key) {

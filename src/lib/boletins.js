@@ -1,27 +1,12 @@
-import { S3Client, ListObjectsV2Command, PutObjectCommand } from "@aws-sdk/client-s3";
+import {
+  listDocuments,
+  putDocument,
+  deleteDocument,
+  resolveUploadKey,
+} from "./documentStore";
 
-const client = new S3Client({
-  region: "auto",
-  endpoint: `https://${process.env.CLOUDFLARE_ACCOUNT_ID}.r2.cloudflarestorage.com`,
-  credentials: {
-    accessKeyId: process.env.R2_ACCESS_KEY_ID,
-    secretAccessKey: process.env.R2_SECRET_ACCESS_KEY,
-  },
-});
-
-const PUBLIC_URL = process.env.R2_BOLETINS_PUBLIC_URL;
 const BUCKET = process.env.R2_BOLETINS_BUCKET;
-
-export async function putBoletin(key, buffer) {
-  await client.send(
-    new PutObjectCommand({
-      Bucket: BUCKET,
-      Key: key,
-      Body: buffer,
-      ContentType: "application/pdf",
-    }),
-  );
-}
+const PUBLIC_URL = process.env.R2_BOLETINS_PUBLIC_URL;
 
 function extractCompetencia(key) {
   const match = key.match(/(\d{4})-(\d{2})/);
@@ -29,25 +14,37 @@ function extractCompetencia(key) {
   return `${match[1]}-${match[2]}`;
 }
 
-export async function listBoletins() {
-  const command = new ListObjectsV2Command({ Bucket: BUCKET });
-  const response = await client.send(command);
+// Estrutura: {categoria}/BOL {ano}-{nº}.pdf — sufixo "-extra" quando o
+// boletim é uma edição extra, fora da numeração normal.
+export async function listBoletins(categoriaSlug) {
+  const items = await listDocuments(BUCKET, PUBLIC_URL, `${categoriaSlug}/`);
 
-  return (response.Contents ?? [])
-    .filter((obj) => obj.Key && obj.Size > 0)
+  return items
+    .map((item) => ({
+      ...item,
+      nome: item.nome.replace(/_/g, " "),
+      // "-extra" pode vir seguido de "-2", "-3"... quando "Manter os dois" é
+      // escolhido num conflito de upload (ver resolveUploadKey).
+      tag: /-extra(-\d+)?\.pdf$/.test(item.key) ? "Extra" : null,
+    }))
     .sort((a, b) => {
-      const competenciaA = extractCompetencia(a.Key);
-      const competenciaB = extractCompetencia(b.Key);
+      const competenciaA = extractCompetencia(a.key);
+      const competenciaB = extractCompetencia(b.key);
       if (competenciaA && competenciaB && competenciaA !== competenciaB) {
         return competenciaB.localeCompare(competenciaA);
       }
-      return b.LastModified - a.LastModified;
-    })
-    .map((obj) => ({
-      key: obj.Key,
-      nome: obj.Key.replace(/\.[^.]+$/, "").replace(/_/g, " "),
-      url: `${PUBLIC_URL}/${obj.Key}`,
-      tamanho: obj.Size,
-      data: obj.LastModified,
-    }));
+      return b.data - a.data;
+    });
+}
+
+export function putBoletim(key, buffer) {
+  return putDocument(BUCKET, key, buffer, "application/pdf");
+}
+
+export function deleteBoletim(key) {
+  return deleteDocument(BUCKET, key);
+}
+
+export function resolveBoletimKey(key, resolution) {
+  return resolveUploadKey(BUCKET, key, resolution);
 }

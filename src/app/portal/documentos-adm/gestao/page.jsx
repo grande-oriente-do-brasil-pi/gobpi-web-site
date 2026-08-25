@@ -9,6 +9,7 @@ import {
   deleteDocumentoAdmAction,
 } from "@/app/actions/documentos-adm";
 import DocumentManager from "@/components/portal/DocumentManager";
+import { Field, INPUT } from "@/components/portal/member-fields";
 
 export const metadata = { title: "Gestão de Documentos Administrativos" };
 
@@ -47,6 +48,17 @@ export default async function GestaoDocumentosAdmPage() {
             title="Gestão de Documentos Administrativos"
             accept=".doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
             fileTypeLabel="Word"
+            fields={
+              <Field label="Nome do arquivo" required>
+                <input
+                  name="name"
+                  type="text"
+                  required
+                  placeholder="Ex: Regimento Interno"
+                  className={INPUT}
+                />
+              </Field>
+            }
           />
         </div>
       </section>

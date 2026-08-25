@@ -3,6 +3,7 @@ import {
   ListObjectsV2Command,
   PutObjectCommand,
   DeleteObjectCommand,
+  HeadObjectCommand,
 } from "@aws-sdk/client-s3";
 
 const client = new S3Client({
@@ -43,6 +44,42 @@ export async function putDocument(bucket, key, buffer, contentType) {
 
 export async function deleteDocument(bucket, key) {
   await client.send(new DeleteObjectCommand({ Bucket: bucket, Key: key }));
+}
+
+export async function documentExists(bucket, key) {
+  try {
+    await client.send(new HeadObjectCommand({ Bucket: bucket, Key: key }));
+    return true;
+  } catch (err) {
+    if (err.name === "NotFound" || err.$metadata?.httpStatusCode === 404)
+      return false;
+    throw err;
+  }
+}
+
+// Decide a chave final de um upload dado um pedido de resolução de conflito:
+// - sem conflito: usa a chave desejada.
+// - conflito sem `resolution`: devolve { conflict: true } para o chamador
+//   perguntar ao usuário antes de gravar qualquer coisa.
+// - resolution "overwrite": usa a chave desejada mesmo (substitui).
+// - resolution "keep-both": acrescenta "-2", "-3"... antes da extensão.
+export async function resolveUploadKey(bucket, key, resolution) {
+  const exists = await documentExists(bucket, key);
+  if (!exists) return { key };
+  if (!resolution) return { conflict: true, existingKey: key };
+  if (resolution === "overwrite") return { key };
+
+  const dotIndex = key.lastIndexOf(".");
+  const base = key.slice(0, dotIndex);
+  const extension = key.slice(dotIndex + 1);
+
+  let i = 2;
+  let candidate = `${base}-${i}.${extension}`;
+  while (await documentExists(bucket, candidate)) {
+    i += 1;
+    candidate = `${base}-${i}.${extension}`;
+  }
+  return { key: candidate };
 }
 
 // Remove caracteres inválidos em chaves S3, preservando o nome legível.

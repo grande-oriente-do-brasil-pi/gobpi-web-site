@@ -1,4 +1,9 @@
-import { listDocuments, putDocument, deleteDocument } from "./documentStore";
+import {
+  listDocuments,
+  putDocument,
+  deleteDocument,
+  resolveUploadKey,
+} from "./documentStore";
 import { getRiteBySlug } from "./rites";
 
 const BUCKET = process.env.R2_RITUALISTICA_BUCKET;
@@ -14,20 +19,19 @@ export async function listRitualisticaDocuments(grauSlug) {
       const [riteSlug, ...rest] = item.nome.split("/");
       const rite = getRiteBySlug(riteSlug);
       if (!rite || rest.length === 0) return null;
-      return { ...item, nome: rest.join("/"), rite: rite.name };
+      return { ...item, nome: rest.join("/"), tag: rite.name };
     })
     .filter(Boolean);
 }
 
-export function putRitualisticaDocument(grauSlug, riteSlug, fileName, buffer) {
-  return putDocument(
-    BUCKET,
-    `${grauSlug}/${riteSlug}/${fileName}`,
-    buffer,
-    "application/pdf",
-  );
+export function putRitualisticaDocument(key, buffer) {
+  return putDocument(BUCKET, key, buffer, "application/pdf");
 }
 
 export function deleteRitualisticaDocument(key) {
   return deleteDocument(BUCKET, key);
+}
+
+export function resolveRitualisticaKey(key, resolution) {
+  return resolveUploadKey(BUCKET, key, resolution);
 }

@@ -11,6 +11,7 @@ import {
   deleteRitualisticaDocumentAction,
 } from "@/app/actions/ritualistica";
 import DocumentManager from "@/components/portal/DocumentManager";
+import { Field, INPUT } from "@/components/portal/member-fields";
 
 export async function generateMetadata({ params }) {
   const { grau } = await params;
@@ -23,8 +24,6 @@ export default async function GestaoGrauPage({ params }) {
 
   const { grau } = await params;
   const degree = getDegreeBySlug(grau);
-  console.log("generateMetadata grau:", grau, "degree:", degree);
-
   if (!degree) notFound();
 
   // Gestão exige gobPosition e é hierárquica: o próprio grau e os anteriores.
@@ -62,7 +61,31 @@ export default async function GestaoGrauPage({ params }) {
             uploadAction={uploadRitualisticaDocumentAction.bind(null, grau)}
             deleteAction={deleteRitualisticaDocumentAction.bind(null, grau)}
             title={`Gestão de Documentos — ${degree.name}`}
-            riteOptions={RITE_OPTIONS}
+            fields={
+              <>
+                <Field label="Rito" required>
+                  <select name="rite" required defaultValue="" className={INPUT}>
+                    <option value="" disabled>
+                      Selecione...
+                    </option>
+                    {RITE_OPTIONS.map((rite) => (
+                      <option key={rite.slug} value={rite.name}>
+                        {rite.name}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+                <Field label="Nome do arquivo" required>
+                  <input
+                    name="name"
+                    type="text"
+                    required
+                    placeholder="Ex: Ritual de Iniciação"
+                    className={INPUT}
+                  />
+                </Field>
+              </>
+            }
           />
         </div>
       </section>

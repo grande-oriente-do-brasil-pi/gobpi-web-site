@@ -20,8 +20,6 @@ export default async function GrauDocumentosPage({ params }) {
 
   const { grau } = await params;
   const degree = getDegreeBySlug(grau);
-  console.log("generateMetadata grau:", grau, "degree:", degree);
-
   if (!degree) notFound();
 
   // Hierárquico: quem está num grau enxerga os graus anteriores também.
@@ -66,7 +64,7 @@ export default async function GrauDocumentosPage({ params }) {
           ) : (
             <DocumentSearchList
               documents={documents}
-              riteOptions={RITE_OPTIONS}
+              filterOptions={RITE_OPTIONS}
               emptyMessage="Nenhum documento disponível para este grau."
             />
           )}

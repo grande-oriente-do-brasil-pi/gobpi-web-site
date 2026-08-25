@@ -7,15 +7,15 @@ import { formatBytes } from "@/lib/formatBytes";
 
 export default function DocumentSearchList({
   documents,
-  riteOptions,
+  filterOptions,
   emptyMessage = "Nenhum documento disponível.",
 }) {
   const [query, setQuery] = useState("");
-  const [rite, setRite] = useState("");
+  const [tag, setTag] = useState("");
   const q = normalize(query.trim());
 
   const filtered = documents.filter((doc) => {
-    if (rite && doc.rite !== rite) return false;
+    if (tag && doc.tag !== tag) return false;
     return !q || normalize(doc.nome).includes(q);
   });
 
@@ -36,16 +36,16 @@ export default function DocumentSearchList({
           />
         </div>
 
-        {riteOptions && (
+        {filterOptions && (
           <select
-            value={rite}
-            onChange={(e) => setRite(e.target.value)}
+            value={tag}
+            onChange={(e) => setTag(e.target.value)}
             className="border border-gray-200 rounded-xl px-4 py-2.5 text-sm text-primary focus:outline-none focus:ring-2 focus:ring-gold/30 focus:border-gold transition-colors bg-white sm:w-56"
           >
             <option value="">Todos...</option>
-            {riteOptions.map((r) => (
-              <option key={r.slug} value={r.name}>
-                {r.name}
+            {filterOptions.map((option) => (
+              <option key={option.slug} value={option.name}>
+                {option.name}
               </option>
             ))}
           </select>
@@ -55,11 +55,7 @@ export default function DocumentSearchList({
       {filtered.length === 0 ? (
         <div className="text-center py-16 text-gray-400">
           <FileText size={40} className="mx-auto mb-3 opacity-30" />
-          <p>
-            {documents.length === 0
-              ? emptyMessage
-              : "Nenhum resultado encontrado."}
-          </p>
+          <p>{documents.length === 0 ? emptyMessage : "Nenhum resultado encontrado."}</p>
         </div>
       ) : (
         <div className="space-y-3">
@@ -79,10 +75,10 @@ export default function DocumentSearchList({
                   {doc.nome}
                 </p>
                 <div className="flex items-center gap-3 mt-1 flex-wrap">
-                  {doc.rite && (
+                  {doc.tag && (
                     <span className="flex items-center gap-1 text-xs text-gold font-semibold uppercase tracking-wide">
                       <Tag size={10} />
-                      {doc.rite}
+                      {doc.tag}
                     </span>
                   )}
                   {doc.data && (
@@ -95,9 +91,7 @@ export default function DocumentSearchList({
                       })}
                     </span>
                   )}
-                  <span className="text-xs text-gray-300">
-                    {formatBytes(doc.tamanho)}
-                  </span>
+                  <span className="text-xs text-gray-300">{formatBytes(doc.tamanho)}</span>
                 </div>
               </div>
               <Download
