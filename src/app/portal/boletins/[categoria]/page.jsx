@@ -5,6 +5,7 @@ import { ArrowLeft } from "lucide-react";
 import { authOptions } from "@/lib/auth";
 import { getBoletimCategoryBySlug } from "@/lib/boletimCategories";
 import { listBoletins } from "@/lib/boletins";
+import { getBoletimDownloadUrlAction } from "@/app/actions/boletins";
 import DocumentSearchList from "@/components/portal/DocumentSearchList";
 
 export async function generateMetadata({ params }) {
@@ -56,6 +57,7 @@ export default async function BoletinsCategoriaPage({ params }) {
           ) : (
             <DocumentSearchList
               documents={documents}
+              getDownloadUrlAction={getBoletimDownloadUrlAction.bind(null, categoria)}
               emptyMessage="Nenhum boletim publicado ainda."
             />
           )}

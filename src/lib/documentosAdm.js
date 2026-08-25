@@ -3,13 +3,17 @@ import {
   putDocument,
   deleteDocument,
   resolveUploadKey,
+  getDownloadUrl,
 } from "./documentStore";
 
 const BUCKET = process.env.R2_DOCUMENTOS_ADM_BUCKET;
-const PUBLIC_URL = process.env.R2_DOCUMENTOS_ADM_PUBLIC_URL;
 
 export function listDocumentosAdm() {
-  return listDocuments(BUCKET, PUBLIC_URL);
+  return listDocuments(BUCKET);
+}
+
+export function getDocumentoAdmDownloadUrl(key) {
+  return getDownloadUrl(BUCKET, key);
 }
 
 export function resolveDocumentoAdmKey(key, resolution) {

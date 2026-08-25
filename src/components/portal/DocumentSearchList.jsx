@@ -1,12 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { Search, FileText, Download, Calendar, Tag } from "lucide-react";
+import { Search, FileText, Download, Calendar, Tag, Loader2 } from "lucide-react";
 import { normalize } from "@/lib/normalize";
 import { formatBytes } from "@/lib/formatBytes";
 
 export default function DocumentSearchList({
   documents,
+  getDownloadUrlAction,
   filterOptions,
   emptyMessage = "Nenhum documento disponível.",
 }) {
@@ -60,48 +61,91 @@ export default function DocumentSearchList({
       ) : (
         <div className="space-y-3">
           {filtered.map((doc) => (
-            <a
+            <DocumentDownloadRow
               key={doc.key}
-              href={doc.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-4 bg-white border border-gray-100 rounded-xl px-5 py-4 shadow-sm hover:shadow-md hover:border-gold transition-all group"
-            >
-              <div className="w-10 h-10 bg-primary/5 rounded-lg flex items-center justify-center flex-shrink-0 group-hover:bg-gold/10 transition-colors">
-                <FileText size={18} className="text-gold" />
-              </div>
-              <div className="flex-1 min-w-0">
-                <p className="font-medium text-primary text-sm leading-snug group-hover:text-gold transition-colors truncate">
-                  {doc.nome}
-                </p>
-                <div className="flex items-center gap-3 mt-1 flex-wrap">
-                  {doc.tag && (
-                    <span className="flex items-center gap-1 text-xs text-gold font-semibold uppercase tracking-wide">
-                      <Tag size={10} />
-                      {doc.tag}
-                    </span>
-                  )}
-                  {doc.data && (
-                    <span className="flex items-center gap-1 text-xs text-gray-400">
-                      <Calendar size={10} />
-                      {new Date(doc.data).toLocaleDateString("pt-BR", {
-                        day: "2-digit",
-                        month: "long",
-                        year: "numeric",
-                      })}
-                    </span>
-                  )}
-                  <span className="text-xs text-gray-300">{formatBytes(doc.tamanho)}</span>
-                </div>
-              </div>
-              <Download
-                size={16}
-                className="text-gray-300 group-hover:text-gold transition-colors flex-shrink-0"
-              />
-            </a>
+              doc={doc}
+              getDownloadUrlAction={getDownloadUrlAction}
+            />
           ))}
         </div>
       )}
     </div>
+  );
+}
+
+function DocumentDownloadRow({ doc, getDownloadUrlAction }) {
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+
+  async function handleDownload() {
+    setLoading(true);
+    setError(null);
+
+    // Abre a aba já no clique (gesto síncrono do usuário) para não ser
+    // bloqueada como pop-up; só depois trocamos a URL pela assinada.
+    // Não passar "noopener" aqui: isso faria window.open devolver null e
+    // perderíamos a referência para navegar a aba depois. Em vez disso,
+    // zeramos `opener` manualmente, o que dá o mesmo efeito de segurança
+    // sem descartar o handle da aba.
+    const newTab = window.open("", "_blank");
+    if (newTab) newTab.opener = null;
+
+    const result = await getDownloadUrlAction(doc.key);
+    setLoading(false);
+
+    if (result?.error) {
+      setError(result.error);
+      newTab?.close();
+      return;
+    }
+
+    if (newTab) newTab.location.href = result.url;
+    else window.open(result.url, "_blank", "noopener,noreferrer");
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={handleDownload}
+      disabled={loading}
+      className="w-full flex items-center gap-4 bg-white border border-gray-100 rounded-xl px-5 py-4 shadow-sm hover:shadow-md hover:border-gold transition-all group text-left disabled:opacity-60"
+    >
+      <div className="w-10 h-10 bg-primary/5 rounded-lg flex items-center justify-center flex-shrink-0 group-hover:bg-gold/10 transition-colors">
+        <FileText size={18} className="text-gold" />
+      </div>
+      <div className="flex-1 min-w-0">
+        <p className="font-medium text-primary text-sm leading-snug group-hover:text-gold transition-colors truncate">
+          {doc.nome}
+        </p>
+        <div className="flex items-center gap-3 mt-1 flex-wrap">
+          {doc.tag && (
+            <span className="flex items-center gap-1 text-xs text-gold font-semibold uppercase tracking-wide">
+              <Tag size={10} />
+              {doc.tag}
+            </span>
+          )}
+          {doc.data && (
+            <span className="flex items-center gap-1 text-xs text-gray-400">
+              <Calendar size={10} />
+              {new Date(doc.data).toLocaleDateString("pt-BR", {
+                day: "2-digit",
+                month: "long",
+                year: "numeric",
+              })}
+            </span>
+          )}
+          <span className="text-xs text-gray-300">{formatBytes(doc.tamanho)}</span>
+          {error && <span className="text-xs text-red-500">{error}</span>}
+        </div>
+      </div>
+      {loading ? (
+        <Loader2 size={16} className="text-gray-300 animate-spin flex-shrink-0" />
+      ) : (
+        <Download
+          size={16}
+          className="text-gray-300 group-hover:text-gold transition-colors flex-shrink-0"
+        />
+      )}
+    </button>
   );
 }

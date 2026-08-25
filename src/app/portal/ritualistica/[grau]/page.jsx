@@ -6,6 +6,7 @@ import { authOptions } from "@/lib/auth";
 import { getDegreeBySlug, getDegreeRank } from "@/lib/degrees";
 import { RITE_OPTIONS } from "@/lib/rites";
 import { listRitualisticaDocuments } from "@/lib/ritualistica";
+import { getRitualisticaDownloadUrlAction } from "@/app/actions/ritualistica";
 import DocumentSearchList from "@/components/portal/DocumentSearchList";
 
 export async function generateMetadata({ params }) {
@@ -64,6 +65,7 @@ export default async function GrauDocumentosPage({ params }) {
           ) : (
             <DocumentSearchList
               documents={documents}
+              getDownloadUrlAction={getRitualisticaDownloadUrlAction.bind(null, grau)}
               filterOptions={RITE_OPTIONS}
               emptyMessage="Nenhum documento disponível para este grau."
             />

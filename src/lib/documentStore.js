@@ -4,7 +4,9 @@ import {
   PutObjectCommand,
   DeleteObjectCommand,
   HeadObjectCommand,
+  GetObjectCommand,
 } from "@aws-sdk/client-s3";
+import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
 const client = new S3Client({
   region: "auto",
@@ -15,7 +17,10 @@ const client = new S3Client({
   },
 });
 
-export async function listDocuments(bucket, publicUrl, prefix = "") {
+// Não expõe mais uma URL pública fixa — os buckets de documentos não são
+// públicos. O link de download é gerado sob demanda por getDownloadUrl,
+// só depois de uma checagem de permissão no momento do clique.
+export async function listDocuments(bucket, prefix = "") {
   const command = new ListObjectsV2Command({ Bucket: bucket, Prefix: prefix });
   const response = await client.send(command);
 
@@ -25,10 +30,19 @@ export async function listDocuments(bucket, publicUrl, prefix = "") {
     .map((obj) => ({
       key: obj.Key,
       nome: obj.Key.slice(prefix.length).replace(/\.[^.]+$/, ""),
-      url: `${publicUrl}/${obj.Key}`,
       tamanho: obj.Size,
       data: obj.LastModified,
     }));
+}
+
+// URL assinada de vida curta, gerada no instante do clique de download (não
+// no carregamento da lista), para nunca expirar na tela do usuário.
+export function getDownloadUrl(bucket, key, expiresIn = 60) {
+  return getSignedUrl(
+    client,
+    new GetObjectCommand({ Bucket: bucket, Key: key }),
+    { expiresIn },
+  );
 }
 
 export async function putDocument(bucket, key, buffer, contentType) {

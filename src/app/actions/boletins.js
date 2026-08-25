@@ -8,6 +8,7 @@ import {
   putBoletim,
   deleteBoletim,
   resolveBoletimKey,
+  getBoletimDownloadUrl,
 } from "@/lib/boletins";
 
 export async function uploadBoletimAction(categoriaSlug, _prevState, formData) {
@@ -60,6 +61,22 @@ export async function uploadBoletimAction(categoriaSlug, _prevState, formData) {
   revalidatePath(`/portal/boletins/${categoriaSlug}`);
   revalidatePath(`/portal/boletins/${categoriaSlug}/gestao`);
   return { success: true, key: finalKey };
+}
+
+export async function getBoletimDownloadUrlAction(categoriaSlug, key) {
+  const session = await getServerSession(authOptions);
+  if (!session) return { error: "Sessão expirada. Faça login novamente." };
+  if (!getBoletimCategoryBySlug(categoriaSlug))
+    return { error: "Categoria inválida." };
+  if (!key || !key.startsWith(`${categoriaSlug}/`))
+    return { error: "Documento inválido." };
+
+  try {
+    const url = await getBoletimDownloadUrl(key);
+    return { url };
+  } catch {
+    return { error: "Erro ao gerar o link de download." };
+  }
 }
 
 export async function deleteBoletimAction(categoriaSlug, key) {

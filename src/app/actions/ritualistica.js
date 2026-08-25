@@ -9,6 +9,7 @@ import {
   putRitualisticaDocument,
   deleteRitualisticaDocument,
   resolveRitualisticaKey,
+  getRitualisticaDownloadUrl,
 } from "@/lib/ritualistica";
 import { sanitizeFileName } from "@/lib/documentStore";
 
@@ -69,6 +70,26 @@ export async function uploadRitualisticaDocumentAction(
   revalidatePath(`/portal/ritualistica/${grauSlug}`);
   revalidatePath(`/portal/ritualistica/${grauSlug}/gestao`);
   return { success: true, key: finalKey };
+}
+
+// Leitura é hierárquica (grau próprio e anteriores), diferente da gestão.
+// Refeita aqui no clique, não só uma vez quando a lista carregou.
+export async function getRitualisticaDownloadUrlAction(grauSlug, key) {
+  const session = await getServerSession(authOptions);
+  const degree = getDegreeBySlug(grauSlug);
+  if (!session || !degree)
+    return { error: "Sessão expirada. Faça login novamente." };
+  if (degree.rank > getDegreeRank(session.user.degree))
+    return { error: "Sem permissão." };
+  if (!key || !key.startsWith(`${grauSlug}/`))
+    return { error: "Documento inválido." };
+
+  try {
+    const url = await getRitualisticaDownloadUrl(key);
+    return { url };
+  } catch {
+    return { error: "Erro ao gerar o link de download." };
+  }
 }
 
 export async function deleteRitualisticaDocumentAction(grauSlug, key) {

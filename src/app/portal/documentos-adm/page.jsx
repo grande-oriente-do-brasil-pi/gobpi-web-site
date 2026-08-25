@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { authOptions } from "@/lib/auth";
 import { listDocumentosAdm } from "@/lib/documentosAdm";
+import { getDocumentoAdmDownloadUrlAction } from "@/app/actions/documentos-adm";
 import DocumentSearchList from "@/components/portal/DocumentSearchList";
 
 export const metadata = { title: "Documentos Administrativos" };
@@ -49,6 +50,7 @@ export default async function DocumentosAdmPage() {
           ) : (
             <DocumentSearchList
               documents={documents}
+              getDownloadUrlAction={getDocumentoAdmDownloadUrlAction}
               emptyMessage="Nenhum documento administrativo disponível."
             />
           )}

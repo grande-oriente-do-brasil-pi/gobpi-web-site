@@ -3,10 +3,10 @@ import {
   putDocument,
   deleteDocument,
   resolveUploadKey,
+  getDownloadUrl,
 } from "./documentStore";
 
 const BUCKET = process.env.R2_BOLETINS_BUCKET;
-const PUBLIC_URL = process.env.R2_BOLETINS_PUBLIC_URL;
 
 function extractCompetencia(key) {
   const match = key.match(/(\d{4})-(\d{2})/);
@@ -17,7 +17,7 @@ function extractCompetencia(key) {
 // Estrutura: {categoria}/BOL {ano}-{nº}.pdf — sufixo "-extra" quando o
 // boletim é uma edição extra, fora da numeração normal.
 export async function listBoletins(categoriaSlug) {
-  const items = await listDocuments(BUCKET, PUBLIC_URL, `${categoriaSlug}/`);
+  const items = await listDocuments(BUCKET, `${categoriaSlug}/`);
 
   return items
     .map((item) => ({
@@ -47,4 +47,8 @@ export function deleteBoletim(key) {
 
 export function resolveBoletimKey(key, resolution) {
   return resolveUploadKey(BUCKET, key, resolution);
+}
+
+export function getBoletimDownloadUrl(key) {
+  return getDownloadUrl(BUCKET, key);
 }

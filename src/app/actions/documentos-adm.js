@@ -7,6 +7,7 @@ import {
   putDocumentoAdm,
   deleteDocumentoAdm,
   resolveDocumentoAdmKey,
+  getDocumentoAdmDownloadUrl,
 } from "@/lib/documentosAdm";
 import { sanitizeFileName } from "@/lib/documentStore";
 
@@ -58,6 +59,21 @@ export async function uploadDocumentoAdmAction(_prevState, formData) {
   revalidatePath("/portal/documentos-adm");
   revalidatePath("/portal/documentos-adm/gestao");
   return { success: true, key: finalKey };
+}
+
+// Gera o link de download só no clique — a checagem de sessão acontece
+// aqui, no instante do download, não só quando a lista foi carregada.
+export async function getDocumentoAdmDownloadUrlAction(key) {
+  const session = await getServerSession(authOptions);
+  if (!session) return { error: "Sessão expirada. Faça login novamente." };
+  if (!key) return { error: "Documento inválido." };
+
+  try {
+    const url = await getDocumentoAdmDownloadUrl(key);
+    return { url };
+  } catch {
+    return { error: "Erro ao gerar o link de download." };
+  }
 }
 
 export async function deleteDocumentoAdmAction(key) {

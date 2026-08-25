@@ -3,16 +3,16 @@ import {
   putDocument,
   deleteDocument,
   resolveUploadKey,
+  getDownloadUrl,
 } from "./documentStore";
 import { getRiteBySlug } from "./rites";
 
 const BUCKET = process.env.R2_RITUALISTICA_BUCKET;
-const PUBLIC_URL = process.env.R2_RITUALISTICA_PUBLIC_URL;
 
 // Estrutura: {grau}/{rito}/{arquivo}.pdf — o rito vem da pasta, não do nome
 // do arquivo, para que a listagem possa filtrar por rito com confiança.
 export async function listRitualisticaDocuments(grauSlug) {
-  const items = await listDocuments(BUCKET, PUBLIC_URL, `${grauSlug}/`);
+  const items = await listDocuments(BUCKET, `${grauSlug}/`);
 
   return items
     .map((item) => {
@@ -34,4 +34,8 @@ export function deleteRitualisticaDocument(key) {
 
 export function resolveRitualisticaKey(key, resolution) {
   return resolveUploadKey(BUCKET, key, resolution);
+}
+
+export function getRitualisticaDownloadUrl(key) {
+  return getDownloadUrl(BUCKET, key);
 }
