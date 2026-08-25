@@ -9,7 +9,6 @@ import {
   Download,
   Calendar,
   ChevronRight,
-  ChevronDown,
   Users,
   UserPlus,
   UserCog,
@@ -32,7 +31,18 @@ export default function PortalContent({
 }) {
   const router = useRouter();
   const [active, setActive] = useState(null);
-  const [collapsedSections, setCollapsedSections] = useState(new Set());
+  const [collapsedSections, setCollapsedSections] = useState(
+    () =>
+      new Set([
+        "Publicações",
+        "Boletins",
+        "Maçons",
+        "Lojas",
+        "Agenda",
+        "Avisos",
+        "Palavra Semestral",
+      ]),
+  );
   const contentRef = useRef(null);
 
   useEffect(() => {
@@ -41,136 +51,111 @@ export default function PortalContent({
     contentRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, [active]);
 
-  function toggleSection(section) {
+  function toggleSection(label) {
     setCollapsedSections((prev) => {
       const next = new Set(prev);
-      if (next.has(section)) next.delete(section);
-      else next.add(section);
+      if (next.has(label)) next.delete(label);
+      else next.add(label);
       return next;
     });
   }
 
-  const navItems = [
-    {
-      section: memberLodges.length > 0 || hasGobPosition ? "Conteúdo" : null,
-      items: [
-        ...(memberLodges.length > 0 || hasGobPosition
-          ? [
-              {
-                label: "Publicações",
-                isGroup: true,
-                children: [
-                  { key: "nova-noticia", label: "Nova Notícia", icon: PenLine },
-                  ...(hasGobPosition
-                    ? [
-                        {
-                          key: "revisar",
-                          label: "Revisar Publicações",
-                          icon: ClipboardCheck,
-                        },
-                      ]
-                    : []),
-                ],
-              },
-            ]
-          : []),
+  // Árvore de 3 camadas: seção > grupo > ação. Grupos sem filhos são ações
+  // clicáveis diretas (ex.: Minha Conta).
+  const navTree = [
+    (memberLodges.length > 0 || hasGobPosition) && {
+      label: "Conteúdo",
+      children: [
+        {
+          label: "Publicações",
+          children: [
+            { key: "nova-noticia", label: "Nova Notícia", icon: PenLine },
+            ...(hasGobPosition
+              ? [
+                  {
+                    key: "revisar",
+                    label: "Revisar Publicações",
+                    icon: ClipboardCheck,
+                  },
+                ]
+              : []),
+          ],
+        },
       ],
     },
     {
-      section: "Documentos",
-      items: [
-        { key: "boletins", label: "Boletins", icon: FileText },
-        ...(hasGobPosition
-          ? [{ key: "upload-boletim", label: "Upload de Boletim", icon: Upload }]
-          : []),
+      label: "Documentos",
+      children: [
+        {
+          label: "Boletins",
+          children: [
+            { key: "boletins", label: "Listar Boletins", icon: FileText },
+            ...(hasGobPosition
+              ? [
+                  {
+                    key: "upload-boletim",
+                    label: "Upload de Boletim",
+                    icon: Upload,
+                  },
+                ]
+              : []),
+          ],
+        },
       ],
     },
     {
-      section: "Conta",
-      items: [{ key: "minha-conta", label: "Minha Conta", icon: UserCog }],
+      label: "Conta",
+      children: [{ key: "minha-conta", label: "Minha Conta", icon: UserCog }],
     },
-    ...(hasGobPosition
-      ? [
-          {
-            section: "Gestão",
-            items: [
-              {
-                label: "Maçons",
-                isGroup: true,
-                children: [
-                  {
-                    key: "listar-maçons",
-                    label: "Listar Maçons",
-                    icon: Users,
-                  },
-                  { key: "novo-maçom", label: "Novo Maçom", icon: UserPlus },
-                ],
-              },
-              {
-                label: "Lojas",
-                isGroup: true,
-                children: [
-                  {
-                    key: "listar-lojas",
-                    label: "Listar Lojas",
-                    icon: Building2,
-                  },
-                  { key: "nova-loja", label: "Nova Loja", icon: PlusCircle },
-                ],
-              },
-              {
-                label: "Agenda",
-                isGroup: true,
-                children: [
-                  {
-                    key: "agenda",
-                    label: "Ver Agenda",
-                    icon: CalendarDays,
-                  },
-                  {
-                    key: "novo-evento",
-                    label: "Novo Evento",
-                    icon: PlusCircle,
-                  },
-                ],
-              },
-              {
-                label: "Avisos",
-                isGroup: true,
-                children: [
-                  {
-                    key: "listar-avisos",
-                    label: "Ver Avisos",
-                    icon: Megaphone,
-                  },
-                  {
-                    key: "novo-aviso",
-                    label: "Novo Aviso",
-                    icon: PlusCircle,
-                  },
-                ],
-              },
-              {
-                label: "Palavra Semestral",
-                isGroup: true,
-                children: [
-                  {
-                    key: "listar-palavra-semestral",
-                    label: "Ver Palavras",
-                    icon: KeyRound,
-                  },
-                  {
-                    key: "nova-palavra-semestral",
-                    label: "Nova Palavra",
-                    icon: PlusCircle,
-                  },
-                ],
-              },
-            ],
-          },
-        ]
-      : []),
-  ];
+    hasGobPosition && {
+      label: "Gestão",
+      children: [
+        {
+          label: "Maçons",
+          children: [
+            { key: "listar-maçons", label: "Listar Maçons", icon: Users },
+            { key: "novo-maçom", label: "Novo Maçom", icon: UserPlus },
+          ],
+        },
+        {
+          label: "Lojas",
+          children: [
+            { key: "listar-lojas", label: "Listar Lojas", icon: Building2 },
+            { key: "nova-loja", label: "Nova Loja", icon: PlusCircle },
+          ],
+        },
+        {
+          label: "Agenda",
+          children: [
+            { key: "agenda", label: "Ver Agenda", icon: CalendarDays },
+            { key: "novo-evento", label: "Novo Evento", icon: PlusCircle },
+          ],
+        },
+        {
+          label: "Avisos",
+          children: [
+            { key: "listar-avisos", label: "Ver Avisos", icon: Megaphone },
+            { key: "novo-aviso", label: "Novo Aviso", icon: PlusCircle },
+          ],
+        },
+        {
+          label: "Palavra Semestral",
+          children: [
+            {
+              key: "listar-palavra-semestral",
+              label: "Ver Palavras",
+              icon: KeyRound,
+            },
+            {
+              key: "nova-palavra-semestral",
+              label: "Nova Palavra",
+              icon: PlusCircle,
+            },
+          ],
+        },
+      ],
+    },
+  ].filter(Boolean);
 
   function handleClick(key) {
     if (key === "revisar") {
@@ -224,140 +209,75 @@ export default function PortalContent({
     setActive((prev) => (prev === key ? null : key));
   }
 
-  const sectionsWithItems = navItems.filter(({ items }) => items.length > 0);
+  function renderNode(node, depth) {
+    const hasChildren = Array.isArray(node.children) && node.children.length > 0;
+    const indent = depth * 14 + 8;
+
+    if (!hasChildren) {
+      const Icon = node.icon;
+      return (
+        <li key={node.key}>
+          <button
+            type="button"
+            onClick={() => handleClick(node.key)}
+            style={{ paddingLeft: indent }}
+            className={`w-full flex items-center gap-2 pr-3 py-2 rounded-lg text-sm transition-colors text-left ${
+              active === node.key
+                ? "bg-gold/10 text-gold font-semibold"
+                : "text-gray-600 hover:bg-gray-50 hover:text-primary"
+            }`}
+          >
+            {Icon && <Icon size={14} className="flex-shrink-0" />}
+            {node.label}
+          </button>
+        </li>
+      );
+    }
+
+    const isCollapsed = collapsedSections.has(node.label);
+    const isTopLevel = depth === 0;
+
+    return (
+      <li key={node.label}>
+        <button
+          type="button"
+          onClick={() => toggleSection(node.label)}
+          style={{ paddingLeft: indent }}
+          className="w-full flex items-center gap-1.5 pr-2 py-2 text-left"
+          aria-expanded={!isCollapsed}
+        >
+          <ChevronRight
+            size={isTopLevel ? 13 : 11}
+            className={`flex-shrink-0 transition-transform ${
+              isTopLevel ? "text-gold" : "text-gray-300"
+            } ${isCollapsed ? "" : "rotate-90"}`}
+          />
+          <span
+            className={
+              isTopLevel
+                ? "text-gold text-[11px] font-bold uppercase tracking-[0.2em]"
+                : "text-xs font-semibold text-gray-400 uppercase tracking-wide"
+            }
+          >
+            {node.label}
+          </span>
+        </button>
+        {!isCollapsed && (
+          <ul className="space-y-0.5">
+            {node.children.map((child) => renderNode(child, depth + 1))}
+          </ul>
+        )}
+      </li>
+    );
+  }
 
   return (
     <div className="lg:flex lg:gap-8 lg:items-start">
-      {/* Mobile: menu em acordeão com atalhos em grade */}
-      <nav className="lg:hidden mb-8 space-y-3">
-        {sectionsWithItems.map(({ section, items }) => {
-          const isCollapsed = collapsedSections.has(section);
-          return (
-            <div
-              key={section}
-              className="rounded-xl border border-gray-100 bg-white overflow-hidden shadow-sm"
-            >
-              <button
-                type="button"
-                onClick={() => toggleSection(section)}
-                className="w-full flex items-center justify-between px-4 py-3 text-left"
-                aria-expanded={!isCollapsed}
-              >
-                <span className="text-gold text-[11px] font-bold uppercase tracking-[0.2em]">
-                  {section}
-                </span>
-                <ChevronDown
-                  size={16}
-                  className={`text-gray-400 transition-transform ${
-                    isCollapsed ? "" : "rotate-180"
-                  }`}
-                />
-              </button>
-              {!isCollapsed && (
-                <div className="grid grid-cols-2 gap-2 px-4 pb-4">
-                  {items.map((item) =>
-                    item.isGroup ? (
-                      <div key={item.label} className="contents">
-                        <p className="col-span-2 text-xs font-semibold text-gray-400 uppercase tracking-wide px-1 pt-1 first:pt-0">
-                          {item.label}
-                        </p>
-                        {item.children.map(({ key, label, icon: Icon }) => (
-                          <button
-                            key={key}
-                            type="button"
-                            onClick={() => handleClick(key)}
-                            className={`flex flex-col items-center justify-center gap-1.5 rounded-xl border px-3 py-4 text-center transition-colors ${
-                              active === key
-                                ? "border-gold bg-gold/10"
-                                : "border-gray-100 hover:border-gold/40 hover:bg-gray-50"
-                            }`}
-                          >
-                            <Icon size={18} className="text-gold" />
-                            <span className="text-xs font-medium text-gray-700 leading-tight">
-                              {label}
-                            </span>
-                          </button>
-                        ))}
-                      </div>
-                    ) : (
-                      <button
-                        key={item.key}
-                        type="button"
-                        onClick={() => handleClick(item.key)}
-                        className={`flex flex-col items-center justify-center gap-1.5 rounded-xl border px-3 py-4 text-center transition-colors ${
-                          active === item.key
-                            ? "border-gold bg-gold/10"
-                            : "border-gray-100 hover:border-gold/40 hover:bg-gray-50"
-                        }`}
-                      >
-                        <item.icon size={18} className="text-gold" />
-                        <span className="text-xs font-medium text-gray-700 leading-tight">
-                          {item.label}
-                        </span>
-                      </button>
-                    ),
-                  )}
-                </div>
-              )}
-            </div>
-          );
-        })}
+      <nav className="mb-8 lg:mb-0 lg:w-56 lg:flex-shrink-0 lg:sticky lg:top-24 rounded-xl border border-gray-100 bg-white shadow-sm lg:border-0 lg:shadow-none lg:bg-transparent p-2 lg:p-0">
+        <ul className="space-y-1">
+          {navTree.map((node) => renderNode(node, 0))}
+        </ul>
       </nav>
-
-      {/* Desktop: sidebar */}
-      <aside className="hidden lg:block w-52 flex-shrink-0 sticky top-24">
-        <nav className="space-y-6">
-          {navItems.map(({ section, items }) => (
-            <div key={section}>
-              <p className="text-gold text-[10px] font-bold uppercase tracking-[0.2em] mb-3 px-2">
-                {section}
-              </p>
-              <ul className="space-y-0.5">
-                {items.map((item) =>
-                  item.isGroup ? (
-                    <li key={item.label}>
-                      <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide px-2 py-1.5">
-                        {item.label}
-                      </p>
-                      <ul className="space-y-0.5 pl-2">
-                        {item.children.map(({ key, label, icon: Icon }) => (
-                          <li key={key}>
-                            <button
-                              onClick={() => handleClick(key)}
-                              className={`w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm transition-colors text-left ${
-                                active === key
-                                  ? "bg-gold/10 text-gold font-semibold"
-                                  : "text-gray-600 hover:bg-gray-50 hover:text-primary"
-                              }`}
-                            >
-                              <Icon size={14} />
-                              {label}
-                            </button>
-                          </li>
-                        ))}
-                      </ul>
-                    </li>
-                  ) : (
-                    <li key={item.key}>
-                      <button
-                        onClick={() => handleClick(item.key)}
-                        className={`w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm transition-colors text-left ${
-                          active === item.key
-                            ? "bg-gold/10 text-gold font-semibold"
-                            : "text-gray-600 hover:bg-gray-50 hover:text-primary"
-                        }`}
-                      >
-                        <item.icon size={14} />
-                        {item.label}
-                      </button>
-                    </li>
-                  ),
-                )}
-              </ul>
-            </div>
-          ))}
-        </nav>
-      </aside>
 
       {/* Content area */}
       <div ref={contentRef} className="flex-1 min-w-0">
