@@ -69,6 +69,7 @@ export default async function PortalPage() {
           <PortalContent
             memberLodges={hasPublishPermission ? newsLodges : []}
             hasGobPosition={!!gobPosition}
+            memberDegree={session.user.degree}
             boletins={boletins}
             erroBoletins={erroBoletins}
           />

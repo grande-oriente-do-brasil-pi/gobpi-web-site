@@ -18,14 +18,17 @@ import {
   CalendarDays,
   Megaphone,
   KeyRound,
+  Settings2,
 } from "lucide-react";
 import NewsForm from "./NewsForm";
 import BoletinUpload from "./BoletinUpload";
 import { formatBytes } from "@/lib/formatBytes";
+import { DEGREE_OPTIONS, getDegreeRank } from "@/lib/degrees";
 
 export default function PortalContent({
   memberLodges,
   hasGobPosition,
+  memberDegree,
   boletins,
   erroBoletins,
 }) {
@@ -36,6 +39,9 @@ export default function PortalContent({
       new Set([
         "Publicações",
         "Boletins",
+        "Documentos Administrativos",
+        "Direcionamentos Ritualísticos",
+        ...DEGREE_OPTIONS.map((degree) => degree.name),
         "Maçons",
         "Lojas",
         "Agenda",
@@ -43,6 +49,8 @@ export default function PortalContent({
         "Palavra Semestral",
       ]),
   );
+  const memberRank = getDegreeRank(memberDegree);
+  const visibleDegrees = DEGREE_OPTIONS.filter((d) => d.rank <= memberRank);
   const contentRef = useRef(null);
 
   useEffect(() => {
@@ -76,6 +84,7 @@ export default function PortalContent({
                     key: "revisar",
                     label: "Revisar Publicações",
                     icon: ClipboardCheck,
+                    href: "/portal/revisao",
                   },
                 ]
               : []),
@@ -101,11 +110,69 @@ export default function PortalContent({
               : []),
           ],
         },
+        {
+          label: "Documentos Administrativos",
+          children: [
+            {
+              key: "listar-documentos-adm",
+              label: "Listar Documentos",
+              icon: FileText,
+              href: "/portal/documentos-adm",
+            },
+            ...(hasGobPosition
+              ? [
+                  {
+                    key: "gestao-documentos-adm",
+                    label: "Gestão de Documentos",
+                    icon: Settings2,
+                    href: "/portal/documentos-adm/gestao",
+                  },
+                ]
+              : []),
+          ],
+        },
+        ...(visibleDegrees.length > 0
+          ? [
+              {
+                label: "Direcionamentos Ritualísticos",
+                children: visibleDegrees.map((degree) => ({
+                  label: degree.name,
+                  children: [
+                    {
+                      key: `listar-grau-${degree.slug}`,
+                      label: "Listar Documentos",
+                      icon: FileText,
+                      href: `/portal/ritualistica/${degree.slug}`,
+                    },
+                    // visibleDegrees já é rank <= memberRank, então aqui só
+                    // falta checar gobPosition (gestão é hierárquica).
+                    ...(hasGobPosition
+                      ? [
+                          {
+                            key: `gestao-grau-${degree.slug}`,
+                            label: "Gestão de Documentos",
+                            icon: Settings2,
+                            href: `/portal/ritualistica/${degree.slug}/gestao`,
+                          },
+                        ]
+                      : []),
+                  ],
+                })),
+              },
+            ]
+          : []),
       ],
     },
     {
       label: "Conta",
-      children: [{ key: "minha-conta", label: "Minha Conta", icon: UserCog }],
+      children: [
+        {
+          key: "minha-conta",
+          label: "Minha Conta",
+          icon: UserCog,
+          href: "/portal/minha-conta",
+        },
+      ],
     },
     hasGobPosition && {
       label: "Gestão",
@@ -113,29 +180,69 @@ export default function PortalContent({
         {
           label: "Maçons",
           children: [
-            { key: "listar-maçons", label: "Listar Maçons", icon: Users },
-            { key: "novo-maçom", label: "Novo Maçom", icon: UserPlus },
+            {
+              key: "listar-maçons",
+              label: "Listar Maçons",
+              icon: Users,
+              href: "/portal/macons",
+            },
+            {
+              key: "novo-maçom",
+              label: "Novo Maçom",
+              icon: UserPlus,
+              href: "/portal/macons/novo",
+            },
           ],
         },
         {
           label: "Lojas",
           children: [
-            { key: "listar-lojas", label: "Listar Lojas", icon: Building2 },
-            { key: "nova-loja", label: "Nova Loja", icon: PlusCircle },
+            {
+              key: "listar-lojas",
+              label: "Listar Lojas",
+              icon: Building2,
+              href: "/portal/lojas",
+            },
+            {
+              key: "nova-loja",
+              label: "Nova Loja",
+              icon: PlusCircle,
+              href: "/portal/lojas/novo",
+            },
           ],
         },
         {
           label: "Agenda",
           children: [
-            { key: "agenda", label: "Ver Agenda", icon: CalendarDays },
-            { key: "novo-evento", label: "Novo Evento", icon: PlusCircle },
+            {
+              key: "agenda",
+              label: "Ver Agenda",
+              icon: CalendarDays,
+              href: "/portal/agenda",
+            },
+            {
+              key: "novo-evento",
+              label: "Novo Evento",
+              icon: PlusCircle,
+              href: "/portal/agenda/novo",
+            },
           ],
         },
         {
           label: "Avisos",
           children: [
-            { key: "listar-avisos", label: "Ver Avisos", icon: Megaphone },
-            { key: "novo-aviso", label: "Novo Aviso", icon: PlusCircle },
+            {
+              key: "listar-avisos",
+              label: "Ver Avisos",
+              icon: Megaphone,
+              href: "/portal/avisos",
+            },
+            {
+              key: "novo-aviso",
+              label: "Novo Aviso",
+              icon: PlusCircle,
+              href: "/portal/avisos/novo",
+            },
           ],
         },
         {
@@ -145,11 +252,13 @@ export default function PortalContent({
               key: "listar-palavra-semestral",
               label: "Ver Palavras",
               icon: KeyRound,
+              href: "/portal/palavra-semestral",
             },
             {
               key: "nova-palavra-semestral",
               label: "Nova Palavra",
               icon: PlusCircle,
+              href: "/portal/palavra-semestral/nova",
             },
           ],
         },
@@ -157,56 +266,12 @@ export default function PortalContent({
     },
   ].filter(Boolean);
 
-  function handleClick(key) {
-    if (key === "revisar") {
-      router.push("/portal/revisao");
+  function handleClick(node) {
+    if (node.href) {
+      router.push(node.href);
       return;
     }
-    if (key === "listar-maçons") {
-      router.push("/portal/macons");
-      return;
-    }
-    if (key === "novo-maçom") {
-      router.push("/portal/macons/novo");
-      return;
-    }
-    if (key === "listar-lojas") {
-      router.push("/portal/lojas");
-      return;
-    }
-    if (key === "nova-loja") {
-      router.push("/portal/lojas/novo");
-      return;
-    }
-    if (key === "agenda") {
-      router.push("/portal/agenda");
-      return;
-    }
-    if (key === "novo-evento") {
-      router.push("/portal/agenda/novo");
-      return;
-    }
-    if (key === "listar-avisos") {
-      router.push("/portal/avisos");
-      return;
-    }
-    if (key === "novo-aviso") {
-      router.push("/portal/avisos/novo");
-      return;
-    }
-    if (key === "listar-palavra-semestral") {
-      router.push("/portal/palavra-semestral");
-      return;
-    }
-    if (key === "nova-palavra-semestral") {
-      router.push("/portal/palavra-semestral/nova");
-      return;
-    }
-    if (key === "minha-conta") {
-      router.push("/portal/minha-conta");
-      return;
-    }
-    setActive((prev) => (prev === key ? null : key));
+    setActive((prev) => (prev === node.key ? null : node.key));
   }
 
   function renderNode(node, depth) {
@@ -219,7 +284,7 @@ export default function PortalContent({
         <li key={node.key}>
           <button
             type="button"
-            onClick={() => handleClick(node.key)}
+            onClick={() => handleClick(node)}
             style={{ paddingLeft: indent }}
             className={`w-full flex items-center gap-2 pr-3 py-2 rounded-lg text-sm transition-colors text-left ${
               active === node.key

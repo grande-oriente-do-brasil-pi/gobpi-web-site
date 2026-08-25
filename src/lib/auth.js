@@ -55,6 +55,7 @@ export const authOptions = {
         return {
           id: member.id,
           name: member.name,
+          degree: member.degree,
           lodges: lodges.map((l) => ({
             id: l.id,
             name: l.name,
@@ -70,6 +71,7 @@ export const authOptions = {
     jwt({ token, user, trigger, session }) {
       if (user) {
         token.cim = user.id;
+        token.degree = user.degree;
         token.lodges = user.lodges;
         token.gobPosition = user.gobPosition;
         token.mustChangePassword = user.mustChangePassword;
@@ -81,6 +83,7 @@ export const authOptions = {
     },
     session({ session, token }) {
       session.user.cim = token.cim;
+      session.user.degree = token.degree;
       session.user.lodges = token.lodges;
       session.user.gobPosition = token.gobPosition;
       session.user.mustChangePassword = token.mustChangePassword;
