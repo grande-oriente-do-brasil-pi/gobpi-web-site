@@ -201,7 +201,7 @@ export default function PoderJudiciarioPage() {
               <tbody>
                 <tr className="bg-white">
                   <td className="py-4 px-6 text-gray-700 text-center font-medium">
-                    MARCELO TEIXEIRA BONFIM
+                    MARCELO MARTINS EULÁLIO
                   </td>
                 </tr>
               </tbody>
