@@ -209,6 +209,15 @@ export async function updateNewsAction(_prevState, formData) {
   return { success: true };
 }
 
+export async function registerNewsViewAction(id) {
+  if (!id) return;
+  try {
+    await newsRepository.incrementViews(id);
+  } catch (err) {
+    console.error("Erro ao registrar view da notícia:", err);
+  }
+}
+
 export async function publishNewsAction(id) {
   const session = await getServerSession(authOptions);
   if (!session?.user?.gobPosition)

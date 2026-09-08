@@ -166,6 +166,17 @@ async function update(id, fields) {
   return result.rows[0] ?? null;
 }
 
+async function incrementViews(id) {
+  await database.query({
+    text: `
+      UPDATE news
+      SET views_count = views_count + 1
+      WHERE id = $1 AND status = 'published'
+    `,
+    values: [id],
+  });
+}
+
 async function getDrafts() {
   const result = await database.query({
     text: `
@@ -192,6 +203,7 @@ export default {
   countPublished,
   getLodgesWithNews,
   create,
+  incrementViews,
   getDrafts,
   update,
   updateStatus,

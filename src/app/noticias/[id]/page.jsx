@@ -5,6 +5,7 @@ import { newsRepository } from "infra/repository";
 import { listNewsPhotos } from "@/lib/newsPhotos";
 import { sanitizeContent } from "@/lib/sanitizeHtml";
 import PhotoGallery from "@/components/PhotoGallery";
+import NewsViewBeacon from "@/components/NewsViewBeacon";
 
 export const revalidate = 60;
 
@@ -39,6 +40,8 @@ export default async function NoticiaPage({ params }) {
 
   return (
     <>
+      <NewsViewBeacon newsId={noticia.id} />
+
       {/* Banner com capa */}
       <div className="relative bg-primary">
         {noticia.cover_url && (
