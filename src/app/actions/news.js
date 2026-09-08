@@ -26,8 +26,18 @@ const SANITIZE_OPTIONS = {
     "blockquote",
     "hr",
     "br",
+    "a",
   ],
-  allowedAttributes: {},
+  allowedAttributes: {
+    a: ["href"],
+  },
+  allowedSchemes: ["http", "https", "mailto"],
+  transformTags: {
+    a: sanitizeHtml.simpleTransform("a", {
+      target: "_blank",
+      rel: "noopener noreferrer",
+    }),
+  },
 };
 
 function hasPublishPermission(user) {

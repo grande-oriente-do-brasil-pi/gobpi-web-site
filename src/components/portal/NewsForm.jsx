@@ -352,7 +352,8 @@ function NewsFormInner({
           <span
             className={`text-xs ${contentLen > MAX_CONTENT_LENGTH ? "text-red-500 font-semibold" : "text-gray-400"}`}
           >
-            {contentLen.toLocaleString("pt-BR")}/{MAX_CONTENT_LENGTH.toLocaleString("pt-BR")}
+            {contentLen.toLocaleString("pt-BR")}/
+            {MAX_CONTENT_LENGTH.toLocaleString("pt-BR")}
           </span>
         </div>
         <div
@@ -374,96 +375,96 @@ function NewsFormInner({
 
       {/* Upload de fotos */}
       {!isEdit && (
-      <div>
-        <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">
-          Fotos
+        <div>
+          <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">
+            Fotos
+            {previews.length > 0 && (
+              <span className="ml-1 normal-case font-normal text-gray-400">
+                - clique na foto para definir a capa
+              </span>
+            )}
+          </label>
+
+          <label
+            className={`flex flex-col items-center justify-center gap-2 border-2 border-dashed rounded-xl p-5 cursor-pointer transition-colors bg-white ${
+              compressing
+                ? "border-gold/50 bg-gold/5"
+                : "border-gray-200 hover:border-gold hover:bg-gold/5"
+            }`}
+          >
+            {compressing ? (
+              <>
+                <Loader2 size={22} className="text-gold animate-spin" />
+                <span className="text-sm text-gold font-medium">
+                  Comprimindo imagens…
+                </span>
+              </>
+            ) : (
+              <>
+                <ImagePlus size={22} className="text-gray-300" />
+                <span className="text-sm text-gray-400">
+                  Clique para selecionar fotos
+                </span>
+                <span className="text-xs text-gray-300">
+                  JPG, PNG ou WebP · comprimidas automaticamente
+                </span>
+              </>
+            )}
+            <input
+              type="file"
+              name="photos"
+              multiple
+              accept="image/jpeg,image/png,image/webp"
+              onChange={handlePhotosChange}
+              className="sr-only"
+            />
+          </label>
+
+          {photoError && (
+            <p className="text-xs text-red-500 mt-2">{photoError}</p>
+          )}
+
           {previews.length > 0 && (
-            <span className="ml-1 normal-case font-normal text-gray-400">
-              - clique na foto para definir a capa
-            </span>
-          )}
-        </label>
-
-        <label
-          className={`flex flex-col items-center justify-center gap-2 border-2 border-dashed rounded-xl p-5 cursor-pointer transition-colors bg-white ${
-            compressing
-              ? "border-gold/50 bg-gold/5"
-              : "border-gray-200 hover:border-gold hover:bg-gold/5"
-          }`}
-        >
-          {compressing ? (
             <>
-              <Loader2 size={22} className="text-gold animate-spin" />
-              <span className="text-sm text-gold font-medium">
-                Comprimindo imagens…
-              </span>
-            </>
-          ) : (
-            <>
-              <ImagePlus size={22} className="text-gray-300" />
-              <span className="text-sm text-gray-400">
-                Clique para selecionar fotos
-              </span>
-              <span className="text-xs text-gray-300">
-                JPG, PNG ou WebP · comprimidas automaticamente
-              </span>
-            </>
-          )}
-          <input
-            type="file"
-            name="photos"
-            multiple
-            accept="image/jpeg,image/png,image/webp"
-            onChange={handlePhotosChange}
-            className="sr-only"
-          />
-        </label>
-
-        {photoError && (
-          <p className="text-xs text-red-500 mt-2">{photoError}</p>
-        )}
-
-        {previews.length > 0 && (
-          <>
-            <input type="hidden" name="cover_name" value={coverName} />
-            <div className="grid grid-cols-3 sm:grid-cols-4 gap-3 mt-3">
-              {previews.map((p) => {
-                const isCover = p.name === coverName;
-                return (
-                  <button
-                    key={p.name}
-                    type="button"
-                    onClick={() => setCoverName(p.name)}
-                    className={`relative rounded-lg overflow-hidden border-2 transition-all focus:outline-none ${
-                      isCover
-                        ? "border-gold shadow-md ring-1 ring-gold/30"
-                        : "border-gray-200 hover:border-gray-300"
-                    }`}
-                  >
-                    <img
-                      src={p.url}
-                      alt={p.name}
-                      className="w-full h-24 object-cover"
-                    />
-                    <div
-                      className={`absolute inset-x-0 bottom-0 py-1 text-center text-xs font-semibold ${
+              <input type="hidden" name="cover_name" value={coverName} />
+              <div className="grid grid-cols-3 sm:grid-cols-4 gap-3 mt-3">
+                {previews.map((p) => {
+                  const isCover = p.name === coverName;
+                  return (
+                    <button
+                      key={p.name}
+                      type="button"
+                      onClick={() => setCoverName(p.name)}
+                      className={`relative rounded-lg overflow-hidden border-2 transition-all focus:outline-none ${
                         isCover
-                          ? "bg-gold text-white"
-                          : "bg-black/40 text-white/80"
+                          ? "border-gold shadow-md ring-1 ring-gold/30"
+                          : "border-gray-200 hover:border-gray-300"
                       }`}
                     >
-                      {isCover ? "★ Capa" : "Capa"}
-                    </div>
-                    <div className="absolute top-1 right-1 bg-black/50 text-white text-[10px] px-1.5 py-0.5 rounded">
-                      {formatBytes(p.size)}
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </>
-        )}
-      </div>
+                      <img
+                        src={p.url}
+                        alt={p.name}
+                        className="w-full h-24 object-cover"
+                      />
+                      <div
+                        className={`absolute inset-x-0 bottom-0 py-1 text-center text-xs font-semibold ${
+                          isCover
+                            ? "bg-gold text-white"
+                            : "bg-black/40 text-white/80"
+                        }`}
+                      >
+                        {isCover ? "★ Capa" : "Capa"}
+                      </div>
+                      <div className="absolute top-1 right-1 bg-black/50 text-white text-[10px] px-1.5 py-0.5 rounded">
+                        {formatBytes(p.size)}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </>
+          )}
+        </div>
       )}
 
       <div>

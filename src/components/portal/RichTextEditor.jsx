@@ -4,10 +4,11 @@ import { useRef } from "react";
 import { useEditor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Underline from "@tiptap/extension-underline";
+import Link from "@tiptap/extension-link";
 import {
   Bold, Italic, Underline as UnderlineIcon,
   Heading2, Heading3, List, ListOrdered,
-  Quote, Minus, Undo, Redo,
+  Quote, Minus, Undo, Redo, Link as LinkIcon, Unlink,
 } from "lucide-react";
 
 function ToolbarButton({ onClick, active, disabled, title, children }) {
@@ -44,6 +45,12 @@ export default function RichTextEditor({
     extensions: [
       StarterKit.configure({ heading: { levels: [2, 3] } }),
       Underline,
+      Link.configure({
+        openOnClick: false,
+        autolink: true,
+        defaultProtocol: "https",
+        HTMLAttributes: { target: "_blank", rel: "noopener noreferrer" },
+      }),
     ],
     immediatelyRender: false,
     content,
@@ -68,6 +75,17 @@ export default function RichTextEditor({
   });
 
   if (!editor) return null;
+
+  function setLink() {
+    const previousUrl = editor.getAttributes("link").href;
+    const url = window.prompt("URL do link:", previousUrl ?? "https://");
+    if (url === null) return;
+    if (url === "") {
+      editor.chain().focus().extendMarkRange("link").unsetLink().run();
+      return;
+    }
+    editor.chain().focus().extendMarkRange("link").setLink({ href: url }).run();
+  }
 
   return (
     <div className="border border-gray-200 rounded-lg bg-white overflow-hidden focus-within:ring-2 focus-within:ring-gold/30 focus-within:border-gold transition-colors">
@@ -110,6 +128,23 @@ export default function RichTextEditor({
           title="Subtítulo"
         >
           <Heading3 size={14} />
+        </ToolbarButton>
+
+        <Divider />
+
+        <ToolbarButton
+          onClick={setLink}
+          active={editor.isActive("link")}
+          title="Inserir link"
+        >
+          <LinkIcon size={14} />
+        </ToolbarButton>
+        <ToolbarButton
+          onClick={() => editor.chain().focus().unsetLink().run()}
+          disabled={!editor.isActive("link")}
+          title="Remover link"
+        >
+          <Unlink size={14} />
         </ToolbarButton>
 
         <Divider />
