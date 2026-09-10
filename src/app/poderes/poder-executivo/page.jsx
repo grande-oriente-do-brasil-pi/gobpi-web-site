@@ -51,10 +51,13 @@ const DIRETORIA_CARGOS = [
   },
   { cargo: "Secretário - Planejamento", email: "planejamento@gobpi.org" },
   {
-    cargo: "Diretor de Convênios e Contratos",
+    cargo: "Secretário - Convênios e Contratos",
     email: "convenios@gobpi.org",
   },
-  { cargo: "Secretário - Relações Institucionais e Governamentais" },
+  {
+    cargo: "Secretário - Relações Institucionais e Governamentais",
+    email: "relacoes@gobpi.org",
+  },
   { cargo: "Diretor do Museu do GOB-PI" },
   { cargo: "Assessor Especial do Grão-Mestrado" },
 ];
