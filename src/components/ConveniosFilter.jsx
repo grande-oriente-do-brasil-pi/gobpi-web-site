@@ -1,7 +1,15 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import { Search, Tag, MapPin, Phone, X, SlidersHorizontal } from "lucide-react";
+import {
+  Search,
+  Tag,
+  MapPin,
+  Phone,
+  X,
+  SlidersHorizontal,
+  ChevronDown,
+} from "lucide-react";
 import { normalize } from "@/lib/normalize";
 
 export default function ConveniosFilter({ categorias }) {
@@ -23,7 +31,7 @@ export default function ConveniosFilter({ categorias }) {
           return (
             normalize(c.nome).includes(q) ||
             normalize(c.desconto).includes(q) ||
-            (c.endereco && normalize(c.endereco).includes(q))
+            c.enderecos?.some((e) => normalize(formatAddress(e)).includes(q))
           );
         }),
       }))
@@ -158,38 +166,7 @@ export default function ConveniosFilter({ categorias }) {
                 <div className="section-divider mb-5" />
                 <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-5">
                   {cat.convenios.map((c) => (
-                    <div
-                      key={c.nome}
-                      className="bg-white rounded-xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow flex flex-col overflow-hidden"
-                    >
-                      <div className="bg-primary px-5 py-4">
-                        <h3 className="text-white font-serif font-semibold text-sm leading-tight">
-                          {c.nome}
-                        </h3>
-                      </div>
-                      <div className="px-5 py-4 flex flex-col gap-3 flex-1">
-                        <div className="flex items-start gap-2">
-                          <Tag size={13} className="text-gold flex-shrink-0 mt-0.5" />
-                          <p className="text-sm text-gray-700 leading-snug">
-                            {c.desconto}
-                          </p>
-                        </div>
-                        {c.endereco && (
-                          <div className="flex items-start gap-2">
-                            <MapPin size={13} className="text-gold flex-shrink-0 mt-0.5" />
-                            <p className="text-xs text-gray-500 leading-snug">
-                              {c.endereco}
-                            </p>
-                          </div>
-                        )}
-                        {c.fone && (
-                          <div className="flex items-center gap-2 mt-auto pt-3 border-t border-gray-100">
-                            <Phone size={11} className="text-gold flex-shrink-0" />
-                            <p className="text-xs text-gray-400">{c.fone}</p>
-                          </div>
-                        )}
-                      </div>
-                    </div>
+                    <ConvenioCard key={c.nome} c={c} />
                   ))}
                 </div>
               </div>
@@ -251,6 +228,82 @@ export default function ConveniosFilter({ categorias }) {
           </aside>
         </div>
       )}
+    </div>
+  );
+}
+
+function formatAddress(e) {
+  return e.city ? `${e.address}, ${e.city}` : e.address;
+}
+
+function ConvenioCard({ c }) {
+  const [expanded, setExpanded] = useState(false);
+  const enderecos = c.enderecos ?? [];
+  const principal = enderecos.find((e) => e.is_primary) ?? enderecos[0];
+  const outros = enderecos.filter((e) => e !== principal);
+
+  return (
+    <div className="bg-white rounded-xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow flex flex-col overflow-hidden">
+      <div className="bg-primary px-5 py-4">
+        <h3 className="text-white font-serif font-semibold text-sm leading-tight">
+          {c.nome}
+        </h3>
+      </div>
+      <div className="px-5 py-4 flex flex-col gap-3 flex-1">
+        <div className="flex items-start gap-2">
+          <Tag size={13} className="text-gold flex-shrink-0 mt-0.5" />
+          <p className="text-sm text-gray-700 leading-snug">{c.desconto}</p>
+        </div>
+
+        {principal && (
+          <div className="flex items-start gap-2">
+            <MapPin size={13} className="text-gold flex-shrink-0 mt-0.5" />
+            <p className="text-xs text-gray-500 leading-snug">
+              {principal.label && (
+                <span className="font-semibold">{principal.label}: </span>
+              )}
+              {formatAddress(principal)}
+            </p>
+          </div>
+        )}
+
+        {outros.length > 0 && (
+          <div>
+            <button
+              onClick={() => setExpanded((v) => !v)}
+              className="flex items-center gap-1 text-xs text-gold hover:underline"
+            >
+              <ChevronDown
+                size={12}
+                className={`transition-transform ${expanded ? "rotate-180" : ""}`}
+              />
+              {expanded
+                ? "Ocultar endereços"
+                : `Ver mais ${outros.length} ${outros.length === 1 ? "endereço" : "endereços"}`}
+            </button>
+            {expanded && (
+              <ul className="mt-2 space-y-1.5">
+                {outros.map((e, i) => (
+                  <li key={i} className="flex items-start gap-2">
+                    <MapPin size={13} className="text-gold flex-shrink-0 mt-0.5" />
+                    <p className="text-xs text-gray-500 leading-snug">
+                      {e.label && <span className="font-semibold">{e.label}: </span>}
+                      {formatAddress(e)}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
+
+        {c.fone && (
+          <div className="flex items-center gap-2 mt-auto pt-3 border-t border-gray-100">
+            <Phone size={11} className="text-gold flex-shrink-0" />
+            <p className="text-xs text-gray-400">{c.fone}</p>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

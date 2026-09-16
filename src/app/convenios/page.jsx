@@ -1,5 +1,6 @@
 import ConveniosFilter from "@/components/ConveniosFilter";
-import { categorias } from "./data.js";
+import { conveniosRepository } from "infra/repository";
+import { CONVENIO_CATEGORIES } from "@/lib/convenioCategories";
 
 export const metadata = {
   title: "Convênios",
@@ -7,7 +8,32 @@ export const metadata = {
     "Conheça os convênios e benefícios exclusivos para os irmãos do Grande Oriente do Brasil - Piauí.",
 };
 
-export default function ConveniosPage() {
+function groupByCategory(convenios) {
+  return CONVENIO_CATEGORIES.map((cat) => ({
+    titulo: cat.label,
+    convenios: convenios
+      .filter((c) => c.category === cat.value)
+      .map((c) => ({
+        nome: c.name,
+        desconto: c.discount,
+        fone: c.phone,
+        enderecos: c.addresses.map((a) => ({
+          label: a.label,
+          address: a.address,
+          city: a.city,
+          phone: a.phone,
+          is_primary: a.is_primary,
+        })),
+      })),
+  })).filter((cat) => cat.convenios.length > 0);
+}
+
+export default async function ConveniosPage() {
+  const convenios = await conveniosRepository
+    .getAllWithAddresses({ onlyActive: true })
+    .catch(() => []);
+  const categorias = groupByCategory(convenios);
+
   return (
     <>
       <div className="bg-gradient-to-br from-primary to-primary-dark py-20 text-center relative overflow-hidden">

@@ -16,6 +16,7 @@ import {
   Megaphone,
   KeyRound,
   Settings2,
+  Handshake,
 } from "lucide-react";
 import NewsForm from "./NewsForm";
 import { DEGREE_OPTIONS, getDegreeRank } from "@/lib/degrees";
@@ -42,6 +43,7 @@ export default function PortalContent({
         "Agenda",
         "Avisos",
         "Palavra Semestral",
+        "Convênios",
       ]),
   );
   const memberRank = getDegreeRank(memberDegree);
@@ -263,6 +265,23 @@ export default function PortalContent({
               label: "Nova Palavra",
               icon: PlusCircle,
               href: "/portal/palavra-semestral/nova",
+            },
+          ],
+        },
+        {
+          label: "Convênios",
+          children: [
+            {
+              key: "listar-convenios",
+              label: "Ver Convênios",
+              icon: Handshake,
+              href: "/portal/convenios",
+            },
+            {
+              key: "novo-convenio",
+              label: "Novo Convênio",
+              icon: PlusCircle,
+              href: "/portal/convenios/novo",
             },
           ],
         },

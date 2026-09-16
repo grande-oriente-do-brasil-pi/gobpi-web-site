@@ -51,6 +51,25 @@ async function getNewClient() {
   return client;
 }
 
+// Executa `callback` com um client dedicado dentro de uma transação,
+// fazendo rollback automático se `callback` lançar.
+async function transaction(callback) {
+  const client = await getPool().connect();
+  try {
+    await client.query("BEGIN");
+    const result = await callback({
+      query: (sql) => client.query(sql),
+    });
+    await client.query("COMMIT");
+    return result;
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
 async function getDatabaseStatus() {
   const databaseName = process.env.POSTGRES_DB || "local_db";
   const [version, maxConn, usedConn] = await Promise.all([
@@ -69,4 +88,4 @@ async function getDatabaseStatus() {
   };
 }
 
-export default { query, getDatabaseStatus, getNewClient };
+export default { query, getDatabaseStatus, getNewClient, transaction };

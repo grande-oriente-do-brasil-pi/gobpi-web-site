@@ -8,3 +8,4 @@ export { default as paramasonicRepository } from "./paramasonic.js";
 export { default as memberLodgesRepository } from "./member-lodges.js";
 export { default as gobPositionsRepository } from "./gob-positions.js";
 export { default as noticesRepository } from "./notices.js";
+export { default as conveniosRepository } from "./convenios.js";
