@@ -4,7 +4,10 @@ import { useState } from "react";
 import Link from "next/link";
 import { Search, Pencil } from "lucide-react";
 import { normalize } from "@/lib/normalize";
-import { CONVENIO_CATEGORIES, categoryLabel } from "@/lib/convenioCategories";
+import {
+  CONVENIO_CATEGORIES_ALPHABETICAL,
+  categoryLabel,
+} from "@/lib/convenioCategories";
 
 export default function ConveniosAdminFilter({ convenios }) {
   const [query, setQuery] = useState("");
@@ -39,7 +42,7 @@ export default function ConveniosAdminFilter({ convenios }) {
           className="border border-gray-200 rounded-xl px-4 py-2.5 text-sm text-primary focus:outline-none focus:ring-2 focus:ring-gold/30 focus:border-gold transition-colors bg-white"
         >
           <option value="">Todas as categorias</option>
-          {CONVENIO_CATEGORIES.map((c) => (
+          {CONVENIO_CATEGORIES_ALPHABETICAL.map((c) => (
             <option key={c.value} value={c.value}>
               {c.label}
             </option>

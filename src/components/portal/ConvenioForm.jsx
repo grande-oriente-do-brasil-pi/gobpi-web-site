@@ -18,7 +18,7 @@ import {
 } from "@/app/actions/convenios";
 import { INPUT, INPUT_ERROR, Field } from "./member-fields";
 import { img } from "@/lib/images";
-import { CONVENIO_CATEGORIES } from "@/lib/convenioCategories";
+import { CONVENIO_CATEGORIES_ALPHABETICAL } from "@/lib/convenioCategories";
 
 function emptyAddress(isPrimary = false) {
   return { label: "", address: "", city: "", phone: "", is_primary: isPrimary };
@@ -168,7 +168,7 @@ export default function ConvenioForm({ convenio }) {
             className={cls("category")}
           >
             <option value="">Selecione...</option>
-            {CONVENIO_CATEGORIES.map((c) => (
+            {CONVENIO_CATEGORIES_ALPHABETICAL.map((c) => (
               <option key={c.value} value={c.value}>
                 {c.label}
               </option>
