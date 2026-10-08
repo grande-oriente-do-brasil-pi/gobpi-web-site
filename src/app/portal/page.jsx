@@ -21,7 +21,9 @@ export default async function PortalPage() {
 
   // Quem possui cargo na GOB pode publicar notícias em nome de qualquer loja.
   const newsLodges = gobPosition
-    ? await lodgesRepository.getAll().catch(() => [])
+    ? (await lodgesRepository.getAll().catch(() => [])).sort((a, b) =>
+        a.name.localeCompare(b.name, "pt-BR"),
+      )
     : lodges.filter((l) => PUBLISH_POSITIONS.includes(l.position));
 
   return (

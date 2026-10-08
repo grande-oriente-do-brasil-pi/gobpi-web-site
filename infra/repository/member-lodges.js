@@ -147,6 +147,15 @@ async function deleteMemberLodge(memberId, lodgeId) {
   return result.rows[0];
 }
 
+async function getAllHistory() {
+  const result = await database.query(`
+    SELECT member_id, lodge_id, to_char(created_at, 'YYYY-MM-DD') AS created_at, left_at::text
+    FROM member_lodges
+    ORDER BY created_at ASC
+  `);
+  return result.rows;
+}
+
 async function getById(memberId, lodgeId) {
   const result = await database.query({
     text: `
@@ -168,4 +177,5 @@ export default {
   findLodgeDirectory,
   deleteMemberLodge,
   findAllEstadualDeputies,
+  getAllHistory,
 };
