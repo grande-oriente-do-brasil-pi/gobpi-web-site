@@ -1,6 +1,7 @@
 import { getServerSession } from "next-auth";
 import { redirect } from "next/navigation";
 import { authOptions } from "@/lib/auth";
+import { isCommunicationSecretary } from "@/lib/authz";
 import { lodgesRepository } from "infra/repository";
 import SignOutButton from "@/components/portal/SignOutButton";
 import PortalContent from "@/components/portal/PortalContent";
@@ -61,6 +62,7 @@ export default async function PortalPage() {
           <PortalContent
             memberLodges={hasPublishPermission ? newsLodges : []}
             hasGobPosition={!!gobPosition}
+            isCommunicationSecretary={isCommunicationSecretary(session)}
             memberDegree={session.user.degree}
           />
         </div>

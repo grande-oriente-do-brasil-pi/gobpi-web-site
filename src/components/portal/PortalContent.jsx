@@ -18,6 +18,7 @@ import {
   KeyRound,
   Settings2,
   Handshake,
+  ClipboardList,
 } from "lucide-react";
 import NewsForm from "./NewsForm";
 import { DEGREE_OPTIONS, getDegreeRank } from "@/lib/degrees";
@@ -26,6 +27,7 @@ import { BOLETIM_CATEGORIES } from "@/lib/boletimCategories";
 export default function PortalContent({
   memberLodges,
   hasGobPosition,
+  isCommunicationSecretary,
   memberDegree,
 }) {
   const router = useRouter();
@@ -45,6 +47,7 @@ export default function PortalContent({
         "Avisos",
         "Palavra Semestral",
         "Convênios",
+        "Pesquisas",
       ]),
   );
   const memberRank = getDegreeRank(memberDegree);
@@ -292,6 +295,21 @@ export default function PortalContent({
             },
           ],
         },
+        ...(isCommunicationSecretary
+          ? [
+              {
+                label: "Pesquisas",
+                children: [
+                  {
+                    key: "resultados-pesquisas",
+                    label: "Resultados",
+                    icon: ClipboardList,
+                    href: "/portal/pesquisas",
+                  },
+                ],
+              },
+            ]
+          : []),
       ],
     },
   ].filter(Boolean);
