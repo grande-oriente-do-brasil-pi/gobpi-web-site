@@ -5,7 +5,14 @@ import { randomUUID } from "node:crypto";
 import sanitizeHtml from "sanitize-html";
 import { authOptions } from "@/lib/auth";
 import { newsRepository } from "infra/repository";
-import { uploadNewsImages } from "@/lib/r2Upload";
+import {
+  NEWS_PHOTO_TYPES,
+  NEWS_PHOTO_MAX_BYTES,
+  newsPhotoFolder,
+  newsPhotoPublicUrl,
+  presignNewsPhotoUploads,
+  verifyNewsPhoto,
+} from "@/lib/r2Upload";
 import { slugify } from "@/lib/slugify";
 
 const MAX_CONTENT_LENGTH = 18000;
@@ -54,6 +61,64 @@ function isValidLodge(lodge_id, user) {
   );
 }
 
+const UUID_RE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+// 1ª etapa da criação com fotos: valida permissão e metadados das fotos e
+// devolve um id para a notícia + URLs pré-assinadas para o navegador enviar
+// cada foto direto ao R2.
+export async function requestNewsPhotoUploadsAction({
+  lodge_id = null,
+  files = [],
+  coverIndex = 0,
+} = {}) {
+  const session = await getServerSession(authOptions);
+  if (!session?.user?.cim)
+    return { error: "Sessão expirada. Faça login novamente." };
+
+  const { user } = session;
+  if (!hasPublishPermission(user))
+    return { error: "Sem permissão para publicar notícias." };
+
+  const lodgeId = lodge_id ? String(lodge_id) : null;
+  if (!isValidLodge(lodgeId, user))
+    return { error: "Entidade inválida.", field: "lodge_id" };
+
+  if (!Array.isArray(files) || files.length === 0)
+    return { error: "Nenhuma foto selecionada.", field: "photos" };
+  if (files.length > MAX_PHOTOS)
+    return {
+      error: `Envie no máximo ${MAX_PHOTOS} fotos por notícia.`,
+      field: "photos",
+    };
+  for (const f of files) {
+    if (!Object.hasOwn(NEWS_PHOTO_TYPES, f?.type))
+      return {
+        error: "As fotos devem ser JPG, PNG ou WebP.",
+        field: "photos",
+      };
+    if (!(f.size > 0) || f.size > NEWS_PHOTO_MAX_BYTES)
+      return {
+        error: `Cada foto deve ter no máximo ${NEWS_PHOTO_MAX_BYTES / 1024 / 1024} MB.`,
+        field: "photos",
+      };
+  }
+
+  const cover =
+    Number.isInteger(coverIndex) && coverIndex >= 0 && coverIndex < files.length
+      ? coverIndex
+      : 0;
+
+  const newsId = randomUUID();
+  try {
+    const uploads = await presignNewsPhotoUploads(newsId, lodgeId, files, cover);
+    return { newsId, uploads, coverKey: uploads[cover].key };
+  } catch (err) {
+    console.error("Erro ao gerar URLs de upload:", err);
+    return { error: "Falha ao preparar o envio das fotos. Tente novamente." };
+  }
+}
+
 export async function createNewsAction(_prevState, formData) {
   const session = await getServerSession(authOptions);
   if (!session?.user?.cim)
@@ -69,7 +134,6 @@ export async function createNewsAction(_prevState, formData) {
   const category = formData.get("category")?.toString() || null;
   const keywordsRaw = formData.get("keywords")?.toString().trim();
   const lodge_id = formData.get("lodge_id")?.toString() || null;
-  const coverName = formData.get("cover_name")?.toString() || null;
 
   const values = {
     title,
@@ -101,35 +165,59 @@ export async function createNewsAction(_prevState, formData) {
         .filter(Boolean)
     : [];
 
-  const id = randomUUID();
-  const slug = `${slugify(title, { maxLength: 80 })}-${Date.now().toString(36)}`;
+  let id = randomUUID();
   const published_at = new Date().toISOString();
 
   let cover_url = null;
-  const photoFiles = formData
-    .getAll("photos")
-    .filter((f) => f instanceof File && f.size > 0);
-  if (photoFiles.length > MAX_PHOTOS)
+  const uploadedNewsId = formData.get("news_id")?.toString() || null;
+  let photoKeys = [];
+  try {
+    photoKeys = JSON.parse(formData.get("photo_keys")?.toString() || "[]");
+  } catch {
+    photoKeys = null;
+  }
+  const coverKey = formData.get("cover_key")?.toString() || null;
+
+  if (!Array.isArray(photoKeys) || photoKeys.some((k) => typeof k !== "string"))
+    return { error: "Fotos inválidas.", field: "photos", values };
+  if (photoKeys.length > MAX_PHOTOS)
     return {
       error: `Envie no máximo ${MAX_PHOTOS} fotos por notícia.`,
       field: "photos",
       values,
     };
-  if (photoFiles.length > 0) {
+
+  if (photoKeys.length > 0) {
+    if (!uploadedNewsId || !UUID_RE.test(uploadedNewsId))
+      return { error: "Fotos inválidas.", field: "photos", values };
+
+    // As chaves precisam estar na pasta desta notícia/entidade — impede
+    // apontar a capa para fotos de outra notícia.
+    const prefix = `${newsPhotoFolder(uploadedNewsId, lodge_id)}/`;
+    const validKeys =
+      photoKeys.every((k) => k.startsWith(prefix) && !k.includes("..")) &&
+      (!coverKey || photoKeys.includes(coverKey));
+    if (!validKeys)
+      return { error: "Fotos inválidas.", field: "photos", values };
+
     try {
-      const effectiveCover = coverName ?? photoFiles[0].name;
-      const { coverUrl } = await uploadNewsImages(
-        id,
-        photoFiles,
-        effectiveCover,
-        lodge_id,
-      );
-      cover_url = coverUrl;
+      const checks = await Promise.all(photoKeys.map(verifyNewsPhoto));
+      if (checks.some((ok) => !ok))
+        return {
+          error: "Algumas fotos não terminaram de enviar. Tente novamente.",
+          field: "photos",
+          values,
+        };
     } catch (err) {
-      console.error("Erro no upload das fotos:", err);
-      return { error: "Falha ao enviar as fotos. Tente novamente.", values };
+      console.error("Erro ao verificar as fotos:", err);
+      return { error: "Falha ao verificar as fotos. Tente novamente.", values };
     }
+
+    id = uploadedNewsId;
+    cover_url = newsPhotoPublicUrl(coverKey ?? photoKeys[0]);
   }
+
+  const slug = `${slugify(title, { maxLength: 80 })}-${Date.now().toString(36)}`;
 
   try {
     await newsRepository.create({

@@ -15,13 +15,18 @@ const remoteHosts = [
 
 const isProd = process.env.NODE_ENV === "production";
 
+// Fotos de notícias são enviadas pelo navegador direto ao R2 (URL pré-assinada).
+const r2UploadOrigin = process.env.CLOUDFLARE_ACCOUNT_ID
+  ? `https://${process.env.CLOUDFLARE_ACCOUNT_ID}.r2.cloudflarestorage.com`
+  : "https://*.r2.cloudflarestorage.com";
+
 const CSP = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com${isProd ? "" : " 'unsafe-eval'"}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' https: data: blob:",
   "font-src 'self' data:",
-  "connect-src 'self' https://vitals.vercel-insights.com https://cloudflareinsights.com",
+  `connect-src 'self' https://vitals.vercel-insights.com https://cloudflareinsights.com ${r2UploadOrigin}`,
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",

@@ -7,7 +7,11 @@ import {
   useEffect,
   useTransition,
 } from "react";
-import { createNewsAction, updateNewsAction } from "@/app/actions/news";
+import {
+  createNewsAction,
+  updateNewsAction,
+  requestNewsPhotoUploadsAction,
+} from "@/app/actions/news";
 import {
   PenLine,
   Save,
@@ -35,20 +39,29 @@ async function compressImage(file) {
       URL.revokeObjectURL(url);
 
       let { width, height } = img;
-      if (width > MAX_PX) {
-        height = Math.round((height * MAX_PX) / width);
-        width = MAX_PX;
-      }
+      const scale = Math.min(1, MAX_PX / Math.max(width, height));
+      width = Math.round(width * scale);
+      height = Math.round(height * scale);
 
       const canvas = document.createElement("canvas");
       canvas.width = width;
       canvas.height = height;
       canvas.getContext("2d").drawImage(img, 0, 0, width, height);
 
+      const toFile = (blob, type, ext) =>
+        new File([blob], file.name.replace(/\.[^.]+$/, `.${ext}`), { type });
+
+      // Safari não gera WebP e devolve PNG (bem maior); nesse caso usa JPEG.
       canvas.toBlob(
-        (blob) => {
-          const name = file.name.replace(/\.[^.]+$/, ".webp");
-          resolve(new File([blob], name, { type: "image/webp" }));
+        (webp) => {
+          if (webp?.type === "image/webp")
+            return resolve(toFile(webp, "image/webp", "webp"));
+          canvas.toBlob(
+            (jpeg) =>
+              resolve(jpeg ? toFile(jpeg, "image/jpeg", "jpg") : file),
+            "image/jpeg",
+            QUALITY,
+          );
         },
         "image/webp",
         QUALITY,
@@ -107,11 +120,13 @@ function NewsFormInner({
   const [editorContent, setEditorContent] = useState(news?.content ?? "");
   const [contentLen, setContentLen] = useState(news?.content?.length ?? 0);
   const [photoError, setPhotoError] = useState(null);
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState(null);
   const objectUrlsRef = useRef([]);
   const compressedFilesRef = useRef([]);
   const SUMMARY_MAX = 160;
 
-  const pending = submitting || compressing;
+  const pending = submitting || compressing || uploading;
   const categorias = hasGobPosition
     ? CATEGORIAS
     : CATEGORIAS.filter((c) => c !== "GOB-PI");
@@ -191,12 +206,70 @@ function NewsFormInner({
     setCompressing(false);
   }
 
-  function handleSubmit(e) {
+  // Fotos vão direto do navegador para o R2 (URL pré-assinada); a server
+  // action recebe só as chaves. Evita o WAF e o limite de corpo do proxy.
+  async function uploadPhotos(lodgeId) {
+    const files = compressedFilesRef.current;
+    const coverIndex = Math.max(
+      0,
+      files.findIndex((f) => f.name === coverName),
+    );
+    const res = await requestNewsPhotoUploadsAction({
+      lodge_id: lodgeId,
+      coverIndex,
+      files: files.map((f) => ({ name: f.name, type: f.type, size: f.size })),
+    });
+    if (res?.error) throw new Error(res.error);
+
+    await Promise.all(
+      res.uploads.map(async ({ url, contentType }, i) => {
+        const r = await fetch(url, {
+          method: "PUT",
+          headers: { "Content-Type": contentType },
+          body: files[i],
+        });
+        if (!r.ok) throw new Error(`Upload falhou (${r.status})`);
+      }),
+    );
+
+    return {
+      newsId: res.newsId,
+      keys: res.uploads.map((u) => u.key),
+      coverKey: res.coverKey,
+    };
+  }
+
+  async function handleSubmit(e) {
     e.preventDefault();
+    if (pending) return;
     const formData = new FormData(e.currentTarget);
     formData.set("content", editorContent);
     formData.delete("photos");
-    compressedFilesRef.current.forEach((f) => formData.append("photos", f));
+    formData.delete("cover_name");
+    setUploadError(null);
+
+    if (!isEdit && compressedFilesRef.current.length > 0) {
+      setUploading(true);
+      try {
+        const { newsId, keys, coverKey } = await uploadPhotos(
+          formData.get("lodge_id")?.toString() || null,
+        );
+        formData.set("news_id", newsId);
+        formData.set("photo_keys", JSON.stringify(keys));
+        formData.set("cover_key", coverKey);
+      } catch (err) {
+        console.error(err);
+        setUploadError(
+          err.message?.startsWith("Upload falhou")
+            ? "Falha ao enviar as fotos. Verifique sua conexão e tente novamente."
+            : err.message || "Falha ao enviar as fotos. Tente novamente.",
+        );
+        return;
+      } finally {
+        setUploading(false);
+      }
+    }
+
     startTransition(() => formAction(formData));
   }
 
@@ -252,10 +325,10 @@ function NewsFormInner({
         </button>
       </div>
 
-      {state?.error && (
+      {(uploadError || state?.error) && (
         <div className="flex items-center gap-2 bg-red-50 border border-red-200 rounded-lg px-4 py-3 text-red-600 text-sm">
           <AlertCircle size={15} className="flex-shrink-0" />
-          {state.error}
+          {uploadError || state.error}
         </div>
       )}
 
@@ -505,7 +578,9 @@ function NewsFormInner({
           )}
           {compressing
             ? "Comprimindo…"
-            : submitting
+            : uploading
+              ? "Enviando fotos…"
+              : submitting
               ? "Enviando…"
               : isEdit
                 ? "Salvar alterações"
