@@ -2,12 +2,17 @@ import { getServerSession } from "next-auth";
 import { redirect, notFound } from "next/navigation";
 import Link from "next/link";
 import { authOptions } from "@/lib/auth";
+import { isCommunicationSecretary } from "@/lib/authz";
 import { newsRepository } from "infra/repository";
 import { listNewsPhotos } from "@/lib/newsPhotos";
 import { sanitizeContent } from "@/lib/sanitizeHtml";
 import { ArrowLeft, Building2, User, Calendar, Tag } from "lucide-react";
 import PhotoGallery from "@/components/PhotoGallery";
 import ReviewActions from "@/components/portal/ReviewActions";
+
+// A aprovação pode publicar no Instagram (converte as fotos e espera o
+// processamento da Meta), o que leva mais que o padrão.
+export const maxDuration = 120;
 
 export default async function RevisaoDetalhe({ params }) {
   const session = await getServerSession(authOptions);
@@ -121,7 +126,23 @@ export default async function RevisaoDetalhe({ params }) {
             <p className="text-sm font-semibold text-gray-500 mb-4">
               Ação de revisão
             </p>
-            <ReviewActions news={noticia} />
+            {noticia.instagram_publish && (
+              <p className="text-sm text-primary bg-gold/10 border border-gold/30 rounded-lg px-4 py-2 mb-4">
+                Ao publicar, esta notícia também vai para o Instagram do
+                GOB-PI ({noticia.instagram_photo_keys.length}{" "}
+                {noticia.instagram_photo_keys.length === 1 ? "foto" : "fotos"}).
+                {noticia.instagram_caption && (
+                  <span className="block mt-2 whitespace-pre-line text-gray-600">
+                    {noticia.instagram_caption}
+                  </span>
+                )}
+              </p>
+            )}
+            <ReviewActions
+              news={noticia}
+              photos={photos}
+              isCommunicationSecretary={isCommunicationSecretary(session)}
+            />
           </div>
         </div>
       </section>

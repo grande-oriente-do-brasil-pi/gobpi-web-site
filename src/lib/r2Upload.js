@@ -2,6 +2,7 @@ import {
   S3Client,
   PutObjectCommand,
   HeadObjectCommand,
+  GetObjectCommand,
 } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
@@ -102,4 +103,24 @@ export async function verifyNewsPhoto(key) {
       return false;
     throw err;
   }
+}
+
+// Leitura e escrita no servidor (usadas para gerar as cópias JPEG do
+// Instagram a partir das fotos da notícia).
+export async function getNewsObject(key) {
+  const res = await client.send(
+    new GetObjectCommand({ Bucket: BUCKET, Key: key }),
+  );
+  return Buffer.from(await res.Body.transformToByteArray());
+}
+
+export async function putNewsObject(key, body, contentType) {
+  await client.send(
+    new PutObjectCommand({
+      Bucket: BUCKET,
+      Key: key,
+      Body: body,
+      ContentType: contentType,
+    }),
+  );
 }

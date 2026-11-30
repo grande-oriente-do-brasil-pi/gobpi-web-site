@@ -49,6 +49,7 @@ async function findById(id, status = "published") {
       SELECT
         n.id, n.title, n.summary, n.content, n.cover_url,
         n.category, n.keywords, n.status, n.published_at,
+        n.instagram_publish, n.instagram_photo_keys, n.instagram_caption,
         l.id AS lodge_id, l.name AS lodge_name, l.slug AS lodge_slug,
         m.id AS author_id, m.name AS author_name
       FROM news n
@@ -118,13 +119,17 @@ async function create({
   lodge_id,
   author_id,
   published_at,
+  instagram_publish = false,
+  instagram_photo_keys = [],
+  instagram_caption = null,
 }) {
   const result = await database.query({
     text: `
       INSERT INTO news
         (id, title, summary, content, cover_url, category, keywords,
-         status, lodge_id, author_id, published_at)
-      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)
+         status, lodge_id, author_id, published_at,
+         instagram_publish, instagram_photo_keys, instagram_caption)
+      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)
       RETURNING *
     `,
     values: [
@@ -139,13 +144,25 @@ async function create({
       lodge_id ?? null,
       author_id,
       published_at ?? null,
+      instagram_publish,
+      instagram_photo_keys,
+      instagram_caption,
     ],
   });
 
   return result.rows[0];
 }
 
-const UPDATABLE_FIELDS = ["title", "summary", "content", "category", "keywords"];
+const UPDATABLE_FIELDS = [
+  "title",
+  "summary",
+  "content",
+  "category",
+  "keywords",
+  "instagram_publish",
+  "instagram_photo_keys",
+  "instagram_caption",
+];
 
 async function update(id, fields) {
   const entries = UPDATABLE_FIELDS.filter((f) => f in fields);
@@ -196,6 +213,59 @@ async function updateStatus(id, status, result = null) {
   return updatedNews.rows[0] ?? null;
 }
 
+// Reserva a notícia para publicar no Instagram. Só um pedido consegue a
+// reserva (evita post duplicado em clique duplo); uma tentativa que travou
+// há mais de 10 minutos pode ser retomada.
+async function claimInstagramPublish(id) {
+  const result = await database.query({
+    text: `
+      UPDATE news
+      SET instagram_status = 'publishing',
+          instagram_error = NULL,
+          instagram_claimed_at = now()
+      WHERE id = $1
+        AND status = 'published'
+        AND instagram_publish
+        AND instagram_media_id IS NULL
+        AND (
+          instagram_status IS NULL
+          OR instagram_status = 'error'
+          OR (instagram_status = 'publishing'
+              AND instagram_claimed_at < now() - interval '10 minutes')
+        )
+      RETURNING id, title, summary, lodge_id, instagram_photo_keys,
+                instagram_caption
+    `,
+    values: [id],
+  });
+  return result.rows[0] ?? null;
+}
+
+async function finishInstagramPublish(id, { mediaId, permalink }) {
+  await database.query({
+    text: `
+      UPDATE news
+      SET instagram_status = 'published',
+          instagram_media_id = $2,
+          instagram_permalink = $3,
+          instagram_error = NULL
+      WHERE id = $1
+    `,
+    values: [id, mediaId, permalink ?? null],
+  });
+}
+
+async function failInstagramPublish(id, error) {
+  await database.query({
+    text: `
+      UPDATE news
+      SET instagram_status = 'error', instagram_error = $2
+      WHERE id = $1 AND instagram_media_id IS NULL
+    `,
+    values: [id, String(error).slice(0, 2000)],
+  });
+}
+
 export default {
   getPublished,
   findById,
@@ -207,4 +277,7 @@ export default {
   getDrafts,
   update,
   updateStatus,
+  claimInstagramPublish,
+  finishInstagramPublish,
+  failInstagramPublish,
 };

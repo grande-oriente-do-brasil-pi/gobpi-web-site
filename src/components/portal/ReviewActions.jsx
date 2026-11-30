@@ -2,7 +2,15 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { CheckCircle, XCircle, Loader2, AlertTriangle, Pencil } from "lucide-react";
+import {
+  CheckCircle,
+  XCircle,
+  Loader2,
+  AlertTriangle,
+  Pencil,
+  Share2,
+  Copy,
+} from "lucide-react";
 import { publishNewsAction, denyNewsAction } from "@/app/actions/news";
 import NewsForm from "./NewsForm";
 
@@ -15,13 +23,18 @@ const DENIAL_REASONS = [
   "Outro",
 ];
 
-export default function ReviewActions({ news }) {
+export default function ReviewActions({
+  news,
+  photos = [],
+  isCommunicationSecretary = false,
+}) {
   const router = useRouter();
   const [loading, setLoading] = useState(null);
   const [error, setError] = useState(null);
   const [showDenyForm, setShowDenyForm] = useState(false);
   const [showEditForm, setShowEditForm] = useState(false);
   const [reason, setReason] = useState("");
+  const [instagramResult, setInstagramResult] = useState(null);
 
   async function handlePublish() {
     setLoading("publish");
@@ -30,6 +43,10 @@ export default function ReviewActions({ news }) {
       const result = await publishNewsAction(news.id);
       if (result?.error) {
         setError(result.error);
+      } else if (result?.instagram || isCommunicationSecretary) {
+        // Fica na tela para mostrar o resultado do Instagram e a mensagem
+        // do WhatsApp.
+        setInstagramResult(result.instagram ?? { skipped: true });
       } else {
         router.push("/portal");
       }
@@ -60,10 +77,56 @@ export default function ReviewActions({ news }) {
     }
   }
 
+  if (instagramResult) {
+    return (
+      <div className="space-y-4">
+        <p className="flex items-center gap-2 text-sm text-green-700 bg-green-50 border border-green-200 rounded-lg px-4 py-2">
+          <CheckCircle size={15} /> Notícia publicada no site.
+        </p>
+        {instagramResult.skipped ? null : instagramResult.error ? (
+          <p className="flex items-start gap-2 text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-4 py-2">
+            <AlertTriangle size={15} className="mt-0.5 flex-shrink-0" />
+            <span>
+              {instagramResult.error} A notícia continua publicada no site.
+            </span>
+          </p>
+        ) : (
+          <p className="flex items-center gap-2 text-sm text-green-700 bg-green-50 border border-green-200 rounded-lg px-4 py-2">
+            <CheckCircle size={15} /> Publicada no Instagram.
+            {instagramResult.permalink && (
+              <a
+                href={instagramResult.permalink}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold underline"
+              >
+                Ver post
+              </a>
+            )}
+          </p>
+        )}
+        {isCommunicationSecretary && (
+          <WhatsAppShare
+            news={news}
+            instagramUrl={instagramResult.permalink ?? null}
+          />
+        )}
+        <button
+          onClick={() => router.push("/portal")}
+          className="px-5 py-2.5 bg-primary text-white rounded-xl text-sm font-semibold hover:bg-primary-dark transition-colors"
+        >
+          Voltar ao portal
+        </button>
+      </div>
+    );
+  }
+
   if (showEditForm) {
     return (
       <NewsForm
         news={news}
+        existingPhotos={photos}
+        isCommunicationSecretary={isCommunicationSecretary}
         initialOpen
         onSaved={() => {
           setShowEditForm(false);
@@ -92,7 +155,9 @@ export default function ReviewActions({ news }) {
           ) : (
             <CheckCircle size={15} />
           )}
-          Publicar
+          {loading === "publish" && news.instagram_publish
+            ? "Publicando no site e no Instagram…"
+            : "Publicar"}
         </button>
 
         <button
@@ -155,6 +220,85 @@ export default function ReviewActions({ news }) {
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+function buildWhatsAppMessage(news, instagramUrl) {
+  const site = (process.env.NEXT_PUBLIC_SITE_URL || "https://gobpi.org.br").replace(
+    /\/$/,
+    "",
+  );
+  return [
+    `*${news.title}*`,
+    news.summary,
+    `📰 Leia no site: ${site}/noticias/${news.id}`,
+    instagramUrl ? `📷 Veja no Instagram: ${instagramUrl}` : null,
+  ]
+    .filter(Boolean)
+    .join("\n\n");
+}
+
+// Mensagem pronta para os grupos. No celular, o compartilhamento nativo
+// deixa escolher vários grupos do WhatsApp de uma vez; no computador abre o
+// WhatsApp Web com o texto.
+function WhatsAppShare({ news, instagramUrl }) {
+  const [message, setMessage] = useState(() =>
+    buildWhatsAppMessage(news, instagramUrl),
+  );
+  const [copied, setCopied] = useState(false);
+
+  async function handleShare() {
+    if (typeof navigator !== "undefined" && navigator.share) {
+      try {
+        await navigator.share({ text: message });
+        return;
+      } catch (err) {
+        if (err?.name === "AbortError") return; // usuário cancelou
+      }
+    }
+    window.open(
+      `https://wa.me/?text=${encodeURIComponent(message)}`,
+      "_blank",
+      "noopener,noreferrer",
+    );
+  }
+
+  async function handleCopy() {
+    try {
+      await navigator.clipboard.writeText(message);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setCopied(false);
+    }
+  }
+
+  return (
+    <div className="rounded-xl border border-gray-200 bg-gray-50 p-4 space-y-3">
+      <p className="text-sm font-semibold text-primary">Mensagem para o WhatsApp</p>
+      <textarea
+        value={message}
+        onChange={(e) => setMessage(e.target.value)}
+        rows={7}
+        className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm text-gray-700 bg-white focus:outline-none focus:ring-2 focus:ring-gold/30 focus:border-gold resize-y"
+      />
+      <div className="flex flex-wrap gap-2">
+        <button
+          type="button"
+          onClick={handleShare}
+          className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg text-sm font-semibold hover:bg-green-700 transition-colors"
+        >
+          <Share2 size={14} /> Compartilhar
+        </button>
+        <button
+          type="button"
+          onClick={handleCopy}
+          className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 text-gray-600 rounded-lg text-sm font-semibold hover:border-gold hover:text-gold transition-colors"
+        >
+          <Copy size={14} /> {copied ? "Copiado!" : "Copiar"}
+        </button>
+      </div>
     </div>
   );
 }

@@ -399,6 +399,7 @@ export default function PortalContent({
             key="nova-noticia"
             memberLodges={memberLodges}
             hasGobPosition={hasGobPosition}
+            isCommunicationSecretary={isCommunicationSecretary}
             initialOpen
           />
         )}

@@ -4,7 +4,11 @@ import { getServerSession } from "next-auth";
 import { randomUUID } from "node:crypto";
 import sanitizeHtml from "sanitize-html";
 import { authOptions } from "@/lib/auth";
-import { newsRepository } from "infra/repository";
+import { isCommunicationSecretary } from "@/lib/authz";
+import { listNewsPhotos } from "@/lib/newsPhotos";
+import { publishNewsToInstagram } from "@/lib/instagram";
+import { generateNewsDraft, NewsGenerationError } from "@/lib/newsGenerator";
+import { newsRepository, lodgesRepository } from "infra/repository";
 import {
   NEWS_PHOTO_TYPES,
   NEWS_PHOTO_MAX_BYTES,
@@ -17,6 +21,10 @@ import { slugify } from "@/lib/slugify";
 
 const MAX_CONTENT_LENGTH = 18000;
 const MAX_PHOTOS = 20;
+// Limite de itens de um carrossel na API de publicação do Instagram.
+const MAX_INSTAGRAM_PHOTOS = 10;
+// Legenda do Instagram: 2.200 no total, com folga para o link da notícia.
+const MAX_INSTAGRAM_CAPTION = 2000;
 
 const SANITIZE_OPTIONS = {
   allowedTags: [
@@ -59,6 +67,48 @@ function isValidLodge(lodge_id, user) {
     Array.isArray(user.lodges) &&
     user.lodges.some((l) => l.id.toString() === lodge_id)
   );
+}
+
+// Lê a marcação do Instagram enviada pelo formulário. As chaves vêm na ordem
+// do carrossel e precisam ser fotos desta notícia (allowedKeys).
+function parseInstagramSelection(formData, allowedKeys) {
+  const publish = formData.get("instagram_publish") === "on";
+  if (!publish)
+    return {
+      instagram_publish: false,
+      instagram_photo_keys: [],
+      instagram_caption: null,
+    };
+
+  const caption = formData.get("instagram_caption")?.toString().trim() || null;
+  if (caption && caption.length > MAX_INSTAGRAM_CAPTION)
+    return {
+      error: `A legenda do Instagram deve ter no máximo ${MAX_INSTAGRAM_CAPTION.toLocaleString("pt-BR")} caracteres.`,
+    };
+
+  let keys;
+  try {
+    keys = JSON.parse(formData.get("instagram_photo_keys")?.toString() || "[]");
+  } catch {
+    keys = null;
+  }
+  if (!Array.isArray(keys) || keys.some((k) => typeof k !== "string"))
+    return { error: "Seleção de fotos do Instagram inválida." };
+  if (keys.length === 0)
+    return { error: "Selecione ao menos uma foto para o Instagram." };
+  if (keys.length > MAX_INSTAGRAM_PHOTOS)
+    return {
+      error: `O Instagram aceita no máximo ${MAX_INSTAGRAM_PHOTOS} fotos por publicação.`,
+    };
+  const allowed = new Set(allowedKeys);
+  if (new Set(keys).size !== keys.length || keys.some((k) => !allowed.has(k)))
+    return { error: "Seleção de fotos do Instagram inválida." };
+
+  return {
+    instagram_publish: true,
+    instagram_photo_keys: keys,
+    instagram_caption: caption,
+  };
 }
 
 const UUID_RE =
@@ -217,6 +267,18 @@ export async function createNewsAction(_prevState, formData) {
     cover_url = newsPhotoPublicUrl(coverKey ?? photoKeys[0]);
   }
 
+  // Só o Secretário de Comunicação e Informática marca para o Instagram.
+  let instagram = {
+    instagram_publish: false,
+    instagram_photo_keys: [],
+    instagram_caption: null,
+  };
+  if (isCommunicationSecretary(session)) {
+    instagram = parseInstagramSelection(formData, photoKeys);
+    if (instagram.error)
+      return { error: instagram.error, field: "instagram_publish", values };
+  }
+
   const slug = `${slugify(title, { maxLength: 80 })}-${Date.now().toString(36)}`;
 
   try {
@@ -232,6 +294,7 @@ export async function createNewsAction(_prevState, formData) {
       lodge_id,
       author_id: user.cim,
       published_at,
+      ...instagram,
     });
   } catch (err) {
     console.error(err);
@@ -281,6 +344,26 @@ export async function updateNewsAction(_prevState, formData) {
         .filter(Boolean)
     : [];
 
+  // Os campos do Instagram só mudam quando quem edita é o Secretário de
+  // Comunicação e Informática; para os demais ficam como estão.
+  let instagram = {};
+  if (isCommunicationSecretary(session)) {
+    let allowedKeys = [];
+    try {
+      const news = await newsRepository.findById(id, "draft");
+      if (!news) return { error: "Notícia inválida.", values };
+      allowedKeys = (await listNewsPhotos(news.id, news.lodge_id)).map(
+        (p) => p.key,
+      );
+    } catch (err) {
+      console.error("Erro ao listar as fotos da notícia:", err);
+      return { error: "Falha ao verificar as fotos. Tente novamente.", values };
+    }
+    instagram = parseInstagramSelection(formData, allowedKeys);
+    if (instagram.error)
+      return { error: instagram.error, field: "instagram_publish", values };
+  }
+
   try {
     await newsRepository.update(id, {
       title,
@@ -288,6 +371,7 @@ export async function updateNewsAction(_prevState, formData) {
       content,
       category,
       keywords,
+      ...instagram,
     });
   } catch (err) {
     console.error(err);
@@ -295,6 +379,88 @@ export async function updateNewsAction(_prevState, formData) {
   }
 
   return { success: true };
+}
+
+const MAX_CONTEXT_LENGTH = 8000;
+const MAX_GENERATION_PHOTOS = 6;
+const MAX_GENERATION_PHOTO_CHARS = 700_000; // base64 de ~500 KB
+const GENERATION_PHOTO_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
+
+// Gera título, resumo, corpo, palavras-chave e legenda com o Claude. Só
+// preenche o formulário; nada é salvo aqui. Restrito ao Secretário de
+// Comunicação e Informática.
+export async function generateNewsDraftAction({
+  context = "",
+  lodge_id = null,
+  category = null,
+  photos = [],
+} = {}) {
+  const session = await getServerSession(authOptions);
+  if (!session?.user?.cim)
+    return { error: "Sessão expirada. Faça login novamente." };
+  if (!isCommunicationSecretary(session))
+    return { error: "Sem permissão para gerar notícias." };
+
+  const text = String(context ?? "").trim();
+  if (text.length < 20)
+    return { error: "Descreva o acontecimento com um pouco mais de detalhe." };
+  if (text.length > MAX_CONTEXT_LENGTH)
+    return {
+      error: `O contexto deve ter no máximo ${MAX_CONTEXT_LENGTH.toLocaleString("pt-BR")} caracteres.`,
+    };
+
+  if (!Array.isArray(photos)) photos = [];
+  const validPhotos = photos
+    .slice(0, MAX_GENERATION_PHOTOS)
+    .filter(
+      (p) =>
+        GENERATION_PHOTO_TYPES.has(p?.mediaType) &&
+        typeof p?.data === "string" &&
+        p.data.length > 0 &&
+        p.data.length <= MAX_GENERATION_PHOTO_CHARS,
+    );
+
+  const lodgeId = lodge_id ? String(lodge_id) : null;
+  let entity = "GOB-PI";
+  if (lodgeId) {
+    const lodge = await lodgesRepository.findById(lodgeId).catch(() => null);
+    if (!lodge) return { error: "Entidade inválida." };
+    entity = lodge.name;
+  }
+
+  let draft;
+  try {
+    draft = await generateNewsDraft({
+      context: text,
+      entity,
+      category: category ? String(category).slice(0, 100) : null,
+      photos: validPhotos,
+    });
+  } catch (err) {
+    if (err instanceof NewsGenerationError) return { error: err.message };
+    console.error("Erro ao gerar a notícia:", err);
+    return { error: "Falha ao gerar a notícia. Tente novamente." };
+  }
+
+  const str = (v) => (typeof v === "string" ? v.trim() : "");
+  return {
+    draft: {
+      title: str(draft.titulo).slice(0, 255),
+      summary: str(draft.resumo).slice(0, 160),
+      content: sanitizeHtml(str(draft.conteudo_html), SANITIZE_OPTIONS).slice(
+        0,
+        MAX_CONTENT_LENGTH,
+      ),
+      keywords: (Array.isArray(draft.palavras_chave) ? draft.palavras_chave : [])
+        .map(str)
+        .filter(Boolean)
+        .slice(0, 10),
+      instagramCaption: str(draft.legenda_instagram).slice(0, MAX_INSTAGRAM_CAPTION),
+      alerts: (Array.isArray(draft.alertas) ? draft.alertas : [])
+        .map(str)
+        .filter(Boolean),
+    },
+  };
 }
 
 export async function registerNewsViewAction(id) {
@@ -317,7 +483,33 @@ export async function publishNewsAction(id) {
     console.error(err);
     return { error: "Erro ao publicar a notícia." };
   }
-  return { success: true };
+
+  // A notícia já está no site; uma falha no Instagram não desfaz isso, só é
+  // registrada e mostrada para quem aprovou.
+  const instagram = await publishToInstagramIfMarked(id);
+  return { success: true, instagram };
+}
+
+async function publishToInstagramIfMarked(id) {
+  let news;
+  try {
+    news = await newsRepository.claimInstagramPublish(id);
+  } catch (err) {
+    console.error("Instagram: erro ao reservar a notícia:", err);
+    return { error: "Não foi possível iniciar a publicação no Instagram." };
+  }
+  if (!news) return null; // não marcada, já publicada ou em andamento
+
+  try {
+    const result = await publishNewsToInstagram(news);
+    await newsRepository.finishInstagramPublish(id, result);
+    return { success: true, permalink: result.permalink };
+  } catch (err) {
+    console.error("Instagram: falha ao publicar:", err);
+    const message = err?.message || "Erro desconhecido.";
+    await newsRepository.failInstagramPublish(id, message).catch(() => {});
+    return { error: `Falha ao publicar no Instagram: ${message}` };
+  }
 }
 
 export async function denyNewsAction(id, reason) {

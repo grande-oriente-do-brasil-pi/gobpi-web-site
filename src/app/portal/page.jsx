@@ -11,6 +11,10 @@ export const metadata = {
   description: "Área restrita - Boletins do Grande Oriente do Brasil - Piauí.",
 };
 
+// A geração de notícia com o Claude (server action chamada desta página)
+// pode levar mais que o tempo padrão da função.
+export const maxDuration = 120;
+
 export default async function PortalPage() {
   const session = await getServerSession(authOptions);
   if (!session) redirect("/login");

@@ -11,6 +11,7 @@ import {
   createNewsAction,
   updateNewsAction,
   requestNewsPhotoUploadsAction,
+  generateNewsDraftAction,
 } from "@/app/actions/news";
 import {
   PenLine,
@@ -20,6 +21,9 @@ import {
   AlertCircle,
   Loader2,
   ImagePlus,
+  Instagram,
+  Sparkles,
+  AlertTriangle,
 } from "lucide-react";
 import RichTextEditor from "./RichTextEditor";
 import { formatBytes } from "@/lib/formatBytes";
@@ -29,6 +33,35 @@ const MAX_PX = 1920;
 const QUALITY = 0.82;
 const MAX_CONTENT_LENGTH = 18000;
 const MAX_PHOTOS = 20;
+const MAX_INSTAGRAM_PHOTOS = 10;
+const MAX_INSTAGRAM_CAPTION = 2000;
+const MAX_CONTEXT_LENGTH = 8000;
+const GENERATION_PHOTOS = 6;
+const THUMB_PX = 768;
+
+// Miniatura JPEG em base64 para o Claude "ver" as fotos sem enviar o
+// arquivo inteiro.
+async function makeThumbnail(file) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      const scale = Math.min(1, THUMB_PX / Math.max(img.width, img.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+      const dataUrl = canvas.toDataURL("image/jpeg", 0.7);
+      resolve({ mediaType: "image/jpeg", data: dataUrl.split(",")[1] });
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      resolve(null);
+    };
+    img.src = url;
+  });
+}
 
 async function compressImage(file) {
   return new Promise((resolve) => {
@@ -83,6 +116,8 @@ export default function NewsForm({
   initialOpen = false,
   news = null,
   onSaved,
+  isCommunicationSecretary = false,
+  existingPhotos = [],
 }) {
   const [formKey, setFormKey] = useState(0);
   return (
@@ -94,6 +129,8 @@ export default function NewsForm({
       initialOpen={initialOpen}
       news={news}
       onSaved={onSaved}
+      isCommunicationSecretary={isCommunicationSecretary}
+      existingPhotos={existingPhotos}
     />
   );
 }
@@ -105,6 +142,8 @@ function NewsFormInner({
   initialOpen = false,
   news,
   onSaved,
+  isCommunicationSecretary,
+  existingPhotos,
 }) {
   const isEdit = !!news;
   const [open, setOpen] = useState(initialOpen);
@@ -122,11 +161,28 @@ function NewsFormInner({
   const [photoError, setPhotoError] = useState(null);
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState(null);
+  // Instagram (só para o Secretário de Comunicação e Informática). Na criação
+  // a seleção guarda o nome da foto; na edição, a chave no R2. A ordem do
+  // array é a ordem do carrossel.
+  const [igPublish, setIgPublish] = useState(!!news?.instagram_publish);
+  const [igSelection, setIgSelection] = useState(() => {
+    const existing = new Set(existingPhotos.map((p) => p.key));
+    return (news?.instagram_photo_keys ?? []).filter((k) => existing.has(k));
+  });
+  const [igError, setIgError] = useState(null);
+  const [igCaption, setIgCaption] = useState(news?.instagram_caption ?? "");
+  // Geração com o Claude (só na criação, só para o Secretário).
+  const formRef = useRef(null);
+  const [editorKey, setEditorKey] = useState(0);
+  const [genContext, setGenContext] = useState("");
+  const [generating, setGenerating] = useState(false);
+  const [genError, setGenError] = useState(null);
+  const [genAlerts, setGenAlerts] = useState(null);
   const objectUrlsRef = useRef([]);
   const compressedFilesRef = useRef([]);
   const SUMMARY_MAX = 160;
 
-  const pending = submitting || compressing || uploading;
+  const pending = submitting || compressing || uploading || generating;
   const categorias = hasGobPosition
     ? CATEGORIAS
     : CATEGORIAS.filter((c) => c !== "GOB-PI");
@@ -171,6 +227,7 @@ function NewsFormInner({
   async function handlePhotosChange(e) {
     objectUrlsRef.current.forEach((u) => URL.revokeObjectURL(u));
     const files = Array.from(e.target.files ?? []);
+    setIgSelection([]);
 
     if (files.length === 0) {
       setPhotoError(null);
@@ -204,6 +261,49 @@ function NewsFormInner({
     setPreviews(next);
     setCoverName(next[0]?.name ?? "");
     setCompressing(false);
+  }
+
+  async function handleGenerate() {
+    if (pending) return;
+    setGenError(null);
+    setGenerating(true);
+    try {
+      const form = formRef.current;
+      const thumbs = (
+        await Promise.all(
+          compressedFilesRef.current.slice(0, GENERATION_PHOTOS).map(makeThumbnail),
+        )
+      ).filter(Boolean);
+
+      const res = await generateNewsDraftAction({
+        context: genContext,
+        lodge_id: form?.elements.lodge_id?.value || null,
+        category: form?.elements.category?.value || null,
+        photos: thumbs,
+      });
+      if (res?.error) {
+        setGenError(res.error);
+        return;
+      }
+
+      const { draft } = res;
+      if (form) {
+        form.elements.title.value = draft.title;
+        form.elements.summary.value = draft.summary;
+        form.elements.keywords.value = draft.keywords.join(", ");
+      }
+      setSummaryLen(draft.summary.length);
+      setEditorContent(draft.content);
+      setContentLen(draft.content.length);
+      setEditorKey((k) => k + 1); // remonta o editor com o texto gerado
+      setIgCaption(draft.instagramCaption);
+      setGenAlerts(draft.alerts);
+    } catch (err) {
+      console.error(err);
+      setGenError("Falha ao gerar a notícia. Tente novamente.");
+    } finally {
+      setGenerating(false);
+    }
   }
 
   // Fotos vão direto do navegador para o R2 (URL pré-assinada); a server
@@ -247,6 +347,14 @@ function NewsFormInner({
     formData.delete("photos");
     formData.delete("cover_name");
     setUploadError(null);
+    setIgError(null);
+
+    if (isCommunicationSecretary && igPublish && igSelection.length === 0) {
+      setIgError("Selecione ao menos uma foto para o Instagram.");
+      return;
+    }
+    if (isCommunicationSecretary && isEdit && igPublish)
+      formData.set("instagram_photo_keys", JSON.stringify(igSelection));
 
     if (!isEdit && compressedFilesRef.current.length > 0) {
       setUploading(true);
@@ -257,6 +365,13 @@ function NewsFormInner({
         formData.set("news_id", newsId);
         formData.set("photo_keys", JSON.stringify(keys));
         formData.set("cover_key", coverKey);
+        if (isCommunicationSecretary && igPublish) {
+          const names = compressedFilesRef.current.map((f) => f.name);
+          formData.set(
+            "instagram_photo_keys",
+            JSON.stringify(igSelection.map((n) => keys[names.indexOf(n)])),
+          );
+        }
       } catch (err) {
         console.error(err);
         setUploadError(
@@ -309,6 +424,7 @@ function NewsFormInner({
 
   return (
     <form
+      ref={formRef}
       onSubmit={handleSubmit}
       className="bg-gray-50 rounded-2xl border border-gray-200 p-6 space-y-5"
     >
@@ -333,6 +449,70 @@ function NewsFormInner({
       )}
 
       {isEdit && <input type="hidden" name="id" value={news.id} />}
+
+      {!isEdit && isCommunicationSecretary && (
+        <div className="rounded-xl border border-gold/40 bg-gold/5 p-4 space-y-3">
+          <div className="flex items-center gap-2">
+            <Sparkles size={15} className="text-gold" />
+            <span className="text-sm font-semibold text-primary">
+              Gerar notícia com o Claude
+            </span>
+          </div>
+          <p className="text-xs text-gray-500">
+            Descreva o que aconteceu: o quê, quem (nomes e cargos), quando e
+            onde. Selecione as fotos antes para o Claude considerá-las. O
+            texto gerado preenche os campos abaixo para você revisar.
+          </p>
+          <textarea
+            value={genContext}
+            onChange={(e) => setGenContext(e.target.value)}
+            rows={5}
+            maxLength={MAX_CONTEXT_LENGTH}
+            placeholder="Ex.: Sessão magna de iniciação na A∴R∴L∴S∴ ... no dia ..., presidida pelo Venerável Mestre ..."
+            className="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm text-primary focus:outline-none focus:ring-2 focus:ring-gold/30 focus:border-gold bg-white resize-y"
+          />
+          {genError && (
+            <p className="text-xs text-red-500">{genError}</p>
+          )}
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-xs text-gray-400">
+              {previews.length > 0
+                ? `${Math.min(previews.length, GENERATION_PHOTOS)} foto(s) serão enviadas ao Claude`
+                : "Nenhuma foto selecionada"}
+            </span>
+            <button
+              type="button"
+              onClick={handleGenerate}
+              disabled={pending || genContext.trim().length < 20}
+              className="flex items-center gap-2 px-4 py-2 bg-gold text-white rounded-lg text-sm font-semibold hover:opacity-90 disabled:opacity-50 transition-opacity"
+            >
+              {generating ? (
+                <Loader2 size={14} className="animate-spin" />
+              ) : (
+                <Sparkles size={14} />
+              )}
+              {generating ? "Gerando…" : "Gerar texto"}
+            </button>
+          </div>
+          {genAlerts && genAlerts.length > 0 && (
+            <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2">
+              <p className="flex items-center gap-1.5 text-xs font-semibold text-amber-800 mb-1">
+                <AlertTriangle size={13} /> Confira antes de publicar
+              </p>
+              <ul className="list-disc pl-5 text-xs text-amber-800 space-y-0.5">
+                {genAlerts.map((a, i) => (
+                  <li key={i}>{a}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {genAlerts && genAlerts.length === 0 && (
+            <p className="text-xs text-gray-500">
+              Texto gerado. Revise todos os campos antes de publicar.
+            </p>
+          )}
+        </div>
+      )}
 
       <div>
         <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">
@@ -435,7 +615,8 @@ function NewsFormInner({
           }
         >
           <RichTextEditor
-            content={news?.content ?? ""}
+            key={editorKey}
+            content={editorContent}
             onChange={(html) => {
               setEditorContent(html);
               setContentLen(html.length);
@@ -540,6 +721,34 @@ function NewsFormInner({
         </div>
       )}
 
+      {isCommunicationSecretary && (
+        <InstagramSection
+          checked={igPublish}
+          onCheckedChange={(v) => {
+            setIgPublish(v);
+            setIgError(null);
+          }}
+          photos={
+            isEdit
+              ? existingPhotos.map((p) => ({ id: p.key, url: p.url, label: p.alt }))
+              : previews.map((p) => ({ id: p.name, url: p.url, label: p.name }))
+          }
+          caption={igCaption}
+          onCaptionChange={setIgCaption}
+          selection={igSelection}
+          onSelectionChange={(next) => {
+            setIgSelection(next);
+            setIgError(null);
+          }}
+          error={igError || (state?.field === "instagram_publish" ? state.error : null)}
+          emptyHint={
+            isEdit
+              ? "Esta notícia não tem fotos para publicar no Instagram."
+              : "Adicione fotos acima para escolher quais vão para o Instagram."
+          }
+        />
+      )}
+
       <div>
         <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">
           Palavras-chave
@@ -588,5 +797,138 @@ function NewsFormInner({
         </button>
       </div>
     </form>
+  );
+}
+
+// Marcação para publicar no Instagram: clicar numa foto a adiciona ao fim do
+// carrossel; clicar de novo a remove e as seguintes sobem uma posição.
+function InstagramSection({
+  checked,
+  onCheckedChange,
+  caption,
+  onCaptionChange,
+  photos,
+  selection,
+  onSelectionChange,
+  error,
+  emptyHint,
+}) {
+  const full = selection.length >= MAX_INSTAGRAM_PHOTOS;
+
+  function toggle(id) {
+    if (selection.includes(id)) {
+      onSelectionChange(selection.filter((s) => s !== id));
+    } else if (!full) {
+      onSelectionChange([...selection, id]);
+    }
+  }
+
+  return (
+    <div
+      className={`rounded-xl border bg-white p-4 ${error ? "border-red-300" : "border-gray-200"}`}
+    >
+      <label className="flex items-center gap-2.5 cursor-pointer select-none">
+        <input
+          type="checkbox"
+          name="instagram_publish"
+          checked={checked}
+          onChange={(e) => onCheckedChange(e.target.checked)}
+          className="h-4 w-4 rounded border-gray-300 accent-primary"
+        />
+        <Instagram size={15} className="text-gray-500" />
+        <span className="text-sm font-semibold text-primary">
+          Publicar no Instagram do GOB-PI
+        </span>
+      </label>
+
+      {checked && (
+        <div className="mt-3">
+          {photos.length === 0 ? (
+            <p className="text-xs text-gray-400">{emptyHint}</p>
+          ) : (
+            <>
+              <p className="text-xs text-gray-500 mb-2">
+                Clique nas fotos na ordem em que devem aparecer no carrossel
+                (máximo {MAX_INSTAGRAM_PHOTOS}). Selecionadas: {selection.length}
+                /{MAX_INSTAGRAM_PHOTOS}
+                {selection.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => onSelectionChange([])}
+                    className="ml-2 text-gold hover:underline"
+                  >
+                    Limpar
+                  </button>
+                )}
+              </p>
+              <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
+                {photos.map((p) => {
+                  const pos = selection.indexOf(p.id);
+                  const isSelected = pos !== -1;
+                  const disabled = !isSelected && full;
+                  return (
+                    <button
+                      key={p.id}
+                      type="button"
+                      onClick={() => toggle(p.id)}
+                      disabled={disabled}
+                      aria-pressed={isSelected}
+                      aria-label={
+                        isSelected
+                          ? `${p.label}: posição ${pos + 1} no carrossel`
+                          : `Adicionar ${p.label} ao carrossel`
+                      }
+                      className={`relative rounded-lg overflow-hidden border-2 transition-all focus:outline-none ${
+                        isSelected
+                          ? "border-primary ring-1 ring-primary/30"
+                          : "border-gray-200 hover:border-gray-300"
+                      } ${disabled ? "opacity-40 cursor-not-allowed" : ""}`}
+                    >
+                      <img
+                        src={p.url}
+                        alt={p.label}
+                        className="w-full h-20 object-cover"
+                      />
+                      {isSelected && (
+                        <span className="absolute top-1 left-1 flex h-6 w-6 items-center justify-center rounded-full bg-primary text-white text-xs font-bold shadow">
+                          {pos + 1}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </>
+          )}
+        </div>
+      )}
+
+      {checked && (
+        <div className="mt-4">
+          <div className="flex items-center justify-between mb-1.5">
+            <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide">
+              Legenda
+            </label>
+            <span
+              className={`text-xs ${caption.length > MAX_INSTAGRAM_CAPTION ? "text-red-500 font-semibold" : "text-gray-400"}`}
+            >
+              {caption.length.toLocaleString("pt-BR")}/
+              {MAX_INSTAGRAM_CAPTION.toLocaleString("pt-BR")}
+            </span>
+          </div>
+          <textarea
+            name="instagram_caption"
+            value={caption}
+            onChange={(e) => onCaptionChange(e.target.value)}
+            rows={6}
+            maxLength={MAX_INSTAGRAM_CAPTION}
+            placeholder="Deixe em branco para usar o título e o resumo. O link da notícia é adicionado automaticamente no final."
+            className="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm text-primary focus:outline-none focus:ring-2 focus:ring-gold/30 focus:border-gold bg-white resize-y"
+          />
+        </div>
+      )}
+
+      {error && <p className="text-xs text-red-500 mt-2">{error}</p>}
+    </div>
   );
 }

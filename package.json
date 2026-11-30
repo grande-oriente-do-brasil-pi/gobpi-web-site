@@ -26,6 +26,7 @@
     "test:watch": "jest --watch --runInBand --forceExit"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.14.0",
     "@aws-sdk/client-s3": "^3.1045.0",
     "@aws-sdk/s3-request-presigner": "^3.1118.0",
     "@radix-ui/react-dialog": "^1.1.22",
