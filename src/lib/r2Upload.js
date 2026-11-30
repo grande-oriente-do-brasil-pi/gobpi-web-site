@@ -124,3 +124,27 @@ export async function putNewsObject(key, body, contentType) {
     }),
   );
 }
+
+// Miniaturas usadas só na geração com o Claude. Ficam fora das pastas das
+// notícias (não aparecem em galeria nenhuma); configure no R2 uma regra de
+// ciclo de vida para apagar o prefixo "ai-tmp/" depois de 1 dia.
+export const GENERATION_THUMB_PREFIX = "ai-tmp";
+export const GENERATION_THUMB_MAX_BYTES = 1024 * 1024;
+
+export async function presignGenerationThumbnails(batchId, count) {
+  return Promise.all(
+    Array.from({ length: count }, async (_, i) => {
+      const key = `${GENERATION_THUMB_PREFIX}/${batchId}/${i}.jpg`;
+      const url = await getSignedUrl(
+        client,
+        new PutObjectCommand({
+          Bucket: BUCKET,
+          Key: key,
+          ContentType: "image/jpeg",
+        }),
+        { expiresIn: UPLOAD_URL_TTL_SECONDS },
+      );
+      return { key, url, contentType: "image/jpeg" };
+    }),
+  );
+}

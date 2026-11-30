@@ -115,7 +115,10 @@ export async function generateNewsDraft({ context, entity, category, photos = []
         "O serviço do Claude está indisponível agora. Tente novamente.",
       );
     }
-    throw err;
+    console.error("Claude: falha na chamada:", err);
+    throw new NewsGenerationError(
+      "Não foi possível falar com o Claude. Verifique a configuração do servidor.",
+    );
   }
 
   if (response.stop_reason === "refusal")

@@ -7,7 +7,11 @@ import { authOptions } from "@/lib/auth";
 import { isCommunicationSecretary } from "@/lib/authz";
 import { listNewsPhotos } from "@/lib/newsPhotos";
 import { publishNewsToInstagram } from "@/lib/instagram";
-import { generateNewsDraft, NewsGenerationError } from "@/lib/newsGenerator";
+import {
+  generateNewsDraft,
+  isNewsGeneratorConfigured,
+  NewsGenerationError,
+} from "@/lib/newsGenerator";
 import { newsRepository, lodgesRepository } from "infra/repository";
 import {
   NEWS_PHOTO_TYPES,
@@ -16,6 +20,10 @@ import {
   newsPhotoPublicUrl,
   presignNewsPhotoUploads,
   verifyNewsPhoto,
+  presignGenerationThumbnails,
+  getNewsObject,
+  GENERATION_THUMB_PREFIX,
+  GENERATION_THUMB_MAX_BYTES,
 } from "@/lib/r2Upload";
 import { slugify } from "@/lib/slugify";
 
@@ -383,8 +391,50 @@ export async function updateNewsAction(_prevState, formData) {
 
 const MAX_CONTEXT_LENGTH = 8000;
 const MAX_GENERATION_PHOTOS = 6;
-const MAX_GENERATION_PHOTO_CHARS = 700_000; // base64 de ~500 KB
-const GENERATION_PHOTO_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
+const GENERATION_THUMB_KEY_RE = new RegExp(
+  `^${GENERATION_THUMB_PREFIX}/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/[0-5]\\.jpg$`,
+  "i",
+);
+
+// As miniaturas para o Claude sobem direto do navegador para o R2 (URL
+// pré-assinada). Mandá-las em base64 no corpo da server action faz o
+// Cloudflare bloquear o POST com um desafio (403).
+export async function requestGenerationPhotoUploadsAction({ count = 0 } = {}) {
+  const session = await getServerSession(authOptions);
+  if (!session?.user?.cim)
+    return { error: "Sessão expirada. Faça login novamente." };
+  if (!isCommunicationSecretary(session))
+    return { error: "Sem permissão para gerar notícias." };
+
+  const n = Math.min(MAX_GENERATION_PHOTOS, Math.max(0, Number(count) || 0));
+  if (n === 0) return { uploads: [] };
+  try {
+    return { uploads: await presignGenerationThumbnails(randomUUID(), n) };
+  } catch (err) {
+    console.error("Erro ao gerar URLs das miniaturas:", err);
+    return { error: "Falha ao preparar o envio das fotos. Tente novamente." };
+  }
+}
+
+async function loadGenerationPhotos(keys) {
+  if (!Array.isArray(keys)) return [];
+  const valid = keys
+    .slice(0, MAX_GENERATION_PHOTOS)
+    .filter((k) => typeof k === "string" && GENERATION_THUMB_KEY_RE.test(k));
+  const photos = await Promise.all(
+    valid.map(async (key) => {
+      try {
+        const buf = await getNewsObject(key);
+        if (buf.length === 0 || buf.length > GENERATION_THUMB_MAX_BYTES) return null;
+        return { mediaType: "image/jpeg", data: buf.toString("base64") };
+      } catch (err) {
+        console.error("Miniatura indisponível:", key, err?.name);
+        return null;
+      }
+    }),
+  );
+  return photos.filter(Boolean);
+}
 
 // Gera título, resumo, corpo, palavras-chave e legenda com o Claude. Só
 // preenche o formulário; nada é salvo aqui. Restrito ao Secretário de
@@ -393,13 +443,17 @@ export async function generateNewsDraftAction({
   context = "",
   lodge_id = null,
   category = null,
-  photos = [],
+  photoKeys = [],
 } = {}) {
   const session = await getServerSession(authOptions);
   if (!session?.user?.cim)
     return { error: "Sessão expirada. Faça login novamente." };
   if (!isCommunicationSecretary(session))
     return { error: "Sem permissão para gerar notícias." };
+  if (!isNewsGeneratorConfigured())
+    return {
+      error: "Geração com o Claude não configurada: falta ANTHROPIC_API_KEY no servidor.",
+    };
 
   const text = String(context ?? "").trim();
   if (text.length < 20)
@@ -409,16 +463,7 @@ export async function generateNewsDraftAction({
       error: `O contexto deve ter no máximo ${MAX_CONTEXT_LENGTH.toLocaleString("pt-BR")} caracteres.`,
     };
 
-  if (!Array.isArray(photos)) photos = [];
-  const validPhotos = photos
-    .slice(0, MAX_GENERATION_PHOTOS)
-    .filter(
-      (p) =>
-        GENERATION_PHOTO_TYPES.has(p?.mediaType) &&
-        typeof p?.data === "string" &&
-        p.data.length > 0 &&
-        p.data.length <= MAX_GENERATION_PHOTO_CHARS,
-    );
+  const validPhotos = await loadGenerationPhotos(photoKeys);
 
   const lodgeId = lodge_id ? String(lodge_id) : null;
   let entity = "GOB-PI";

@@ -12,6 +12,7 @@ import {
   updateNewsAction,
   requestNewsPhotoUploadsAction,
   generateNewsDraftAction,
+  requestGenerationPhotoUploadsAction,
 } from "@/app/actions/news";
 import {
   PenLine,
@@ -39,8 +40,7 @@ const MAX_CONTEXT_LENGTH = 8000;
 const GENERATION_PHOTOS = 6;
 const THUMB_PX = 768;
 
-// Miniatura JPEG em base64 para o Claude "ver" as fotos sem enviar o
-// arquivo inteiro.
+// Miniatura JPEG para o Claude "ver" as fotos sem enviar o arquivo inteiro.
 async function makeThumbnail(file) {
   return new Promise((resolve) => {
     const img = new Image();
@@ -52,8 +52,7 @@ async function makeThumbnail(file) {
       canvas.width = Math.round(img.width * scale);
       canvas.height = Math.round(img.height * scale);
       canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-      const dataUrl = canvas.toDataURL("image/jpeg", 0.7);
-      resolve({ mediaType: "image/jpeg", data: dataUrl.split(",")[1] });
+      canvas.toBlob((blob) => resolve(blob), "image/jpeg", 0.7);
     };
     img.onerror = () => {
       URL.revokeObjectURL(url);
@@ -275,11 +274,34 @@ function NewsFormInner({
         )
       ).filter(Boolean);
 
+      // Miniaturas vão direto ao R2; a action recebe só as chaves.
+      let photoKeys = [];
+      if (thumbs.length > 0) {
+        const up = await requestGenerationPhotoUploadsAction({
+          count: thumbs.length,
+        });
+        if (up?.error) {
+          setGenError(up.error);
+          return;
+        }
+        await Promise.all(
+          up.uploads.map(async ({ url, contentType }, i) => {
+            const r = await fetch(url, {
+              method: "PUT",
+              headers: { "Content-Type": contentType },
+              body: thumbs[i],
+            });
+            if (!r.ok) throw new Error(`Upload falhou (${r.status})`);
+          }),
+        );
+        photoKeys = up.uploads.map((u) => u.key);
+      }
+
       const res = await generateNewsDraftAction({
         context: genContext,
         lodge_id: form?.elements.lodge_id?.value || null,
         category: form?.elements.category?.value || null,
-        photos: thumbs,
+        photoKeys,
       });
       if (res?.error) {
         setGenError(res.error);
