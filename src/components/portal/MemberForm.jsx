@@ -15,7 +15,7 @@ export default function MemberForm({
   member,
   allLodges = [],
   memberLodges = [],
-  gobPosition = null,
+  gobPositions = [],
 }) {
   const isEdit = !!member;
   const action = isEdit ? updateMemberAction : createMemberAction;
@@ -236,24 +236,36 @@ export default function MemberForm({
         onSetPosition={setPosition}
       />
 
-      {/* Cargo GOB-PI */}
+      {/* Cargos GOB-PI */}
       <section className="bg-gray-50 rounded-2xl border border-gray-200 p-6 space-y-5">
         <h3 className="font-serif font-bold text-primary text-base">
-          Cargo no GOB-PI
+          Cargos no GOB-PI
         </h3>
-        <Field label="Cargo">
-          <select
-            name="gob_position"
-            defaultValue={val("gob_position", gobPosition ?? "")}
-            className={cls("gob_position")}
-          >
-            <option value="">Nenhum</option>
-            {GOB_POSITIONS.map((p) => (
-              <option key={p} value={p}>
+        {/* Cargos fora da lista padrão (ex.: cadastrados via seed/API) também
+            aparecem, para não serem apagados ao salvar o formulário. */}
+        <Field label="Cargos">
+          <div className="grid gap-2 sm:grid-cols-2">
+            {[
+              ...GOB_POSITIONS,
+              ...gobPositions.filter((p) => !GOB_POSITIONS.includes(p)),
+            ].map((p) => (
+              <label
+                key={p}
+                className="flex items-start gap-2 text-sm text-gray-600"
+              >
+                <input
+                  type="checkbox"
+                  name="gob_positions"
+                  value={p}
+                  defaultChecked={val("gob_positions", gobPositions).includes(
+                    p,
+                  )}
+                  className="mt-0.5 rounded border-gray-300 text-primary focus:ring-gold/30"
+                />
                 {p}
-              </option>
+              </label>
             ))}
-          </select>
+          </div>
         </Field>
       </section>
 

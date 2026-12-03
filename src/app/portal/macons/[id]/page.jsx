@@ -18,11 +18,11 @@ export default async function EditarMembroPage({ params }) {
 
   const { id } = await params;
 
-  const [member, allLodges, memberLodges, gobPosition] = await Promise.all([
+  const [member, allLodges, memberLodges, gobPositions] = await Promise.all([
     membersRepository.findByIdFull(id).catch(() => null),
     lodgesRepository.getAll().catch(() => []),
     membersRepository.getMemberLodges(id).catch(() => []),
-    gobPositionsRepository.getGobPosition(id).catch(() => null),
+    gobPositionsRepository.getGobPositions(id).catch(() => []),
   ]);
 
   if (!member) notFound();
@@ -54,7 +54,7 @@ export default async function EditarMembroPage({ params }) {
             member={member}
             allLodges={allLodges}
             memberLodges={memberLodges}
-            gobPosition={gobPosition}
+            gobPositions={gobPositions}
           />
         </div>
       </section>

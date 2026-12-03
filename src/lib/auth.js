@@ -23,13 +23,13 @@ export const authOptions = {
         if (!cim || !password || !palavra)
           throw new Error("Preencha todos os campos.");
 
-        let member, validWords, lodges, gobPosition;
+        let member, validWords, lodges, gobPositions;
         try {
-          [member, validWords, lodges, gobPosition] = await Promise.all([
+          [member, validWords, lodges, gobPositions] = await Promise.all([
             membersRepository.findById(cim),
             semiannualWordsRepository.getTwoMostRecent(),
             membersRepository.getMemberLodges(cim),
-            gobPositionsRepository.getGobPosition(cim),
+            gobPositionsRepository.getGobPositions(cim),
           ]);
         } catch {
           throw new Error("Erro ao conectar ao servidor. Tente novamente.");
@@ -61,7 +61,11 @@ export const authOptions = {
             name: l.name,
             position: l.position,
           })),
-          gobPosition: gobPosition ?? null,
+          gobPositions,
+          // Mantido para os checks de acesso existentes (`!!gobPosition`):
+          // qualquer cargo dá acesso à gestão. Para checar um cargo
+          // específico use `gobPositions`.
+          gobPosition: gobPositions[0] ?? null,
           mustChangePassword: member.must_change_password,
         };
       },
@@ -74,6 +78,7 @@ export const authOptions = {
         token.degree = user.degree;
         token.lodges = user.lodges;
         token.gobPosition = user.gobPosition;
+        token.gobPositions = user.gobPositions;
         token.mustChangePassword = user.mustChangePassword;
       }
       if (trigger === "update" && session?.mustChangePassword !== undefined) {
@@ -86,6 +91,9 @@ export const authOptions = {
       session.user.degree = token.degree;
       session.user.lodges = token.lodges;
       session.user.gobPosition = token.gobPosition;
+      // Tokens emitidos antes do multi-cargo só têm `gobPosition`.
+      session.user.gobPositions =
+        token.gobPositions ?? (token.gobPosition ? [token.gobPosition] : []);
       session.user.mustChangePassword = token.mustChangePassword;
       return session;
     },

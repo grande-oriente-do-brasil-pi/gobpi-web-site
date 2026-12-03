@@ -1,7 +1,7 @@
 import { gobPositionsRepository } from "infra/repository";
 
-async function getGobPosition(id) {
-  return await gobPositionsRepository.getGobPosition(id);
+async function getGobPositions(id) {
+  return await gobPositionsRepository.getGobPositions(id);
 }
 
 async function createGobPosition(gobPositionData) {
@@ -11,12 +11,12 @@ async function createGobPosition(gobPositionData) {
   );
 }
 
-async function deleteGobPosition(id) {
-  return await gobPositionsRepository.deletePosition(id);
+async function deleteGobPosition(id, position) {
+  return await gobPositionsRepository.deletePosition(id, position);
 }
 
 export default {
-  getGobPosition,
+  getGobPositions,
   createGobPosition,
   deleteGobPosition,
 };

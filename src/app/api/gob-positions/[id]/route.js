@@ -14,8 +14,8 @@ export async function GET(request, { params }) {
 
   const { id } = await params;
 
-  const members = await gobPositionsService.getGobPosition(id);
-  return NextResponse.json(members);
+  const positions = await gobPositionsService.getGobPositions(id);
+  return NextResponse.json(positions);
 }
 
 export async function DELETE(request, { params }) {
@@ -23,9 +23,11 @@ export async function DELETE(request, { params }) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const { id } = await params;
+  // ?position=<cargo> remove só esse cargo; sem ele, remove todos do membro.
+  const position = new URL(request.url).searchParams.get("position");
 
   try {
-    await gobPositionsService.deleteGobPosition(id);
+    await gobPositionsService.deleteGobPosition(id, position);
     return NextResponse.json({ success: true });
   } catch (err) {
     console.error(err);

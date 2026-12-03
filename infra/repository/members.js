@@ -67,7 +67,7 @@ async function getAll() {
           'position', ml.position, 'is_primary', ml.is_primary
         )) FILTER (WHERE l.id IS NOT NULL), '[]'
       ) AS lodges,
-      MAX(gp.position) AS gob_position
+      STRING_AGG(DISTINCT gp.position, ', ' ORDER BY gp.position) AS gob_position
     FROM members m
     LEFT JOIN member_lodges ml ON ml.member_id = m.id and left_at IS NULL
     LEFT JOIN lodges l ON l.id = ml.lodge_id

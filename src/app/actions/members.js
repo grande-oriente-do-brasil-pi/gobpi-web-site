@@ -20,7 +20,15 @@ function parseFormData(formData) {
   const exaltation_date = formData.get("exaltation_date")?.toString() || null;
   const installation_date =
     formData.get("installation_date")?.toString() || null;
-  const gob_position = formData.get("gob_position")?.toString().trim() || null;
+  // Um irmão pode ocupar vários cargos: enviados como gob_positions (múltiplos).
+  const gob_positions = [
+    ...new Set(
+      formData
+        .getAll("gob_positions")
+        .map((v) => v.toString().trim())
+        .filter(Boolean),
+    ),
+  ];
   const title = formData.get("title")?.toString().trim() || null;
   const obs = formData.get("obs")?.toString().trim() || null;
 
@@ -45,7 +53,7 @@ function parseFormData(formData) {
     elevation_date,
     exaltation_date,
     installation_date,
-    gob_position,
+    gob_positions,
     title,
     obs,
     lodges,
@@ -68,7 +76,7 @@ export async function createMemberAction(_prev, formData) {
     elevation_date,
     exaltation_date,
     installation_date,
-    gob_position,
+    gob_positions,
     title,
     obs,
     lodges,
@@ -85,7 +93,7 @@ export async function createMemberAction(_prev, formData) {
     elevation_date,
     exaltation_date,
     installation_date,
-    gob_position,
+    gob_positions,
     title,
     obs,
   };
@@ -107,12 +115,6 @@ export async function createMemberAction(_prev, formData) {
       lodges,
     });
   } catch (err) {
-    if (err.code === "23505" && err.constraint?.includes("position"))
-      return {
-        error: "Esse cargo já está ocupado por outro membro.",
-        field: "gob_position",
-        values,
-      };
     if (err.code === "23505")
       return { error: "CIM já cadastrado.", field: "id", values };
     console.error(err);
@@ -152,7 +154,7 @@ export async function updateMemberAction(_prev, formData) {
     elevation_date,
     exaltation_date,
     installation_date,
-    gob_position,
+    gob_positions,
     title,
     obs,
     lodges,
@@ -169,7 +171,7 @@ export async function updateMemberAction(_prev, formData) {
     elevation_date,
     exaltation_date,
     installation_date,
-    gob_position,
+    gob_positions,
     title,
     obs,
   };
@@ -191,12 +193,6 @@ export async function updateMemberAction(_prev, formData) {
       lodges,
     });
   } catch (err) {
-    if (err.code === "23505" && err.constraint?.includes("position"))
-      return {
-        error: "Esse cargo já está ocupado por outro membro.",
-        field: "gob_position",
-        values,
-      };
     console.error(err);
     return { error: "Erro ao atualizar o membro.", values };
   }

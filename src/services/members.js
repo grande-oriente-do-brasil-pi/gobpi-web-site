@@ -28,7 +28,7 @@ async function createMember({
   password,
   mustChangePassword,
   lodges,
-  gob_position,
+  gob_positions,
   ...memberData
 }) {
   const hashedPassword = password ? await hashPassword(password) : null;
@@ -42,8 +42,8 @@ async function createMember({
   if (lodges?.length > 0) {
     await membersRepository.setMemberLodges(memberData.id, lodges);
   }
-  if (gob_position !== undefined) {
-    await gobPositionsRepository.create(memberData.id, gob_position);
+  if (gob_positions !== undefined) {
+    await gobPositionsRepository.setPositions(memberData.id, gob_positions);
   }
 
   return member;
@@ -56,7 +56,7 @@ async function createMemberWithDefaultPassword(memberData) {
   return createMember({ ...memberData, password, mustChangePassword: true });
 }
 
-async function updateMember(id, { password, lodges, gob_position, ...memberData }) {
+async function updateMember(id, { password, lodges, gob_positions, ...memberData }) {
   const existingMember = await membersRepository.findByIdFull(id);
   if (!existingMember) {
     throw new Error("Membro não encontrado");
@@ -71,8 +71,8 @@ async function updateMember(id, { password, lodges, gob_position, ...memberData 
   if (lodges !== undefined) {
     await membersRepository.setMemberLodges(id, lodges);
   }
-  if (gob_position !== undefined) {
-    await gobPositionsRepository.create(id, gob_position);
+  if (gob_positions !== undefined) {
+    await gobPositionsRepository.setPositions(id, gob_positions);
   }
 
   return member;

@@ -93,22 +93,22 @@ describe("Gob Positions route", () => {
       expect(response.status).toBe(401);
     });
 
-    it("should return null if not found", async () => {
+    it("should return an empty list if not found", async () => {
       const response = await fetch(`${gobPositionsURL}/any_id`, {
         headers: { Authorization: `Bearer ${process.env.API_KEY}` },
       });
       expect(response.status).toBe(200);
       const data = await response.json();
-      expect(data).toBeNull();
+      expect(data).toEqual([]);
     });
 
-    it("should return the gob position if authorized and exists", async () => {
+    it("should return the gob positions if authorized and exists", async () => {
       const response = await fetch(`${gobPositionsURL}/${memberId}`, {
         headers: { Authorization: `Bearer ${process.env.API_KEY}` },
       });
       expect(response.status).toBe(200);
       const data = await response.json();
-      expect(data).toBe("Grão-Mestre Estadual Adjunto");
+      expect(data).toEqual(["Grão-Mestre Estadual Adjunto"]);
     });
   });
 });
