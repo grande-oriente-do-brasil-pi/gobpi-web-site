@@ -174,7 +174,7 @@ export default function Footer() {
         <div className="max-w-7xl mx-auto px-4 py-4 flex flex-col sm:flex-row justify-between items-center gap-2 text-xs text-gray-500">
           <p>
             © {new Date().getFullYear()} GOB-PI - Grande Oriente do Brasil -
-            Piauí. Todos os direitos reservados.
+            Piauí · CNPJ {contactInfo.cnpj}. Todos os direitos reservados.
           </p>
           <p>GOB-PI - Maçonaria Piauiense</p>
         </div>
